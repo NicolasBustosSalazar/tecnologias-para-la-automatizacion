@@ -40,10 +40,14 @@ Verificación navegador (localhost:5173, visited_origins: http://localhost:5173)
   - Catálogo 12 ejemplos (TP3-Ej5..TP8-Ej2), edición de título, cambio de modo y persistencia F5 en localStorage: PASS
   - Aviso controlado al exportar SVG sin gráfico activo y cierre de notificación: PASS
   - Escritorio 1280×800 y Tablet 768×1024: 0 errores de consola | 0 peticiones fallidas | 0 desbordamiento horizontal
+GitHub Actions CI (Run #52326014310, commit 154daf5):
+  - Lint, Typecheck, Tests, Build y Audit: PASS (19s)
+  - Escaneo de secretos (SEC-05, Gitleaks v8.30.1 SHA256): PASS (4s)
+  - URL: https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52326014310
 ```
 
+- **Estado de cierre:** **Aprobado (`APROBADO: estado-catalogo-persistencia`) e integrado en `main` el `2026-12-28`.**
 - **No verificado:**
-  - Pipeline remoto de GitHub Actions (`.github/workflows/ci.yml` y Gitleaks `v8.30.1`) sobre la rama `feature/nucleo-ui-navegacion-estado-catalogo-persistencia` (pendiente de push si el usuario lo indica).
   - Exportación PNG con rasterización completa sobre un gráfico interactivo real (se verificó la serialización SVG y el manejo defensivo sin contexto 2D en jsdom; la descarga PNG sobre gráficos reales `SPlaneChart`/`TimeResponseChart` se ejercitará al incorporarlos en `modo-academico`).
 - **Riesgos o deuda técnica:**
   - El chunk principal de `vite build` subió a `553.97 kB` (`166.08 kB` gzip) al incorporar `presetsCatalog` y el validador `.ctrlproj` junto con `katex` + `react`. Planificar *code splitting* (`manualChunks` / `import()`) antes de agregar `@xyflow/react` y las vistas de `modo-academico`.

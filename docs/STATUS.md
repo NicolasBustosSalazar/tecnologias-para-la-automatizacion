@@ -3,9 +3,9 @@
 - **Proyecto:** Plataforma Web Interactiva — Tecnologías para la Automatización (ex Teoría de Control)
 - **Última actualización:** 2026-12-28
 - **Clasificación del trabajo:** Nivel 3 (Sistema completo)
-- **Etapa actual del ciclo de vida:** **Etapa 4 (Implementación por módulo) — Módulo 3 (`estado-catalogo-persistencia`) en pausa de revisión esperando aprobación explícita (`APROBADO: estado-catalogo-persistencia`)**
-- **Repositorio Git:** Rama activa `feature/nucleo-ui-navegacion-estado-catalogo-persistencia` creada desde `main` (`https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion`; `npm.cmd` obligatorio en Windows/PowerShell por `ExecutionPolicy`)
-- **Código de producto:** Módulos 0, 1 y 2 en `main`; Módulo 3 (`estado-catalogo-persistencia`) implementado en su rama (`58/58` tests pasando en `9` suites; **100%** de cobertura por archivo en `src/core/math/**/*.ts`; `lint`, `typecheck`, `test:coverage`, `build`, `npm audit` = 0 vulnerabilidades y verificación navegador escritorio + tablet `768×1024` en verde)
+- **Etapa actual del ciclo de vida:** **Etapa 4 (Implementación por módulo) — Módulos 0, 1, 2 y 3 aprobados e integrados en `main`; listo para iniciar Módulo 4 (`ingreso-directo-radiografia`) tras indicación del usuario**
+- **Repositorio Git:** `main` sincronizada con `origin/main` en `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion` (CI en verde en GitHub Actions; `npm.cmd` obligatorio en Windows/PowerShell por `ExecutionPolicy`)
+- **Código de producto:** Módulos 0 (`andamiaje-ci`), 1 (`landing-shell`), 2 (`nucleo-matematico-base`) y 3 (`estado-catalogo-persistencia`) en `main` (`58/58` tests pasando en `9` suites; **100%** de cobertura por archivo en `src/core/math/**/*.ts`; `lint`, `typecheck`, `test:coverage`, `build`, `npm audit` = 0 vulnerabilidades y Gitleaks `v8.30.1` en verde)
 
 ---
 
@@ -25,7 +25,7 @@
 | Reporte Módulo 0 | `docs/reportes/2026-12-28-nucleo-ui-navegacion-andamiaje-ci.md` | — | **Aprobado e integrado en `main`** | `APROBADO: andamiaje-ci` (Cerrada) |
 | Reporte Módulo 1 | `docs/reportes/2026-12-28-nucleo-ui-navegacion-landing-shell.md` | — | **Aprobado e integrado en `main`** | `APROBADO: landing-shell` (Cerrada) |
 | Reporte Módulo 2 | `docs/reportes/2026-12-28-nucleo-ui-navegacion-nucleo-matematico-base.md` | — | **Aprobado e integrado en `main`** (`49/49` tests, 100% cobertura en `src/core/math/**`, CI `#52321179118`) | `APROBADO: nucleo-matematico-base` (Cerrada) |
-| Reporte Módulo 3 | `docs/reportes/2026-12-28-nucleo-ui-navegacion-estado-catalogo-persistencia.md` | — | **En pausa de revisión** (`58/58` tests, 12 presets, `.ctrlproj` `SEC-03`/`SEC-04`, SVG/PNG/PDF) | Pendiente `APROBADO: estado-catalogo-persistencia` |
+| Reporte Módulo 3 | `docs/reportes/2026-12-28-nucleo-ui-navegacion-estado-catalogo-persistencia.md` | — | **Aprobado e integrado en `main`** (`58/58` tests, 12 presets, `.ctrlproj` `SEC-03`/`SEC-04`, CI `#52326014310`) | `APROBADO: estado-catalogo-persistencia` (Cerrada) |
 
 ---
 
@@ -35,8 +35,8 @@
    - **Módulo 0 `andamiaje-ci`** — **Hecho** (aprobado e integrado en `main`, `2026-12-28`; Vite `8.4.6`, React `19.3.1`, TypeScript `6.0.3`, Tailwind `4.3.5`, `@fontsource/inter` `6.0.1`, KaTeX `0.19.4`, Zustand `5.1.1`, ESLint `10.17.0`, Vitest `5.1.2`, CI `.github/workflows/ci.yml`).
    - **Módulo 1 `landing-shell`** — **Hecho** (aprobado e integrado en `main`, `2026-12-28`; `LandingPage`, `AppHeader`, `ModeWorkspaceShell`, `StepViewContainer`, `AppIcons` SVG propios, `useControlStore` slice UI; CI `#52314557495` en verde).
    - **Módulo 2 `nucleo-matematico-base`** — **Hecho** (aprobado e integrado en `main`, `2026-12-28`; `src/core/math/types.ts`, `polynomial/{operations,parametric,latex}.ts`, `parser/{tokenizer,parser,toRational}.ts`, `radiography.ts`, umbral 100% por archivo en `src/core/math/**/*.ts`, `TC-02-01`..`TC-02-06`; CI `#52321179118` en verde).
-   - **Módulo 3 `estado-catalogo-persistencia`** — **En pausa de revisión** (`feature/nucleo-ui-navegacion-estado-catalogo-persistencia`, 12 presets verificados, `CtrlProjFileV1` `SEC-03`/`SEC-04`, `localStorage`, exportación SVG/PNG/PDF, `PresetMenu` + `ProjectIOControls` en `AppHeader`, `TC-03-01`..`TC-03-05` pasando).
-   - **Módulo 4 `ingreso-directo-radiografia`** — **Siguiente módulo (bloqueado hasta aprobar Módulo 3)** (`RF-31`, `RF-04`, `SUP-03`).
+   - **Módulo 3 `estado-catalogo-persistencia`** — **Hecho** (aprobado e integrado en `main`, `2026-12-28`; 12 presets verificados, `CtrlProjFileV1` `SEC-03`/`SEC-04`, `localStorage`, exportación SVG/PNG/PDF, `PresetMenu` + `ProjectIOControls` en `AppHeader`, `TC-03-01`..`TC-03-05`; CI `#52326014310` en verde).
+   - **Módulo 4 `ingreso-directo-radiografia`** — **Siguiente módulo** (`RF-31`, `RF-04`, `SUP-03`, `SemanticTooltipFormula`, `DirectInputPanel`, `SystemRadiographyPanel`).
    - **Módulo 5 `ayuda-contextual-leyendas`** — `Pendiente` (`RF-05`, `HelpDrawer`, `HelpTrigger`, `ChartLegendBar`).
 2. **Feature `modo-academico`:** `algebra-bloques`, `residuos-til`, `estabilidad-routh`, `lugar-raices`, `respuesta-transitoria`, `modo-integrador` — `Pendiente de planificar` (tras cerrar `nucleo-ui-navegacion`).
 3. **Feature `modo-simulacion-control`:** `estrategias-control`, `escenarios-fisicos` — `Pendiente de planificar`.
@@ -45,10 +45,10 @@
 
 ## 3. Decisiones Abiertas, Deuda Técnica y Bloqueos
 
-- **Bloqueo de proceso (Regla Global 6):** Esperando revisión del usuario, verificación de CI remoto (al publicar la rama) y aprobación explícita **`APROBADO: estado-catalogo-persistencia`** antes de integrar en `main` e iniciar el Módulo 4 (`ingreso-directo-radiografia`).
+- **Bloqueo de proceso (Regla Global 6):** Esperando indicación explícita del usuario para iniciar el **Módulo 4 (`ingreso-directo-radiografia`)**.
 - **Pendiente no bloqueante (`VACÍO-04`):** Faltan entradas 12 y 13 de la tabla completa de Laplace (citadas por TP4) para el formulario de ayuda de `RF-05` (Módulo 5); no bloquea Módulo 4.
 - **Deuda técnica menor registrada:**
-  - `vite build` advierte que el chunk principal pesa `553.97 kB` (`166.08 kB` gzip) por agrupar `katex` + `react` + catálogo; planificar *code splitting* (`manualChunks` / `import()`) cuando se sumen las vistas pesadas de `modo-academico`.
+  - `vite build` advierte que el chunk principal pesa `553.97 kB` (`166.08 kB` gzip) por agrupar `katex` + `react` + catálogo; planificar *code splitting* (`build.rolldownOptions.output.codeSplitting` / `React.lazy`) al iniciar `modo-academico` (cuando se sume `@xyflow/react`).
   - `@fontsource/inter` incluye 32 `.woff2` (todos los subsets); en una optimización futura puede acotarse a `latin-400..700.css`.
   - *(Resuelto en Módulo 3)* `AppMode` y `AcademicModuleId` en `src/store/useControlStore.ts` quedaron unificados desde `src/core/math/types.ts`.
 
@@ -56,6 +56,6 @@
 
 ## 4. Próximo Paso Exacto
 
-1. Revisar el reporte de pausa `docs/reportes/2026-12-28-nucleo-ui-navegacion-estado-catalogo-persistencia.md` y probar manualmente el catálogo de 12 ejemplos, edición de título, persistencia F5 e importación/exportación `.ctrlproj` en `http://localhost:5173/`.
-2. Tras aprobación explícita **`APROBADO: estado-catalogo-persistencia`** (y CI remoto en verde al publicar la rama), integrar `feature/nucleo-ui-navegacion-estado-catalogo-persistencia` en `main`.
-3. Solo tras nueva indicación explícita del usuario, iniciar el **Módulo 4 (`ingreso-directo-radiografia`)** en rama `feature/nucleo-ui-navegacion-ingreso-directo-radiografia`.
+1. Leer `docs/STATUS.md`, `.agents/rules/proyecto.md`, `docs/SRS.md` (`v1.0.0`) y la sección **Módulo 4** de `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` (`v1.0.0`).
+2. Tras indicación explícita del usuario para arrancar el Módulo 4, crear la rama **`feature/nucleo-ui-navegacion-ingreso-directo-radiografia`** desde `main` (sin instalar dependencias nuevas).
+3. Aplicar TDD escribiendo primero `TC-04-01`..`TC-04-03` (`tests/features/nucleo-ui-navegacion/direct-input-radiography.test.tsx`) e implementar `SemanticTooltipFormula.tsx`, `DirectInputPanel.tsx`, `SystemRadiographyPanel.tsx` y la integración en `ModeWorkspaceShell.tsx` (deshabilitación informativa según `availableModules` y barra colapsable de Radiografía), cerrando con `/cerrar-modulo`.
