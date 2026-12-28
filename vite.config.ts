@@ -19,6 +19,15 @@ export default defineConfig(({ mode }) => {
         reporter: ['text', 'html', 'lcov'],
         include: ['src/**/*.{ts,tsx}'],
         exclude: ['src/main.tsx', 'src/**/*.d.ts'],
+        thresholds: {
+          'src/core/math/**/*.ts': {
+            lines: 100,
+            functions: 100,
+            branches: 100,
+            statements: 100,
+            perFile: true,
+          },
+        },
       },
     },
   };
