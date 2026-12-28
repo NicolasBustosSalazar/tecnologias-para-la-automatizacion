@@ -4,7 +4,7 @@
 - **Versión del SRS:** `docs/SRS.md` (`v1.0.0` — Aprobado)
 - **Fecha de actualización:** 2026-12-28
 - **Plan activo (aprobado):** `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` (`v1.0.0`; `RF-01`..`RF-05`, `RF-31`, `RNF-01`..`RNF-06`, `SEC-01`..`SEC-05`)
-- **Estado de cobertura actual:** **0/31 RF implementados**; **Módulo 0 (`andamiaje-ci`) implementado con 5/5 tests pasando** (`TC-00-01`..`TC-00-04` cubriendo `SEC-02`, base de `RNF-03`, `SEC-01`, `SEC-05` y `RNF-06`).
+- **Estado de cobertura actual:** **2/31 RF implementados y pasando (`RF-01`, `RF-03`)**; **Módulos 0 y 1 implementados con 10/10 tests pasando** (`TC-00-01`..`TC-00-04` y `TC-01-01`..`TC-01-05`).
 
 ---
 
@@ -12,9 +12,9 @@
 
 | ID | Feature / Módulo | Caso de Uso | Caso(s) Testigo / Prueba base | Tipo previsto | Test automatizado | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `RF-01` | `nucleo-ui-navegacion` / `shell-navegacion` (Mód. 1) | `CU-01` | `TC-01-01`, `TC-01-02`, `TC-01-03` (Landing Page, navegación sin recarga, Header segmentado) | Integración | `tests/features/nucleo-ui-navegacion/landing-shell.test.tsx` *(Planificado)* | Planificado |
+| `RF-01` | `nucleo-ui-navegacion` / `shell-navegacion` (Mód. 1) | `CU-01` | `TC-01-01`, `TC-01-02`, `TC-01-03` (Landing Page, navegación sin recarga, Header segmentado) | Integración | `tests/features/nucleo-ui-navegacion/landing-shell.test.tsx` | **Pasa** |
 | `RF-02` | `nucleo-ui-navegacion` / `shell-navegacion` (Mód. 3) | `CU-02`, `CU-03`, `CU-12`, `CU-15` | `TC-03-01`..`TC-03-05` (12 presets, `localStorage`, `.ctrlproj` ida/vuelta y negativos `SEC-03`, exportación SVG/PNG) | Unitario + Integración | `tests/core/persistence/ctrlproj-schema.test.ts`, `tests/core/export/chart-export.test.ts`, `tests/features/nucleo-ui-navegacion/presets-and-io.test.tsx` *(Planificado)* | Planificado |
-| `RF-03` | `nucleo-ui-navegacion` / `shell-navegacion` (Mód. 1) | `CU-04` | `TC-01-04`, `TC-01-05` (paso a paso vs. "Ver todo desarrollado" y límites) | Unitario + Integración | `tests/components/step-view-container.test.tsx` *(Planificado)* | Planificado |
+| `RF-03` | `nucleo-ui-navegacion` / `shell-navegacion` (Mód. 1) | `CU-04` | `TC-01-04`, `TC-01-05` (paso a paso vs. "Ver todo desarrollado" y límites) | Unitario + Integración | `tests/components/step-view-container.test.tsx` | **Pasa** |
 | `RF-04` | `nucleo-ui-navegacion` / `radiografia-sistema` (Mód. 2 y 4) | `CU-02`, `CU-03`, `CU-05`, `CU-06` | `TC-02-06`, `TC-04-03` (cálculo puro 4 expresiones nodales, reactividad y tooltips) | Unitario + Integración | `tests/core/math/radiography.test.ts`, `tests/features/nucleo-ui-navegacion/direct-input-radiography.test.tsx` *(Planificado)* | Planificado |
 | `RF-05` | `nucleo-ui-navegacion` / `shell-navegacion` (Mód. 5) | `CU-04` | `TC-05-01`..`TC-05-04` (4 pestañas sin mutar estado, Sec. 7, `ChartLegendBar`, `HelpTrigger`) | Unitario + Integración | `tests/features/nucleo-ui-navegacion/help-drawer.test.tsx`, `tests/components/chart-legend-bar.test.tsx` *(Planificado)* | Planificado |
 | `RF-06` | `modo-academico` / `algebra-bloques` | `CU-05` | Edición bloques $G_i, H_i, aK$, superposición $N(s)$, validación topológica negativa (desconectados, lazos abiertos, den=0) | Unitario + Integración | *(Sin test)* | Sin test |
@@ -52,8 +52,8 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `RNF-01` | Recálculo y renderizado en sliders $< 150\text{ ms}$ hasta orden 6 | `TC-02-06` (benchmark puro orden 6) + verificación manual Mód. 4 (y benchmarks en features posteriores) | `tests/core/math/radiography.test.ts` *(Planificado)* | Planificado |
 | `RNF-02` | Precisión `float64`, tolerancia relativa $\le 10^{-6}$ frente a `CT-01`..`CT-13` | `TC-02-01` (base polinómica/paramétrica) + suites CT en `modo-academico` | `tests/core/math/polynomial.test.ts` *(Planificado)* | Planificado |
-| `RNF-03` | Estética Material Design 3, *Inter* + *KaTeX*, alto contraste, leyendas visibles | `TC-00-01` (base tokens + *Inter* local + KaTeX pasa); `TC-01-01`, `TC-05-03` pendientes | `tests/smoke/katex-security.test.tsx` (Pasa), `tests/components/chart-legend-bar.test.tsx` *(Planificado)* | Parcial (Mód. 0 pasa) |
-| `RNF-04` | Responsividad $\ge 1280\times 720$ y $\ge 768\text{ px}$ | Verificación manual en DoD Mód. 1 y 5 | *(Verificación manual + tests de layout)* | Planificado |
+| `RNF-03` | Estética Material Design 3, *Inter* + *KaTeX*, alto contraste, leyendas visibles | `TC-00-01`, `TC-01-01` pasan + verificación visual Landing/Header; `TC-05-03` (`ChartLegendBar`) pendiente | `tests/smoke/katex-security.test.tsx`, `tests/features/nucleo-ui-navegacion/landing-shell.test.tsx` (Pasan); `chart-legend-bar.test.tsx` *(Planificado)* | Parcial (Mód. 0–1 pasan) |
+| `RNF-04` | Responsividad $\ge 1280\times 720$ y $\ge 768\text{ px}$ | Verificación visual en `862×722` y tablet `768×1024` (0 desbordamiento horizontal) en Mód. 1; resta Mód. 5 | *(Verificación visual Mód. 1 en verde; resta Mód. 5)* | Parcial (Mód. 1 pasa) |
 | `RNF-05` / `SEC-01` | Parser seguro sin `eval`/`Function`; rechazo payloads y gramática contextual cerrada | `TC-00-03` (ESLint `no-eval`/`no-implied-eval`/`no-new-func` pasa); `TC-02-03`, `TC-02-05`, `TC-04-02` pendientes | `tests/smoke/katex-security.test.tsx` (Pasa), `tests/core/math/parser.test.ts` *(Planificado)* | Parcial (Mód. 0 pasa) |
 | `SEC-02` | `KaTeX` con `trust: false` y `escapeLatexText` para texto de usuario | `TC-00-02` (`TC-00-02a`, `TC-00-02b` pasan) | `tests/smoke/katex-security.test.tsx` | **Pasa** |
 | `SEC-03` | Validación estricta `.ctrlproj` y `localStorage` ($\le 256\text{ KB}$, sin `NaN`/`Infinity`/`__proto__`) | `TC-03-03`, `TC-03-04` | `tests/core/persistence/ctrlproj-schema.test.ts` *(Planificado)* | Planificado |
@@ -70,8 +70,8 @@
 
 ---
 
-## 4. Resumen de Cobertura (Estado al `2026-12-28`, cierre Módulo 0)
+## 4. Resumen de Cobertura (Estado al `2026-12-28`, cierre Módulo 1)
 
-- **Implementados y pasando:** **0/31 RF**; **2/5 controles `SEC` completos (`SEC-02`, `SEC-05`)** y base de **`RNF-03`, `RNF-05`/`SEC-01`, `RNF-06`** pasando en Módulo 0 (`5/5` tests locales y CI remoto `#52305347260` en verde).
-- **Planificados en `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` (`v1.0.0`):** **6/31 RF** (`RF-01`..`RF-05`, `RF-31`), **6/6 RNF** (`RNF-01`..`RNF-06`) y **5/5 controles `SEC`** (`SEC-01`..`SEC-05`).
+- **Implementados y pasando:** **2/31 RF (`RF-01`, `RF-03`)**; **2/5 controles `SEC` completos (`SEC-02`, `SEC-05`)** y avance parcial en `RNF-03`, `RNF-04`, `RNF-05`/`SEC-01`, `RNF-06` (`10/10` tests pasando en `3` archivos).
+- **Planificados en `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` (`v1.0.0`):** **4/31 RF restantes** (`RF-02`, `RF-04`, `RF-05`, `RF-31`), **6/6 RNF** y **3/5 controles `SEC` restantes** (`SEC-01` parser, `SEC-03`, `SEC-04`).
 - **Pendientes de planificar (features futuras):** **25/31 RF** (`RF-06`..`RF-30`).

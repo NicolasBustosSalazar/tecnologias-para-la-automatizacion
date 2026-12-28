@@ -7,6 +7,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ## [Unreleased]
 
 ### Added
+- Módulo 1 (`landing-shell`, rama `feature/nucleo-ui-navegacion-landing-shell`):
+  - Landing Page institucional (`RF-01`, `RNF-03`, `RNF-04`) con título oficial, fórmula KaTeX, leyenda semántica y tarjetas de acceso a Modo Académico / Aprendizaje y Modo Aplicación / Simulación (`src/features/nucleo-ui-navegacion/components/LandingPage.tsx`).
+  - Header persistente con selector segmentado de modo sin recarga y control de decimales UI (`src/features/nucleo-ui-navegacion/components/AppHeader.tsx`, `CU-01`), contenedor de módulos colapsable (`ModeWorkspaceShell.tsx`) y store único `src/store/useControlStore.ts`.
+  - Componente transversal `StepViewContainer` (`RF-03`, `CU-04`) con vista paso a paso, saltos directos y alternancia reversible "Ver todo desarrollado".
+  - Íconos SVG propios en React (`src/components/icons/AppIcons.tsx`, `ADR-002`) y suites de prueba `TC-01-01`..`TC-01-05`.
 - Andamiaje base del Módulo 0 (`andamiaje-ci`, rama `feature/nucleo-ui-navegacion-andamiaje-ci`): proyecto Vite `8.4.6` + React `19.3.1` + TypeScript `6.0.3` (`strict`) + Tailwind CSS `4.3.5` + `@fontsource/inter` `6.0.1` (tipografía local sin CDN externo) + Zustand `5.1.1` + KaTeX `0.19.4` (`ADR-001`, `ADR-002`, `RNF-03`).
 - Tokens de diseño Material Design 3 y código de colores semántico oficial de cátedra (`src/styles/tokens.css`, `docs/SRS.md` Sección 2.2).
 - Envoltorio seguro `KatexFormula` (`trust: false`, `strict: "warn"`) y `escapeLatexText` (`src/components/math/KatexFormula.tsx`, `SEC-02`) con suite de verificación (`tests/smoke/katex-security.test.tsx`).
