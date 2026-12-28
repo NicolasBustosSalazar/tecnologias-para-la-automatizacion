@@ -35,11 +35,15 @@ npm.cmd audit --audit-level=mod  -> found 0 vulnerabilities -> EXIT: 0
 Verificación navegador (localhost:5173):
   - Landing Page + Modo Académico + Modo Simulación + Tablet 768×1024
   - 0 errores de consola | 50/50 peticiones locales (0 CDN externos) | 0 desbordamiento horizontal
+GitHub Actions CI (Run #52314557495, commit e52acab):
+  - Lint, Typecheck, Tests, Build y Audit: PASS (23s)
+  - Escaneo de secretos (SEC-05, Gitleaks v8.30.1 SHA256): PASS (6s)
+  - URL: https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52314557495
 ```
 
+- **Estado de cierre:** **Aprobado (`APROBADO: landing-shell`) e integrado en `main` el `2026-12-28`.**
 - **No verificado:**
-  - Ejecución de CI en GitHub Actions sobre la rama `feature/nucleo-ui-navegacion-landing-shell` (se ejecuta inmediatamente tras el push de cierre).
-  - Revisión visual directa del usuario en su propio monitor (`1280×720` o superior).
+  - Ninguno pendiente del alcance del Módulo 1.
 - **Riesgos o deuda técnica:**
   - `vite build` emitió un aviso informativo porque el chunk principal superó por `6.9 kB` el umbral por defecto de `500 kB` (`506.93 kB`, `152.19 kB` gzip) debido a `katex` + `react` empaquetados juntos. Se recomienda configurar *code splitting* (`manualChunks` / `import()` por módulo) en un módulo posterior sin salir del alcance del Módulo 1.
 - **Próximo paso propuesto:** Tras tu revisión manual, CI en verde y aprobación explícita (**`APROBADO: landing-shell`**), integrar a `main` y, cuando lo indiques, iniciar el **Módulo 2 (`nucleo-matematico-base` — tipos, polinomios, parser seguro y cálculo puro de Radiografía con 100% cobertura en `src/core/math/`)**.

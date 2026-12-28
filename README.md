@@ -4,9 +4,9 @@ Aplicación web educativa y de simulación dinámica para los contenidos teóric
 
 ## Estado actual del proyecto
 
-- **Etapa:** Etapas 1 (Requisitos `v1.0.0`) y 2 (Diseño `v1.0.0`, `ADR-001` y `ADR-002` aceptados) aprobadas; habilitada Etapa 3 (`/planificar-feature`).
-- **Código de producto:** No inicializado todavía. No se escribirá código hasta recibir `APROBADO: plan <feature>`, conforme al ciclo de vida Nivel 3.
-- **Estado vivo y próximos pasos:** Consultar [docs/STATUS.md](docs/STATUS.md) y el reporte de auditoría en [docs/reportes/2026-12-27-auditoria-adopcion.md](docs/reportes/2026-12-27-auditoria-adopcion.md).
+- **Etapa:** Etapa 4 (Implementación por módulo) — Feature `nucleo-ui-navegacion`: **Módulos 0 (`andamiaje-ci`) y 1 (`landing-shell`) aprobados e integrados en `main`** con CI en verde.
+- **Siguiente módulo:** Módulo 2 (`nucleo-matematico-base` — tipos, polinomios, parser seguro y cálculo puro de Radiografía).
+- **Estado vivo y plan vigente:** Consultar [docs/STATUS.md](docs/STATUS.md) y [docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md](docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md).
 
 ## Stack aprobado (`ADR-001`, `ADR-002` — Aceptados)
 
@@ -34,16 +34,14 @@ docs/
 .agents/rules/           Reglas específicas del proyecto
 ```
 
-## Instalación y ejecución local (previsto para Módulo 0)
+## Instalación y ejecución local
 
-El andamiaje del proyecto (`package.json`, TypeScript, Vite, ESLint, Vitest y CI) se inicializará en el **Módulo 0** luego de aprobar Requisitos, Diseño y Plan.
-
-Requisitos locales verificados en esta estación de trabajo:
-- Node.js `v26.15.0`
+Requisitos locales verificados:
+- Node.js `v26.15.0` (en CI: Node `24`)
 - npm `11.21.3` (en Windows PowerShell con política restringida invocar `npm.cmd`)
 - Git `2.56.1`
 
-Comandos previstos tras el Módulo 0:
+Comandos operativos:
 
 ```powershell
 npm.cmd install
@@ -51,6 +49,7 @@ npm.cmd run dev
 npm.cmd run lint
 npm.cmd run typecheck
 npm.cmd run test
+npm.cmd run test:coverage
 npm.cmd run build
 ```
 
