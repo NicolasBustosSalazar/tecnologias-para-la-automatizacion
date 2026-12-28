@@ -3,9 +3,9 @@
 - **Proyecto:** Plataforma Web Interactiva — Tecnologías para la Automatización (ex Teoría de Control)
 - **Última actualización:** 2026-12-28
 - **Clasificación del trabajo:** Nivel 3 (Sistema completo desde cero)
-- **Etapa actual del ciclo de vida:** **Etapa 4 (Implementación por módulo) — Módulo 0 (`andamiaje-ci`) en pausa esperando verificación manual y `APROBADO: andamiaje-ci`**
-- **Repositorio Git:** Rama activa `feature/nucleo-ui-navegacion-andamiaje-ci` sincronizada con remoto `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion` (`main` aún sin merge hasta aprobación del Módulo 0; CI remoto en verde: run `#52305347260`)
-- **Código de producto:** Módulo 0 implementado (`5/5` tests pasando, `lint`/`typecheck`/`build`/`audit` locales y CI remoto en GitHub Actions en verde)
+- **Etapa actual del ciclo de vida:** **Etapa 4 (Implementación por módulo) — Módulo 0 (`andamiaje-ci`) aprobado e integrado en `main`; listo para iniciar Módulo 1 (`landing-shell`) previa confirmación**
+- **Repositorio Git:** Rama `main` sincronizada con `origin/main` en `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion` (CI en verde)
+- **Código de producto:** Módulo 0 aprobado e integrado (`5/5` tests pasando, `lint`/`typecheck`/`build`/`audit` locales y CI remoto en verde)
 
 ---
 
@@ -23,7 +23,7 @@
 | Referencia contextual | `docs/referencia/vision-y-funcionamiento-completo.md` | — | Archivado (`AUD-08` cerrado; prevalece `docs/SRS.md`) | — |
 | Matriz de pruebas | `docs/pruebas/matriz-trazabilidad.md` | — | Actualizada (`TC-00-01`..`TC-00-04` pasando local y CI remoto; `SEC-02` y `SEC-05` en verde; 0/31 RF implementados) | Actualizar por módulo |
 | Plan `nucleo-ui-navegacion` | `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` | `1.0.0` | **Aprobado** (`APROBADO: plan nucleo-ui-navegacion` + `@fontsource/inter`) | Etapa 3 cerrada |
-| Reporte pausa Módulo 0 | `docs/reportes/2026-12-28-nucleo-ui-navegacion-andamiaje-ci.md` | — | **Emitido — esperando verificación manual** | Pendiente `APROBADO: andamiaje-ci` |
+| Reporte pausa Módulo 0 | `docs/reportes/2026-12-28-nucleo-ui-navegacion-andamiaje-ci.md` | — | **Aprobado e integrado en `main`** | `APROBADO: andamiaje-ci` (Cerrada) |
 | Reporte de auditoría | `docs/reportes/2026-12-27-auditoria-adopcion.md` | — | Emitido y trazado (`AUD-01`..`AUD-09` atendidos) | Cerrado |
 | Plantillas y base | `docs/templates/`, `.gitignore`, `.env.example`, `README.md`, `CHANGELOG.md` | — | Completos | — |
 
@@ -34,7 +34,7 @@
 Ninguno todavía. Inventario de módulos definidos en `docs/SRS.md` Sección 1.2 (todos en estado `Pendiente`):
 
 1. **Feature `nucleo-ui-navegacion` (Plan `v1.0.0` aprobado):**
-   - Módulo 0 `andamiaje-ci` (`feature/nucleo-ui-navegacion-andamiaje-ci`) — **Implementado, esperando `APROBADO: andamiaje-ci`**.
+   - Módulo 0 `andamiaje-ci` (`feature/nucleo-ui-navegacion-andamiaje-ci`) — **Aprobado e integrado en `main` (`2026-12-28`)**.
    - Módulo 1 `landing-shell` (Landing Page `RF-01`, Header, `StepViewContainer` `RF-03`) — `Pendiente`.
    - Módulo 2 `nucleo-matematico-base` (`types`, `polynomial`, `parser`, `radiography`) — `Pendiente`.
    - Módulo 3 `estado-catalogo-persistencia` (`RF-02`, `.ctrlproj`, 12 presets) — `Pendiente`.
@@ -61,12 +61,11 @@ Ninguno todavía. Inventario de módulos definidos en `docs/SRS.md` Sección 1.2
 
 ## 4. Decisiones Abiertas y Bloqueos
 
-- **Puerta actual (Etapa 4 — Módulo 0):** Confirmación final del usuario con **`APROBADO: andamiaje-ci`** para integrar a `main` e iniciar exclusivamente el Módulo 1 (`landing-shell` — Landing Page).
-- **Pendiente no bloqueante (`VACÍO-04`):** Tabla completa de Laplace (entradas 12 y 13 citadas por TP4) para el formulario de ayuda de `RF-05`; no bloquea Módulos 0 a 4.
+- **Puerta siguiente (Etapa 4 — Módulo 1):** Esperando indicación explícita del usuario para iniciar el **Módulo 1 (`landing-shell` — Landing Page, Header persistente y `StepViewContainer`)** conforme a Regla Global 6.
+- **Pendiente no bloqueante (`VACÍO-04`):** Tabla completa de Laplace (entradas 12 y 13 citadas por TP4) para el formulario de ayuda de `RF-05`; no bloquea Módulos 1 a 4.
 
 ---
 
 ## 5. Próximo Paso Exacto
 
-1. Al recibir **`APROBADO: andamiaje-ci`**, integrar `feature/nucleo-ui-navegacion-andamiaje-ci` en `main` (vía merge fast-forward / PR y push a `origin/main` conforme a Reglas Globales Sección 9).
-2. Crear la rama `feature/nucleo-ui-navegacion-landing-shell` e implementar exclusivamente el **Módulo 1 (`landing-shell` — Landing Page, Header persistente y `StepViewContainer`)**.
+Al recibir indicación del usuario para continuar, crear la rama `feature/nucleo-ui-navegacion-landing-shell` desde `main` e implementar exclusivamente el **Módulo 1 (`landing-shell` — Landing Page `RF-01`, Header persistente `CU-01` y `StepViewContainer` `RF-03`)**.
