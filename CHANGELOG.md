@@ -7,6 +7,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ## [Unreleased]
 
 ### Added
+- Módulo 2 (`nucleo-matematico-base`, rama `feature/nucleo-ui-navegacion-nucleo-matematico-base`):
+  - Tipos matemáticos fundamentales y errores tipados (`src/core/math/types.ts`, `ADR-001`, `modelo-de-datos-y-contratos-internos.md` `v1.0.0`).
+  - Aritmética polinómica real en `float64` (`src/core/math/polynomial/operations.ts`: normalización, suma, resta, producto, potencia, división euclidiana, derivada, Horner real/complejo, `RNF-02`), aritmética paramétrica lineal en `K` (`src/core/math/polynomial/parametric.ts`: `ParametricPolynomial`, `ParametricRationalFunction`, `evaluateParametricRational`, normalización de `RationalFunction` de lazo abierto, `AUD-02`) y formateo LaTeX canónico con paleta semántica `SRS Sec. 2.2` y coma decimal española (`src/core/math/polynomial/latex.ts`).
+  - Parser algebraico seguro sin evaluación dinámica (`src/core/math/parser/{tokenizer,parser,toRational}.ts`, `RF-31`, `RNF-05`, `SEC-01`, `SEC-04`): lista blanca léxica cerrada por contexto (`=` exclusivo en `q_characteristic`; `a`, `K1`, `K2` exclusivos con `allowExtraParams`), cotas duras (`length <= 256`, profundidad `<= 16`, grado `<= 8`), multiplicación implícita y constantes de grado 0 (`H = 1`, `H = 1/3`, `0,1`).
+  - Cálculo puro y determinista de Radiografía del Sistema y mapa `availableModules` (`src/core/math/radiography.ts`, `RF-04`, `SUP-03`) para los 4 modos (`G_and_H`, `GH_open_loop`, `P_closed_loop`, `q_characteristic`).
+  - Activación del umbral estricto de cobertura del 100% por archivo en `src/core/math/**/*.ts` (`vite.config.ts`, `RNF-06`) y suites TDD `TC-02-01`..`TC-02-06` (`tests/core/math/{polynomial,parser,radiography}.test.ts`).
 - Módulo 1 (`landing-shell`, rama `feature/nucleo-ui-navegacion-landing-shell`):
   - Landing Page institucional (`RF-01`, `RNF-03`, `RNF-04`) con título oficial, fórmula KaTeX, leyenda semántica y tarjetas de acceso a Modo Académico / Aprendizaje y Modo Aplicación / Simulación (`src/features/nucleo-ui-navegacion/components/LandingPage.tsx`).
   - Header persistente con selector segmentado de modo sin recarga y control de decimales UI (`src/features/nucleo-ui-navegacion/components/AppHeader.tsx`, `CU-01`), contenedor de módulos colapsable (`ModeWorkspaceShell.tsx`) y store único `src/store/useControlStore.ts`.
