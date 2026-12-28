@@ -7,6 +7,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ## [Unreleased]
 
 ### Added
+- Módulo 3 (`estado-catalogo-persistencia`, rama `feature/nucleo-ui-navegacion-estado-catalogo-persistencia`):
+  - Catálogo oficial precargado de los 12 ejercicios obligatorios (`RF-02`, `src/data/presetsCatalog.ts`: `TP3-Ej5`, `TP3-Ej8` con diagrama inicial `H1=s, H2=0,1`, `TP3-Ej9`, `TP4-Ej5`, `TP5-Ej7`, `TP6-Ej2a`, `TP6-Ej4`, `TP6-Ej6`, `TP6-Ej8a`, `TP6-Ej8c`, `TP7-Ej1b`, `TP8-Ej2`), más defaults de simulación (`SUP-04`, `SUP-05`, `SUP-06`).
+  - Serializador y validador estricto por lista blanca `CtrlProjFileV1` (`src/core/persistence/ctrlprojSchema.ts`, `SEC-03`, `SEC-04`: `schemaVersion: "1.0.0"`, límite 256 KB, rechazo de `__proto__`/`constructor`/`prototype`, números no finitos, grado > 8, nodos > 50, aristas > 100 y pasos RK4 > 50 000) y persistencia defensiva en `localStorage` con recuperación automática ante corrupción (`src/core/persistence/storage.ts`).
+  - Exportación de gráficos SVG con estilos semánticos embebidos (`SRS Sec. 2.2`), rasterización PNG en `<canvas>` temporal e impresión PDF (`src/core/export/chartExport.ts`, `RF-02`, `ADR-002`).
+  - Ampliación del store único `src/store/useControlStore.ts` (unificando `AppMode` y `AcademicModuleId` desde `src/core/math/types.ts`, añadiendo `activeSystem` con recálculo de `radiography`, `simulation`, `loadPreset`, `exportProjectJson`, `importProjectJson` y persistencia automática) e integración de `PresetMenu` y `ProjectIOControls` en `AppHeader` (`TC-03-01`..`TC-03-05`).
 - Módulo 2 (`nucleo-matematico-base`, rama `feature/nucleo-ui-navegacion-nucleo-matematico-base`):
   - Tipos matemáticos fundamentales y errores tipados (`src/core/math/types.ts`, `ADR-001`, `modelo-de-datos-y-contratos-internos.md` `v1.0.0`).
   - Aritmética polinómica real en `float64` (`src/core/math/polynomial/operations.ts`: normalización, suma, resta, producto, potencia, división euclidiana, derivada, Horner real/complejo, `RNF-02`), aritmética paramétrica lineal en `K` (`src/core/math/polynomial/parametric.ts`: `ParametricPolynomial`, `ParametricRationalFunction`, `evaluateParametricRational`, normalización de `RationalFunction` de lazo abierto, `AUD-02`) y formateo LaTeX canónico con paleta semántica `SRS Sec. 2.2` y coma decimal española (`src/core/math/polynomial/latex.ts`).
