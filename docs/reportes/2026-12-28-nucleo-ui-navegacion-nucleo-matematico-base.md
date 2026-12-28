@@ -45,11 +45,17 @@ npm.cmd run test:coverage        -> 6 files, 49 passed (49) en 2.58s -> EXIT: 0
   - src/core/math/polynomial/latex.ts       : 100% Stmts | 100% Branch | 100% Funcs | 100% Lines
 npm.cmd run build                -> tsc -b && vite build -> ✓ built in 330ms -> EXIT: 0
 npm.cmd audit --audit-level=mod  -> found 0 vulnerabilities -> EXIT: 0
+Verificación navegador (localhost:5173):
+  - Landing Page + Modo Académico + Modo Simulación sin regresiones, 0 errores de consola y 0 peticiones fallidas
+GitHub Actions CI (Run #52321179118, commit 488478e):
+  - Lint, Typecheck, Tests, Build y Audit: PASS (23s)
+  - Escaneo de secretos (SEC-05, Gitleaks v8.30.1 SHA256): PASS (5s)
+  - URL: https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52321179118
 ```
 
+- **Estado de cierre:** **Aprobado (`APROBADO: nucleo-matematico-base`) e integrado en `main` el `2026-12-28`.**
 - **No verificado:**
-  - Pipeline remoto de GitHub Actions (`.github/workflows/ci.yml`, incluido Gitleaks `v8.30.1`) sobre la rama `feature/nucleo-ui-navegacion-nucleo-matematico-base` (no se realizó `git push` sin indicación explícita; el código fuente y tests fueron verificados íntegramente en local).
-  - Integración visual con el store Zustand y el formulario de ingreso directo (fuera de alcance del Módulo 2; planificados para Módulos 3 y 4).
+  - Integración con `useControlStore` y UI de ingreso directo (fuera de alcance del Módulo 2; planificados para Módulos 3 y 4).
 - **Riesgos o deuda técnica:**
   - Se mantiene el aviso previo de `vite build` sobre el chunk principal (`506.93 kB`, `152.19 kB` gzip) originado por `katex` + `react` (sin aumento en este módulo).
   - Duplicación temporal de los tipos `AppMode` y `AcademicModuleId` entre `src/store/useControlStore.ts` (Módulo 1) y `src/core/math/types.ts` (Módulo 2), a unificar al ampliar `useControlStore.ts` en el Módulo 3.
