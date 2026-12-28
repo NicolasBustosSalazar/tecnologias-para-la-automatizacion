@@ -4,8 +4,8 @@
 - **Última actualización:** 2026-12-28
 - **Clasificación del trabajo:** Nivel 3 (Sistema completo desde cero)
 - **Etapa actual del ciclo de vida:** **Etapa 4 (Implementación por módulo) — Módulo 0 (`andamiaje-ci`) en pausa esperando verificación manual y `APROBADO: andamiaje-ci`**
-- **Repositorio Git:** Rama activa `feature/nucleo-ui-navegacion-andamiaje-ci` (`main` aún sin merge hasta aprobación del Módulo 0; remoto/CI: GitHub + GitHub Actions)
-- **Código de producto:** Módulo 0 implementado (`5/5` tests pasando, `lint`/`typecheck`/`build`/`audit` en verde)
+- **Repositorio Git:** Rama activa `feature/nucleo-ui-navegacion-andamiaje-ci` sincronizada con remoto `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion` (`main` aún sin merge hasta aprobación del Módulo 0; CI remoto en verde: run `#52305347260`)
+- **Código de producto:** Módulo 0 implementado (`5/5` tests pasando, `lint`/`typecheck`/`build`/`audit` locales y CI remoto en GitHub Actions en verde)
 
 ---
 
@@ -21,7 +21,7 @@
 | Modelo de datos | `docs/diseno/modelo-de-datos-y-contratos-internos.md` | `1.0.0` | **Aprobado** (`AUD-02`, `AUD-03` y `AUD-04` cerrados) | `APROBADO: diseño` (Cerrada) |
 | Seguridad y amenazas | `docs/diseno/seguridad-y-amenazas.md` | `1.0.0` | **Aprobado** (`AUD-05` cerrado; `SEC-01`..`SEC-05` alineados) | `APROBADO: diseño` (Cerrada) |
 | Referencia contextual | `docs/referencia/vision-y-funcionamiento-completo.md` | — | Archivado (`AUD-08` cerrado; prevalece `docs/SRS.md`) | — |
-| Matriz de pruebas | `docs/pruebas/matriz-trazabilidad.md` | — | Actualizada (`TC-00-01`..`TC-00-04` pasando; `SEC-02` cubierto; 0/31 RF implementados) | Actualizar por módulo |
+| Matriz de pruebas | `docs/pruebas/matriz-trazabilidad.md` | — | Actualizada (`TC-00-01`..`TC-00-04` pasando local y CI remoto; `SEC-02` y `SEC-05` en verde; 0/31 RF implementados) | Actualizar por módulo |
 | Plan `nucleo-ui-navegacion` | `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` | `1.0.0` | **Aprobado** (`APROBADO: plan nucleo-ui-navegacion` + `@fontsource/inter`) | Etapa 3 cerrada |
 | Reporte pausa Módulo 0 | `docs/reportes/2026-12-28-nucleo-ui-navegacion-andamiaje-ci.md` | — | **Emitido — esperando verificación manual** | Pendiente `APROBADO: andamiaje-ci` |
 | Reporte de auditoría | `docs/reportes/2026-12-27-auditoria-adopcion.md` | — | Emitido y trazado (`AUD-01`..`AUD-09` atendidos) | Cerrado |
@@ -61,13 +61,12 @@ Ninguno todavía. Inventario de módulos definidos en `docs/SRS.md` Sección 1.2
 
 ## 4. Decisiones Abiertas y Bloqueos
 
-- **Puerta actual (Etapa 4 — Módulo 0):** Verificación manual del usuario y aprobación explícita **`APROBADO: andamiaje-ci`** para habilitar el merge a `main` (o continuación hacia el Módulo 1 `landing-shell` — Landing Page).
-- **No verificado en remoto:** El workflow `.github/workflows/ci.yml` (incluyendo `gitleaks/gitleaks-action@v2`) no se ejecutó en GitHub Actions todavía porque no hay remoto GitHub configurado ni push realizado.
+- **Puerta actual (Etapa 4 — Módulo 0):** Confirmación final del usuario con **`APROBADO: andamiaje-ci`** para integrar a `main` e iniciar exclusivamente el Módulo 1 (`landing-shell` — Landing Page).
 - **Pendiente no bloqueante (`VACÍO-04`):** Tabla completa de Laplace (entradas 12 y 13 citadas por TP4) para el formulario de ayuda de `RF-05`; no bloquea Módulos 0 a 4.
 
 ---
 
 ## 5. Próximo Paso Exacto
 
-1. El usuario ejecuta la verificación manual del reporte `docs/reportes/2026-12-28-nucleo-ui-navegacion-andamiaje-ci.md` (`npm.cmd run dev` + inspección de red y renderizado KaTeX).
-2. Al recibir **`APROBADO: andamiaje-ci`**, integrar a `main` según instrucción del usuario e iniciar exclusivamente el **Módulo 1 (`landing-shell` — Landing Page)** en la rama `feature/nucleo-ui-navegacion-landing-shell`.
+1. Al recibir **`APROBADO: andamiaje-ci`**, integrar `feature/nucleo-ui-navegacion-andamiaje-ci` en `main` (vía merge fast-forward / PR y push a `origin/main` conforme a Reglas Globales Sección 9).
+2. Crear la rama `feature/nucleo-ui-navegacion-landing-shell` e implementar exclusivamente el **Módulo 1 (`landing-shell` — Landing Page, Header persistente y `StepViewContainer`)**.

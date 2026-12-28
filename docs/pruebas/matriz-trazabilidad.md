@@ -58,7 +58,7 @@
 | `SEC-02` | `KaTeX` con `trust: false` y `escapeLatexText` para texto de usuario | `TC-00-02` (`TC-00-02a`, `TC-00-02b` pasan) | `tests/smoke/katex-security.test.tsx` | **Pasa** |
 | `SEC-03` | Validación estricta `.ctrlproj` y `localStorage` ($\le 256\text{ KB}$, sin `NaN`/`Infinity`/`__proto__`) | `TC-03-03`, `TC-03-04` | `tests/core/persistence/ctrlproj-schema.test.ts` *(Planificado)* | Planificado |
 | `SEC-04` | Límites duros: longitud $\le 256$, paréntesis $\le 16$, grado $\le 8$, `blockDiagram` $\le 50$ nodos / $100$ aristas, RK4 $\le 50\,000$ pasos | `TC-02-04`, `TC-03-03` (+ límite RK4 en simulación) | `tests/core/math/parser.test.ts`, `tests/core/persistence/ctrlproj-schema.test.ts` *(Planificado)* | Planificado |
-| `RNF-06` / `SEC-05` | Cobertura unitaria 100% en `src/core/math/`; `npm audit` + escaneo secretos en CI | `TC-00-04` (`lint`, `typecheck`, `test:coverage`, `build`, `npm audit` = 0 vuln pasan localmente; CI GitHub Actions creado, pendiente ejecución remota); `TC-02-01` pendiente | `.github/workflows/ci.yml` (Creado), `tests/smoke/katex-security.test.tsx` (Pasa) | Parcial (Mód. 0 pasa) |
+| `RNF-06` / `SEC-05` | Cobertura unitaria 100% en `src/core/math/`; `npm audit` + escaneo secretos en CI | `TC-00-04` (`lint`, `typecheck`, `test:coverage`, `build`, `npm audit` = 0 vuln y CI remoto `#52305347260` con Gitleaks `v8.30.1` en verde); `TC-02-01` pendiente | `.github/workflows/ci.yml` (CI verde), `tests/smoke/katex-security.test.tsx` (Pasa) | `SEC-05` **Pasa** / `RNF-06` Parcial |
 
 ---
 
@@ -72,6 +72,6 @@
 
 ## 4. Resumen de Cobertura (Estado al `2026-12-28`, cierre Módulo 0)
 
-- **Implementados y pasando:** **0/31 RF**; **1/5 controles `SEC` completos (`SEC-02`)** y base de **`RNF-03`, `RNF-05`/`SEC-01`, `RNF-06`/`SEC-05`** pasando en Módulo 0 (`5/5` tests en `tests/smoke/katex-security.test.tsx`).
+- **Implementados y pasando:** **0/31 RF**; **2/5 controles `SEC` completos (`SEC-02`, `SEC-05`)** y base de **`RNF-03`, `RNF-05`/`SEC-01`, `RNF-06`** pasando en Módulo 0 (`5/5` tests locales y CI remoto `#52305347260` en verde).
 - **Planificados en `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` (`v1.0.0`):** **6/31 RF** (`RF-01`..`RF-05`, `RF-31`), **6/6 RNF** (`RNF-01`..`RNF-06`) y **5/5 controles `SEC`** (`SEC-01`..`SEC-05`).
 - **Pendientes de planificar (features futuras):** **25/31 RF** (`RF-06`..`RF-30`).

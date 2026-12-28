@@ -8,7 +8,8 @@
   - Tokens de diseño Material Design 3 y código de colores semántico oficial de cátedra (`docs/SRS.md` Sección 2.2) en `src/styles/tokens.css`, cargando tipografía *Inter* y CSS de KaTeX 100% desde el bundle local (cero CDN externos en runtime).
   - Componente seguro `KatexFormula` (`trust: false`, `strict: "warn"`, renderizado vía `katex.render` sin `dangerouslySetInnerHTML`) y función `escapeLatexText` para sanitizar texto libre del usuario (`SEC-02`).
   - Configuración de ESLint `10.17.0` (`no-eval`, `no-implied-eval`, `no-new-func`, `no-explicit-any`), Vitest `5.1.2` + `@vitest/coverage-v8` y suite TDD `tests/smoke/katex-security.test.tsx` (`TC-00-01`..`TC-00-03`).
-  - Pipeline de CI en `.github/workflows/ci.yml` (`lint`, `typecheck`, `test:coverage`, `build`, `npm audit --audit-level=moderate` y escaneo de secretos `gitleaks/gitleaks-action@v2`).
+  - Pipeline de CI en `.github/workflows/ci.yml` (`actions/checkout@v7`, `actions/setup-node@v7`, Node `24`, `lint`, `typecheck`, `test:coverage`, `build`, `npm audit --audit-level=moderate` y escaneo de historial completo con `gitleaks v8.30.1` verificado por SHA256).
+  - Repositorio público creado en `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion` con `origin` configurado y rama pusheada.
 - **Archivos creados o modificados:**
   - Configuración/CI: `package.json`, `package-lock.json`, `tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json`, `vite.config.ts`, `eslint.config.js`, `index.html`, `.github/workflows/ci.yml`
   - Código fuente y tests: `src/main.tsx`, `src/App.tsx`, `src/styles/tokens.css`, `src/components/math/KatexFormula.tsx`, `tests/setup.ts`, `tests/smoke/katex-security.test.tsx`
@@ -63,11 +64,18 @@ EXIT: 0
 === DIST CDN CHECK ===
 External CDN hits: 0
 Bundled Inter fonts: 32
+
+=== DEV SERVER & BROWSER CHECK (http://localhost:5173) ===
+VITE v8.4.6 ready in 372 ms | 22/22 peticiones locales 200 OK | 0 errores consola | 0 dominios externos | Inter + KaTeX verificados
+
+=== GITHUB ACTIONS CI (Run #52305347260, commit 1949da5) ===
+✓ Escaneo de secretos (SEC-05) in 5s (Gitleaks v8.30.1 SHA256 verificado, historial completo)
+✓ Lint, Typecheck, Tests, Build y Audit in 22s (0 warnings, 0 errors)
+URL: https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52305347260
 ```
 
 - **No verificado:**
-  - Ejecución remota del pipeline `.github/workflows/ci.yml` en GitHub Actions (incluyendo `gitleaks/gitleaks-action@v2`), pendiente de configurar el repositorio remoto en GitHub y hacer `push`.
-  - Inspección visual interactiva en navegador del servidor `npm.cmd run dev` (a validar por el usuario en los pasos manuales).
+  - Revisión manual directa del usuario en su propio navegador y confirmación final de la puerta de aprobación del Módulo 0.
 - **Riesgos o deuda técnica:**
   - Ningún riesgo crítico. Observación menor: `@fontsource/inter` empaqueta 32 archivos `.woff2` (incluyendo subsets cirílico/griego/vietnamita); si se busca reducir tamaño de `dist/assets/` en una etapa posterior, se puede restringir la importación a `@fontsource/inter/latin-400.css`..`latin-700.css`.
   - El umbral estricto del 100% de cobertura sobre `src/core/math/**` (`RNF-06`) se activará en `vite.config.ts` al crearse `src/core/math/` en el Módulo 2 (`nucleo-matematico-base`).
