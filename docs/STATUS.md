@@ -4,7 +4,7 @@
 - **Última actualización:** 2026-12-29
 - **Clasificación del trabajo:** Nivel 3 (Sistema completo)
 - **Etapa actual del ciclo de vida:** **Etapa 4 (Implementación por módulo) — Módulos 0, 1, 2, 3 y 4 aprobados e integrados en `main`; listo para iniciar Módulo 5 (`ayuda-contextual-leyendas`) tras indicación del usuario**
-- **Repositorio Git:** `main` sincronizada con `origin/main` en `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion` (CI en verde en GitHub Actions; `npm.cmd` obligatorio en Windows/PowerShell por `ExecutionPolicy`)
+- **Repositorio Git:** `main` sincronizada con `origin/main` en `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion` (CI + despliegue estático GitHub Pages vía `.github/workflows/deploy-pages.yml` en GitHub Actions; `npm.cmd` obligatorio en Windows/PowerShell por `ExecutionPolicy`)
 - **Código de producto:** Módulos 0 (`andamiaje-ci`), 1 (`landing-shell`), 2 (`nucleo-matematico-base`), 3 (`estado-catalogo-persistencia`) y 4 (`ingreso-directo-radiografia`) en `main` (`62/62` tests pasando en `10` suites; **100%** de cobertura por archivo en `src/core/math/**/*.ts`; `lint`, `typecheck`, `test:coverage`, `build`, `npm audit` = 0 vulnerabilidades y Gitleaks `v8.30.1` en verde)
 
 ---

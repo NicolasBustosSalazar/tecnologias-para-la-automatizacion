@@ -7,6 +7,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ## [Unreleased]
 
 ### Added
+- Workflow de despliegue estático en GitHub Pages (`.github/workflows/deploy-pages.yml`, rama `chore/github-pages-deploy`): compila la SPA con Vite usando `VITE_BASE_PATH` resuelto por `actions/configure-pages@v6` (`v6.0.0`) y publica `dist/` mediante `actions/upload-pages-artifact@v5` (`v5.0.1`) y `actions/deploy-pages@v5` (`v5.0.1`).
 - Módulo 4 (`ingreso-directo-radiografia`, rama `feature/nucleo-ui-navegacion-ingreso-directo-radiografia`):
   - Componente `SemanticTooltipFormula` (`src/components/math/SemanticTooltipFormula.tsx`, `RF-04`, `SRS Sec. 2.2`, `ADR-002`, `SEC-02`): renderizado KaTeX con `trust: false` y `strict: "warn"`, anotación automática de términos coloreados semánticamente, tooltips técnicos interactivos por hover y controles accesibles por teclado fuera de `.katex-html` (sin focusables dentro de `aria-hidden`).
   - Panel de ingreso directo de expresiones algebraicas `DirectInputPanel` (`src/features/nucleo-ui-navegacion/components/DirectInputPanel.tsx`, `RF-31`, `CU-03`, `SUP-03`, `RNF-05`, `SEC-01`, `SEC-04`): 4 modos (`G_and_H`, `GH_open_loop`, `P_closed_loop`, `q_characteristic`), vista previa KaTeX en vivo, validación mediante parser seguro preservando el sistema previo ante errores, selector de señal de entrada (`Escalón 1(t)` / `Impulso δ(t)`) y actualización automática del nombre de proyecto cuando no fue personalizado.
