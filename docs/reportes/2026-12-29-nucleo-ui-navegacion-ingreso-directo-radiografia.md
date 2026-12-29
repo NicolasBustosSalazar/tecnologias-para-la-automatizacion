@@ -46,10 +46,14 @@ Verificación navegador (localhost:5173, visited_origins: http://localhost:5173)
   - Modos (c) y (d) (bloqueo SUP-03, Radiografía 2 tarjetas y 1 tarjeta q(s), nombre de proyecto actualizado): PASS
   - Negativos alert(1) y s^9+1 (alerta clara, botón deshabilitado, estado preservado): PASS
   - Escritorio 1280×800 y Tablet 768×1024 (1 columna limpia sin scrollbars internos ni desbordamiento): PASS
+GitHub Actions CI (Run #52625328033, commit 539af7a):
+  - Lint, Typecheck, Tests, Build y Audit: PASS (27s)
+  - Escaneo de secretos (SEC-05, Gitleaks v8.30.1 SHA256): PASS (5s)
+  - URL: https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52625328033
 ```
 
-- **No verificado:**
-  - Ejecución remota del pipeline de GitHub Actions CI sobre la rama `feature/nucleo-ui-navegacion-ingreso-directo-radiografia` (pendiente de push/PR tras tu revisión o indicación).
+- **Estado de cierre:** **Aprobado (`APROBADO: ingreso-directo-radiografia`) e integrado en `main` el `2026-12-29`.**
+- **No verificado:** Ninguno dentro del alcance del Módulo 4 (CI remoto y verificación visual en navegador en verde).
 - **Riesgos o deuda técnica:**
   - El chunk principal de `vite build` subió a `597.02 kB` (`177.00 kB` gzip) al agrupar `katex` + `react` + catálogo + componentes de ingreso/Radiografía. Mantener la acción ya registrada en `STATUS.md` de incorporar *code splitting* antes de sumar `@xyflow/react` y los módulos de `modo-academico`.
 - **Próximo paso propuesto:** Detención total hasta recibir tu revisión manual y aprobación explícita (**`APROBADO: ingreso-directo-radiografia`**) para integrar en `main` y luego habilitar el **Módulo 5 (`ayuda-contextual-leyendas`)**.
