@@ -52,10 +52,13 @@ Verificación navegador (host-verified origin http://127.0.0.1:5173):
   - Red local: 50/50 peticiones servidas desde http://127.0.0.1:5173 (0 errores de consola, 0 peticiones externas)
   - Escritorio 1280×800: botón flotante Ayuda en Landing y Workspace, popover '?' y enlace al drawer, 4 pestañas (0 .katex-error en 44 fórmulas), preservación intacta de TP8-Ej2 (K=20) y ChartLegendBar completo en Lugar de las Raíces sin desbordamiento horizontal -> PASS
   - Tablet 768×1024: apertura y cierre del HelpDrawer por botón '×' y backdrop sin bloqueo irrecuperable de controles ni desbordamiento horizontal -> PASS
+GitHub Actions CI (Run #52636932924, commit 4427e52):
+  - Lint, Typecheck, Tests, Build y Audit: PASS (28s)
+  - Escaneo de secretos (SEC-05, Gitleaks v8.30.1 SHA256): PASS (5s)
+  - URL: https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52636932924
 ```
 
 - **No verificado:**
-  - Ejecución remota de CI en GitHub Actions (pendiente de `git push` de la rama; verificado localmente todo el conjunto `lint`, `typecheck`, `test:coverage`, `build` y `npm audit`).
   - Entradas 12 y 13 de la tabla completa de Laplace (`VACÍO-04`), explícitamente fuera de alcance del Módulo 5 hasta recibir el anexo de cátedra.
 - **Riesgos o deuda técnica:**
   - El chunk principal de `vite build` subió a `672.81 kB` (`195.93 kB` gzip) al incorporar `helpContent.ts` y los componentes de ayuda junto a `katex` y `react`. Se mantiene registrada en `docs/STATUS.md` la acción de aplicar *code splitting* (`React.lazy` / `build.rolldownOptions.output.codeSplitting`) antes de sumar `@xyflow/react` en `modo-academico`.
