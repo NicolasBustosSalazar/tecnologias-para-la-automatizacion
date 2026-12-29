@@ -1,4 +1,9 @@
 import {
+  ChartLegendBar,
+  type ChartLegendVariant,
+} from '../../../components/charts/ChartLegendBar';
+import { HelpTrigger } from '../../../components/help/HelpTrigger';
+import {
   StepViewContainer,
   type StepViewItem,
 } from '../../../components/layout/StepViewContainer';
@@ -18,6 +23,8 @@ interface AcademicModuleMeta {
   rfRef: string;
   description: string;
   sampleLatex: string;
+  helpTopicId: string;
+  legendVariant?: ChartLegendVariant;
 }
 
 interface SimulationModuleMeta {
@@ -27,6 +34,8 @@ interface SimulationModuleMeta {
   rfRef: string;
   description: string;
   sampleLatex: string;
+  helpTopicId: string;
+  legendVariant: ChartLegendVariant;
 }
 
 const ACADEMIC_MODULES: readonly AcademicModuleMeta[] = [
@@ -38,6 +47,7 @@ const ACADEMIC_MODULES: readonly AcademicModuleMeta[] = [
     description:
       'Constructor nodal de bloques, reducción canónica paso a paso, superposición de perturbaciones N(s) y entrada por EDO.',
     sampleLatex: String.raw`P(s) = \frac{\textcolor{#2563eb}{G(s)}}{1 + \textcolor{#2563eb}{G(s)}H(s)}`,
+    helpTopicId: 'lazo-cerrado',
   },
   {
     id: 'residuos-til',
@@ -47,6 +57,8 @@ const ACADEMIC_MODULES: readonly AcademicModuleMeta[] = [
     description:
       'Factorización, completado de cuadrados, residuos geométricos, polos reales múltiples (TP4) y respuesta temporal y(t).',
     sampleLatex: String.raw`Y(s) = P(s) \cdot \frac{1}{s} \;\Rightarrow\; y(t)`,
+    helpTopicId: 'residuos-til',
+    legendVariant: 'both',
   },
   {
     id: 'estabilidad-routh',
@@ -56,6 +68,8 @@ const ACADEMIC_MODULES: readonly AcademicModuleMeta[] = [
     description:
       'Condiciones necesarias, tabla de Routh paramétrica en K, casos especiales (ε y fila de ceros) y desplazamiento de eje.',
     sampleLatex: String.raw`\textcolor{#b45309}{q(s) = a_n s^n + \dots + a_0 = 0}`,
+    helpTopicId: 'routh-hurwitz',
+    legendVariant: 's-plane',
   },
   {
     id: 'lugar-raices',
@@ -65,6 +79,8 @@ const ACADEMIC_MODULES: readonly AcademicModuleMeta[] = [
     description:
       'Trazado interactivo y reversible de las 7 reglas de cátedra para grado 2 y grado n ≥ 3 con deslizador sincronizado de K.',
     sampleLatex: String.raw`\textcolor{#0e7490}{\sigma_a} = \frac{\sum \operatorname{Re}(p_i) - \sum \operatorname{Re}(z_j)}{n - m}`,
+    helpTopicId: 'lgr-7-reglas',
+    legendVariant: 'both',
   },
   {
     id: 'respuesta-transitoria',
@@ -74,6 +90,8 @@ const ACADEMIC_MODULES: readonly AcademicModuleMeta[] = [
     description:
       'Parámetros de 2.º orden (Pitágoras e igualación), métricas referidas a y(∞), política de polos dominantes y diseño inverso.',
     sampleLatex: String.raw`\textcolor{#0f766e}{S_p} = e^{-\frac{\zeta \pi}{\sqrt{1-\zeta^2}}}, \quad \textcolor{#0f766e}{t_r} = \frac{t_c}{2}`,
+    helpTopicId: 'tiempos-transitorios',
+    legendVariant: 'time-response',
   },
   {
     id: 'modo-integrador',
@@ -83,6 +101,8 @@ const ACADEMIC_MODULES: readonly AcademicModuleMeta[] = [
     description:
       'Flujo continuo sobre un mismo ejercicio encadenando Bloques, Radiografía, Routh, LGR, Transitoria y Diseño Inverso.',
     sampleLatex: String.raw`G(s) = \frac{\textcolor{#2563eb}{3K}}{s^2 + 8s + 2}, \quad H(s) = \frac{1}{3}`,
+    helpTopicId: 'modo-integrador',
+    legendVariant: 'both',
   },
 ];
 
@@ -95,6 +115,8 @@ const SIMULATION_MODULES: readonly SimulationModuleMeta[] = [
     description:
       'Calculadoras y simuladores de control ON/OFF, P, PI, PD y PID sobre planta térmica estándar vinculados al mini plano s.',
     sampleLatex: String.raw`C(s) = \textcolor{#2563eb}{K_p}\left(1 + \frac{1}{T_i s} + T_d s\right)`,
+    helpTopicId: 'estrategias-control',
+    legendVariant: 'both',
   },
   {
     id: 'escenarios-fisicos',
@@ -104,6 +126,8 @@ const SIMULATION_MODULES: readonly SimulationModuleMeta[] = [
     description:
       'Aire Acondicionado Convencional vs. Inverter, brazo robótico, estación de soldadura, explorador, intercambiador y cinta.',
     sampleLatex: String.raw`\tau \frac{dT}{dt} + (T - T_{\text{amb}}) = -K_q \cdot u(t)`,
+    helpTopicId: 'escenarios-fisicos',
+    legendVariant: 'both',
   },
 ];
 
@@ -115,8 +139,14 @@ function buildPreviewSteps(mod: AcademicModuleMeta): StepViewItem[] {
       summary:
         'Utilizá el catálogo de 12 ejercicios en el encabezado o el panel de ingreso directo (RF-31) para definir el sistema activo.',
       content: (
-        <div className="rounded-lg bg-[var(--surface-subtle)] p-4">
-          <KatexFormula displayMode expression={mod.sampleLatex} />
+        <div className="space-y-3">
+          <div className="flex items-start justify-between gap-2 rounded-lg bg-[var(--surface-subtle)] p-4">
+            <div className="min-w-0 flex-1 overflow-x-auto">
+              <KatexFormula displayMode expression={mod.sampleLatex} />
+            </div>
+            <HelpTrigger topicId={mod.helpTopicId} align="right" />
+          </div>
+          {mod.legendVariant && <ChartLegendBar variant={mod.legendVariant} />}
         </div>
       ),
     },
@@ -125,10 +155,13 @@ function buildPreviewSteps(mod: AcademicModuleMeta): StepViewItem[] {
       title: 'Resolución paso a paso según reglas de cátedra',
       summary: `Alcance normativo asignado: ${mod.rfRef}.`,
       content: (
-        <p className="text-sm text-[var(--on-surface-muted)]">
-          Este módulo renderizará cada transformación algebraica y gráfica de manera progresiva y
-          reversible respetando las convenciones de la Sección 2 del SRS.
-        </p>
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-sm text-[var(--on-surface-muted)]">
+            Este módulo renderizará cada transformación algebraica y gráfica de manera progresiva y
+            reversible respetando las convenciones de la Sección 2 del SRS.
+          </p>
+          <HelpTrigger topicId="ingreso-directo" align="right" />
+        </div>
       ),
     },
   ];
@@ -246,7 +279,7 @@ export function ModeWorkspaceShell() {
         </aside>
       )}
 
-      <main className="min-w-0 flex-1 p-4 sm:p-6 md:p-8">
+      <main className="min-w-0 flex-1 p-4 pb-20 sm:p-6 sm:pb-20 md:p-8 md:pb-20">
         <div className="mx-auto max-w-4xl space-y-6">
           {isAcademic ? (
             <>
@@ -267,9 +300,12 @@ export function ModeWorkspaceShell() {
                   <span className="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-semibold text-[var(--color-brand-primary)]">
                     {currentAcademic.rfRef}
                   </span>
-                  <span className="font-mono text-xs text-[var(--on-surface-muted)]">
-                    modulo/{currentAcademic.id}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs text-[var(--on-surface-muted)]">
+                      modulo/{currentAcademic.id}
+                    </span>
+                    <HelpTrigger topicId={currentAcademic.helpTopicId} align="right" />
+                  </div>
                 </div>
                 <h1 className="mt-3 text-2xl font-bold text-[var(--on-surface)]">
                   {currentAcademic.label}
@@ -329,9 +365,12 @@ export function ModeWorkspaceShell() {
                 <span className="rounded-md bg-teal-50 px-2.5 py-1 text-xs font-semibold text-[var(--ctrl-temporal)]">
                   {currentSimulation.rfRef}
                 </span>
-                <span className="font-mono text-xs text-[var(--on-surface-muted)]">
-                  modulo/{currentSimulation.id}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs text-[var(--on-surface-muted)]">
+                    modulo/{currentSimulation.id}
+                  </span>
+                  <HelpTrigger topicId={currentSimulation.helpTopicId} align="right" />
+                </div>
               </div>
               <h1 className="mt-3 text-2xl font-bold text-[var(--on-surface)]">
                 {currentSimulation.label}
@@ -339,8 +378,11 @@ export function ModeWorkspaceShell() {
               <p className="mt-2 text-sm leading-relaxed text-[var(--on-surface-muted)]">
                 {currentSimulation.description}
               </p>
-              <div className="mt-5 rounded-lg bg-[var(--surface-subtle)] p-4">
-                <KatexFormula displayMode expression={currentSimulation.sampleLatex} />
+              <div className="mt-5 space-y-3">
+                <div className="overflow-x-auto rounded-lg bg-[var(--surface-subtle)] p-4">
+                  <KatexFormula displayMode expression={currentSimulation.sampleLatex} />
+                </div>
+                <ChartLegendBar variant={currentSimulation.legendVariant} />
               </div>
             </section>
           )}
