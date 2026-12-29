@@ -2,9 +2,9 @@
 
 - **Proyecto:** Plataforma Web Interactiva — Tecnologías para la Automatización (ex Teoría de Control)
 - **Versión del SRS:** `docs/SRS.md` (`v1.0.0` — Aprobado)
-- **Fecha de actualización:** 2026-12-28
+- **Fecha de actualización:** 2026-12-29
 - **Plan activo (aprobado):** `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` (`v1.0.0`; `RF-01`..`RF-05`, `RF-31`, `RNF-01`..`RNF-06`, `SEC-01`..`SEC-05`)
-- **Estado de cobertura actual:** **3/31 RF completos (`RF-01`, `RF-02`, `RF-03`) + 2/31 RF parciales en núcleo matemático (`RF-04`, `RF-31`)**; **Módulos 0, 1, 2 y 3 implementados con 58/58 tests pasando** (`TC-00-01`..`TC-00-04`, `TC-01-01`..`TC-01-05`, `TC-02-01`..`TC-02-06`, `TC-03-01`..`TC-03-05`; **100%** de cobertura por archivo en `src/core/math/**`).
+- **Estado de cobertura actual:** **5/31 RF completos (`RF-01`, `RF-02`, `RF-03`, `RF-04`, `RF-31`)**; **Módulos 0, 1, 2, 3 (en `main`) y Módulo 4 (en rama de pausa) implementados con 62/62 tests pasando** (`TC-00-01`..`TC-00-04`, `TC-01-01`..`TC-01-05`, `TC-02-01`..`TC-02-06`, `TC-03-01`..`TC-03-05`, `TC-04-01`..`TC-04-03`; **100%** de cobertura por archivo en `src/core/math/**`).
 
 ---
 
@@ -15,7 +15,7 @@
 | `RF-01` | `nucleo-ui-navegacion` / `shell-navegacion` (Mód. 1) | `CU-01` | `TC-01-01`, `TC-01-02`, `TC-01-03` (Landing Page, navegación sin recarga, Header segmentado) | Integración | `tests/features/nucleo-ui-navegacion/landing-shell.test.tsx` | **Pasa** |
 | `RF-02` | `nucleo-ui-navegacion` / `shell-navegacion` (Mód. 3) | `CU-02`, `CU-03`, `CU-12`, `CU-15` | `TC-03-01`..`TC-03-05` (12 presets verificados `CT-01`..`CT-11`, `localStorage`, `.ctrlproj` ida/vuelta y negativos `SEC-03`, exportación SVG/PNG/PDF) | Unitario + Integración | `tests/core/persistence/ctrlproj-schema.test.ts`, `tests/core/export/chart-export.test.ts`, `tests/features/nucleo-ui-navegacion/presets-and-io.test.tsx` | **Pasa** |
 | `RF-03` | `nucleo-ui-navegacion` / `shell-navegacion` (Mód. 1) | `CU-04` | `TC-01-04`, `TC-01-05` (paso a paso vs. "Ver todo desarrollado" y límites) | Unitario + Integración | `tests/components/step-view-container.test.tsx` | **Pasa** |
-| `RF-04` | `nucleo-ui-navegacion` / `radiografia-sistema` (Mód. 2 y 4) | `CU-02`, `CU-03`, `CU-05`, `CU-06` | `TC-02-06` (pasa: cálculo puro 4 expresiones nodales y `SUP-03`), `TC-04-03` (UI reactividad y tooltips — pendiente Mód. 4) | Unitario + Integración | `tests/core/math/radiography.test.ts` (**Pasa**), `tests/features/nucleo-ui-navegacion/direct-input-radiography.test.tsx` *(Planificado)* | Parcial (Mód. 2 pasa) |
+| `RF-04` | `nucleo-ui-navegacion` / `radiografia-sistema` (Mód. 2 y 4) | `CU-02`, `CU-03`, `CU-05`, `CU-06` | `TC-02-06` (cálculo puro 4 expresiones nodales y `SUP-03`), `TC-04-03` (panel fijo/colapsable, reactividad ante `K` y `G(s)`, tooltips técnicos `SRS Sec. 2.2` sin mutar estado y `SEC-02`) | Unitario + Integración | `tests/core/math/radiography.test.ts`, `tests/features/nucleo-ui-navegacion/direct-input-radiography.test.tsx` | **Pasa** |
 | `RF-05` | `nucleo-ui-navegacion` / `shell-navegacion` (Mód. 5) | `CU-04` | `TC-05-01`..`TC-05-04` (4 pestañas sin mutar estado, Sec. 7, `ChartLegendBar`, `HelpTrigger`) | Unitario + Integración | `tests/features/nucleo-ui-navegacion/help-drawer.test.tsx`, `tests/components/chart-legend-bar.test.tsx` *(Planificado)* | Planificado |
 | `RF-06` | `modo-academico` / `algebra-bloques` | `CU-05` | Edición bloques $G_i, H_i, aK$, superposición $N(s)$, validación topológica negativa (desconectados, lazos abiertos, den=0) | Unitario + Integración | *(Sin test)* | Sin test |
 | `RF-07` | `modo-academico` / `algebra-bloques` | `CU-05` | `CT-01` ($G=K/(s+1), H_1=s, H_2=0{,}1$), `CT-12`, `CT-13`, reducción serie/paralelo/anidada paso a paso | Unitario | *(Sin test)* | Sin test |
@@ -42,7 +42,7 @@
 | `RF-28` | `modo-simulacion-control` / `escenarios-fisicos` | `CU-14` | AC Convencional oscila $22\text{--}26\,^\circ\text{C}$; Inverter estabiliza $24\pm 0{,}1\,^\circ\text{C}$; ahorro en régimen $\ge 20\%$ | Unitario + Integración | *(Sin test)* | Sin test |
 | `RF-29` | `modo-simulacion-control` / `escenarios-fisicos` | `CU-15` | 6 escenarios (brazo $K=9$, soldadura $K_{\text{crit}}=5$ con $N(s)$, explorador, intercambiador, cinta, analogías) | Unitario + Integración | *(Sin test)* | Sin test |
 | `RF-30` | `modo-simulacion-control` / `escenarios-fisicos` | `CU-15` | Transferencia "Abrir en Modo Académico" de soldadura (orden 3) aplicando `RF-23` | Integración / E2E | *(Sin test)* | Sin test |
-| `RF-31` | `nucleo-ui-navegacion` / `shell-navegacion` (Mód. 2 y 4) | `CU-03` | `TC-02-02`..`TC-02-05` (pasan: parser seguro `SEC-01`, límites `SEC-04`, 4 modos y `SUP-03`), `TC-04-01`, `TC-04-02` (UI — pendiente Mód. 4) | Unitario + Integración | `tests/core/math/parser.test.ts` (**Pasa**), `tests/features/nucleo-ui-navegacion/direct-input-radiography.test.tsx` *(Planificado)* | Parcial (Mód. 2 pasa) |
+| `RF-31` | `nucleo-ui-navegacion` / `shell-navegacion` (Mód. 2 y 4) | `CU-03` | `TC-02-02`..`TC-02-05` (parser seguro `SEC-01`, límites `SEC-04`), `TC-04-01` (4 modos `a`/`b`/`c`/`d`, vista previa KaTeX, bloqueo de módulos `SUP-03`, ida/vuelta `.ctrlproj`), `TC-04-02` (rechazo `s^^2`, `alert(1)`, `s^9+1`, `=` fuera de modo `d`, `K` inválido) | Unitario + Integración | `tests/core/math/parser.test.ts`, `tests/features/nucleo-ui-navegacion/direct-input-radiography.test.tsx` | **Pasa** |
 
 ---
 
@@ -50,12 +50,12 @@
 
 | ID | Criterio medible | Verificación prevista | Test automatizado | Estado |
 | :--- | :--- | :--- | :--- | :--- |
-| `RNF-01` | Recálculo y renderizado en sliders $< 150\text{ ms}$ hasta orden 6 | `TC-02-06` (benchmark puro orden 6 $< 5\text{ ms}$ pasa) + verificación manual Mód. 4 y benchmarks en features posteriores | `tests/core/math/radiography.test.ts` (**Pasa**) | Parcial (Mód. 2 pasa) |
+| `RNF-01` | Recálculo y renderizado en sliders $< 150\text{ ms}$ hasta orden 6 | `TC-02-06` (benchmark puro orden 6 $< 5\text{ ms}$ pasa) + `TC-04-03` (recálculo reactivo UI ante cambio de `K` $< 150\text{ ms}$ pasa) + benchmarks en features futuras | `tests/core/math/radiography.test.ts`, `tests/features/nucleo-ui-navegacion/direct-input-radiography.test.tsx` (**Pasan**) | Parcial (Mód. 2 y 4 pasan) |
 | `RNF-02` | Precisión `float64`, tolerancia relativa $\le 10^{-6}$ frente a `CT-01`..`CT-13` | `TC-02-01` (base polinómica/paramétrica `CT-01`/`CT-10` con error relativo $\le 10^{-12}$ pasa) + suites CT en `modo-academico` | `tests/core/math/polynomial.test.ts` (**Pasa**) | Parcial (Mód. 2 pasa) |
-| `RNF-03` | Estética Material Design 3, *Inter* + *KaTeX*, alto contraste, leyendas visibles | `TC-00-01`, `TC-01-01` pasan + verificación visual Landing/Header; `TC-05-03` (`ChartLegendBar`) pendiente | `tests/smoke/katex-security.test.tsx`, `tests/features/nucleo-ui-navegacion/landing-shell.test.tsx` (Pasan); `chart-legend-bar.test.tsx` *(Planificado)* | Parcial (Mód. 0–1 pasan) |
-| `RNF-04` | Responsividad $\ge 1280\times 720$ y $\ge 768\text{ px}$ | Verificación visual en escritorio (`1280×800`) y tablet (`768×1024`) con 0 desbordamiento horizontal en Mód. 1 y Mód. 3; resta Mód. 4–5 | *(Verificación visual Mód. 1 y 3 en verde; restan Mód. 4–5)* | Parcial (Mód. 1 y 3 pasan) |
-| `RNF-05` / `SEC-01` | Parser seguro sin `eval`/`Function`; rechazo payloads y gramática contextual cerrada | `TC-00-03` (ESLint `no-eval`/`no-implied-eval`/`no-new-func`) + `TC-02-03`, `TC-02-05` (pasan); resta integración UI `TC-04-02` | `tests/smoke/katex-security.test.tsx` (**Pasa**), `tests/core/math/parser.test.ts` (**Pasa**) | **Pasa** (motor y ESLint) |
-| `SEC-02` | `KaTeX` con `trust: false` y `escapeLatexText` para texto de usuario | `TC-00-02` (`TC-00-02a`, `TC-00-02b` pasan) | `tests/smoke/katex-security.test.tsx` | **Pasa** |
+| `RNF-03` | Estética Material Design 3, *Inter* + *KaTeX*, alto contraste, leyendas visibles | `TC-00-01`, `TC-01-01`, `TC-04-03` pasan + verificación visual Landing/Header/Ingreso Directo/Radiografía; `TC-05-03` (`ChartLegendBar`) pendiente | `tests/smoke/katex-security.test.tsx`, `tests/features/nucleo-ui-navegacion/landing-shell.test.tsx`, `tests/features/nucleo-ui-navegacion/direct-input-radiography.test.tsx` (Pasan); `chart-legend-bar.test.tsx` *(Planificado)* | Parcial (Mód. 0, 1 y 4 pasan) |
+| `RNF-04` | Responsividad $\ge 1280\times 720$ y $\ge 768\text{ px}$ | Verificación visual en escritorio (`1280×800`) y tablet (`768×1024`) con 0 desbordamiento horizontal en Mód. 1, 3 y 4; resta Mód. 5 | *(Verificación visual Mód. 1, 3 y 4 en verde; resta Mód. 5)* | Parcial (Mód. 1, 3 y 4 pasan) |
+| `RNF-05` / `SEC-01` | Parser seguro sin `eval`/`Function`; rechazo payloads y gramática contextual cerrada | `TC-00-03` (ESLint `no-eval`/`no-implied-eval`/`no-new-func`) + `TC-02-03`, `TC-02-05` (motor) + `TC-04-02` (integración UI rechazo `alert(1)`, `s^^2`, `=` fuera de modo `d`) | `tests/smoke/katex-security.test.tsx`, `tests/core/math/parser.test.ts`, `tests/features/nucleo-ui-navegacion/direct-input-radiography.test.tsx` (**Pasan**) | **Pasa** |
+| `SEC-02` | `KaTeX` con `trust: false` y `escapeLatexText` para texto de usuario | `TC-00-02` (`TC-00-02a`, `TC-00-02b`) + `TC-04-03b` (`SemanticTooltipFormula` bloquea `\href{javascript:...}` con `trust: false`) | `tests/smoke/katex-security.test.tsx`, `tests/features/nucleo-ui-navegacion/direct-input-radiography.test.tsx` | **Pasa** |
 | `SEC-03` | Validación estricta `.ctrlproj` y `localStorage` ($\le 256\text{ KB}$, sin `NaN`/`Infinity`/`__proto__`) | `TC-03-03`, `TC-03-04` (esquema lista blanca, rechazo `__proto__`/`constructor`/`prototype`, `NaN`/`Infinity`, recuperación de corrupción) | `tests/core/persistence/ctrlproj-schema.test.ts` | **Pasa** |
 | `SEC-04` | Límites duros: longitud $\le 256$, paréntesis $\le 16$, grado $\le 8$, `blockDiagram` $\le 50$ nodos / $100$ aristas, RK4 $\le 50\,000$ pasos | `TC-02-04` (parser) + `TC-03-03` (`.ctrlproj` $\le 256\text{ KB}$, nodos $\le 50$, aristas $\le 100$, cota RK4 $\le 50\,000$); resta runtime integrador RK4 en simulación | `tests/core/math/parser.test.ts` (**Pasa**), `tests/core/persistence/ctrlproj-schema.test.ts` (**Pasa**) | Parcial (parser y `.ctrlproj` pasan) |
 | `RNF-06` / `SEC-05` | Cobertura unitaria 100% en `src/core/math/`; `npm audit` + escaneo secretos en CI | `TC-00-04` + umbral estricto 100% `perFile` en `src/core/math/**/*.ts` en verde (8/8 archivos al 100% líneas/ramas/funciones/sentencias) + `npm audit` 0 vuln | `.github/workflows/ci.yml`, `tests/core/math/*.test.ts` (**Pasan**) | **Pasa** (`RNF-06` y `SEC-05`) |
@@ -70,8 +70,8 @@
 
 ---
 
-## 4. Resumen de Cobertura (Estado al `2026-12-28`, pausa Módulo 3)
+## 4. Resumen de Cobertura (Estado al `2026-12-29`, pausa Módulo 4)
 
-- **Implementados y pasando:** **3/31 RF completos (`RF-01`, `RF-02`, `RF-03`)**, **2/31 RF parciales en núcleo puro (`RF-04`, `RF-31`)**, **4/5 controles `SEC` completos (`SEC-01` motor/ESLint, `SEC-02`, `SEC-03`, `SEC-05`)**, `RNF-06` activo al 100% por archivo en `src/core/math/**`, y avance parcial en `RNF-01`, `RNF-02`, `RNF-03`, `RNF-04`, `SEC-04` (`58/58` tests pasando en `9` archivos).
-- **Planificados en `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` (`v1.0.0`):** **1/31 RF pendiente completo** (`RF-05`) + capa UI de `RF-04` y `RF-31` (Módulos 4 y 5).
+- **Implementados y pasando:** **5/31 RF completos (`RF-01`, `RF-02`, `RF-03`, `RF-04`, `RF-31`)**, **4/5 controles `SEC` completos (`SEC-01`, `SEC-02`, `SEC-03`, `SEC-05`)**, `RNF-06` activo al 100% por archivo en `src/core/math/**`, y avance parcial en `RNF-01`, `RNF-02`, `RNF-03`, `RNF-04`, `SEC-04` (`62/62` tests pasando en `10` archivos).
+- **Planificados en `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` (`v1.0.0`):** **1/31 RF pendiente** (`RF-05`, Módulo 5 `ayuda-contextual-leyendas`).
 - **Pendientes de planificar (features futuras):** **25/31 RF** (`RF-06`..`RF-30`).
