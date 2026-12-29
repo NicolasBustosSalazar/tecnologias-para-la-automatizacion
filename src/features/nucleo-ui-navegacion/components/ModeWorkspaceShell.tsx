@@ -8,6 +8,8 @@ import {
   type AcademicModuleId,
   type SimulationModuleId,
 } from '../../../store/useControlStore';
+import { DirectInputPanel } from './DirectInputPanel';
+import { SystemRadiographyPanel } from './SystemRadiographyPanel';
 
 interface AcademicModuleMeta {
   id: AcademicModuleId;
@@ -110,7 +112,8 @@ function buildPreviewSteps(mod: AcademicModuleMeta): StepViewItem[] {
     {
       id: `${mod.id}-step-1`,
       title: 'Ingreso o carga de modelo del sistema',
-      summary: 'Módulos 2 a 4 habilitarán el catálogo de 12 ejercicios, el parser seguro y la Radiografía.',
+      summary:
+        'Utilizá el catálogo de 12 ejercicios en el encabezado o el panel de ingreso directo (RF-31) para definir el sistema activo.',
       content: (
         <div className="rounded-lg bg-[var(--surface-subtle)] p-4">
           <KatexFormula displayMode expression={mod.sampleLatex} />
@@ -132,8 +135,9 @@ function buildPreviewSteps(mod: AcademicModuleMeta): StepViewItem[] {
 }
 
 /**
- * Contenedor principal de los modos Académico y Simulación (RF-01, RF-03, RNF-03, RNF-04).
- * En Módulos 3–5 se conectarán el catálogo, ingreso directo, Radiografía y panel de ayuda.
+ * Contenedor principal de los modos Académico y Simulación (RF-01, RF-03, RF-04, RF-31, SUP-03, RNF-03, RNF-04).
+ * En Modo Académico integra el ingreso directo, la Radiografía del Sistema (fija al cierre de
+ * algebra-bloques y colapsable en la cabecera de los demás módulos) y el bloqueo informativo de módulos incompatibles.
  */
 export function ModeWorkspaceShell() {
   const mode = useControlStore((state) => state.ui.mode);
@@ -141,15 +145,28 @@ export function ModeWorkspaceShell() {
   const activeSimulationModule = useControlStore((state) => state.ui.activeSimulationModule);
   const showAllSteps = useControlStore((state) => state.ui.showAllSteps);
   const sidebarCollapsed = useControlStore((state) => state.ui.sidebarCollapsed);
+  const availableModules = useControlStore(
+    (state) => state.activeSystem.radiography.availableModules
+  );
   const setActiveModule = useControlStore((state) => state.setActiveModule);
   const setActiveSimulationModule = useControlStore((state) => state.setActiveSimulationModule);
   const toggleShowAllSteps = useControlStore((state) => state.toggleShowAllSteps);
 
   const isAcademic = mode === 'academic';
   const currentAcademic =
-    ACADEMIC_MODULES.find((m) => m.id === activeModule) ?? ACADEMIC_MODULES[0];
+    ACADEMIC_MODULES.find((m) => m.id === activeModule) ?? ACADEMIC_MODULES[0]!;
   const currentSimulation =
-    SIMULATION_MODULES.find((m) => m.id === activeSimulationModule) ?? SIMULATION_MODULES[0];
+    SIMULATION_MODULES.find((m) => m.id === activeSimulationModule) ?? SIMULATION_MODULES[0]!;
+  const currentAvailability = availableModules[currentAcademic.id];
+  const isBlocksModule = currentAcademic.id === 'algebra-bloques';
+  const enabledAcademicModules = ACADEMIC_MODULES.filter(
+    (mod) => availableModules[mod.id].enabled
+  );
+  const disabledReasons = ACADEMIC_MODULES.filter((mod) => !availableModules[mod.id].enabled)
+    .map((mod) => availableModules[mod.id].reason)
+    .filter((reason): reason is string => Boolean(reason));
+  const sharedDisabledReason =
+    disabledReasons.length > 1 && new Set(disabledReasons).size === 1 ? disabledReasons[0] : null;
 
   return (
     <div className="flex flex-1 bg-[var(--surface-canvas)]">
@@ -166,21 +183,38 @@ export function ModeWorkspaceShell() {
             {isAcademic
               ? ACADEMIC_MODULES.map((mod) => {
                   const isActive = mod.id === activeModule;
+                  const availability = availableModules[mod.id];
+                  const isEnabled = availability.enabled;
                   return (
-                    <button
-                      key={mod.id}
-                      type="button"
-                      onClick={() => setActiveModule(mod.id)}
-                      aria-current={isActive ? 'page' : undefined}
-                      className={`flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
-                        isActive
-                          ? 'bg-blue-50 font-semibold text-[var(--color-brand-primary)]'
-                          : 'text-[var(--on-surface-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--on-surface)]'
-                      }`}
-                    >
-                      <span className="mt-0.5 font-mono text-xs opacity-75">{mod.order}</span>
-                      <span className="leading-snug">{mod.label}</span>
-                    </button>
+                    <div key={mod.id} className="space-y-0.5">
+                      <button
+                        type="button"
+                        disabled={!isEnabled}
+                        onClick={() => setActiveModule(mod.id)}
+                        aria-current={isActive && isEnabled ? 'page' : undefined}
+                        title={!isEnabled ? availability.reason : undefined}
+                        className={`flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
+                          !isEnabled
+                            ? 'cursor-not-allowed bg-[var(--surface-canvas)] text-[var(--on-surface-muted)] opacity-60'
+                            : isActive
+                              ? 'bg-blue-50 font-semibold text-[var(--color-brand-primary)]'
+                              : 'text-[var(--on-surface-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--on-surface)]'
+                        }`}
+                      >
+                        <span className="mt-0.5 font-mono text-xs opacity-75">{mod.order}</span>
+                        <span className="flex-1 leading-snug">{mod.label}</span>
+                        {!isEnabled && (
+                          <span className="mt-0.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-900">
+                            No disp.
+                          </span>
+                        )}
+                      </button>
+                      {!isEnabled && availability.reason && !sharedDisabledReason && (
+                        <p className="px-2.5 pb-1 text-[11px] leading-snug text-amber-900/80">
+                          {availability.reason}
+                        </p>
+                      )}
+                    </div>
                   );
                 })
               : SIMULATION_MODULES.map((mod) => {
@@ -203,13 +237,28 @@ export function ModeWorkspaceShell() {
                   );
                 })}
           </nav>
+
+          {isAcademic && sharedDisabledReason && (
+            <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50/70 p-2.5 text-[11px] leading-snug text-amber-900">
+              {sharedDisabledReason}
+            </p>
+          )}
         </aside>
       )}
 
-      <main className="min-w-0 flex-1 p-6 md:p-8">
+      <main className="min-w-0 flex-1 p-4 sm:p-6 md:p-8">
         <div className="mx-auto max-w-4xl space-y-6">
-          {isAcademic && currentAcademic ? (
+          {isAcademic ? (
             <>
+              {/* RF-04: barra colapsable en cabecera de Routh, LGR, Transitoria y demás módulos */}
+              {!isBlocksModule && (
+                <SystemRadiographyPanel
+                  key={`radio-header-${currentAcademic.id}`}
+                  collapsible
+                  defaultCollapsed={false}
+                />
+              )}
+
               <section
                 aria-label={currentAcademic.label}
                 className="rounded-xl border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] p-6 shadow-xs"
@@ -230,35 +279,70 @@ export function ModeWorkspaceShell() {
                 </p>
               </section>
 
-              <StepViewContainer
-                key={currentAcademic.id}
-                steps={buildPreviewSteps(currentAcademic)}
-                showAllSteps={showAllSteps}
-                onToggleShowAllSteps={toggleShowAllSteps}
-              />
+              {/* RF-31: panel de ingreso directo accesible en todo el Modo Académico */}
+              <DirectInputPanel />
+
+              {currentAvailability.enabled ? (
+                <StepViewContainer
+                  key={currentAcademic.id}
+                  steps={buildPreviewSteps(currentAcademic)}
+                  showAllSteps={showAllSteps}
+                  onToggleShowAllSteps={toggleShowAllSteps}
+                />
+              ) : (
+                <section
+                  aria-label="Módulo no disponible para el modo actual"
+                  className="rounded-xl border border-amber-300 bg-amber-50/70 p-5 shadow-xs"
+                >
+                  <p className="text-sm font-semibold text-amber-950">
+                    Módulo deshabilitado para el sistema ingresado (SUP-03)
+                  </p>
+                  <p className="mt-1 text-sm text-amber-900">
+                    {currentAvailability.reason ??
+                      'Este módulo requiere datos no provistos en el modo de ingreso actual.'}
+                  </p>
+                  {enabledAcademicModules.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {enabledAcademicModules.map((mod) => (
+                        <button
+                          key={mod.id}
+                          type="button"
+                          onClick={() => setActiveModule(mod.id)}
+                          className="rounded-lg border border-amber-400 bg-[var(--surface-card)] px-3 py-1.5 text-xs font-semibold text-amber-950 transition-colors hover:bg-amber-100"
+                        >
+                          Ir a {mod.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
+
+              {/* RF-04: panel fijo al cierre de algebra-bloques */}
+              {isBlocksModule && (
+                <SystemRadiographyPanel key="radio-fixed-algebra-bloques" collapsible={false} />
+              )}
             </>
           ) : (
-            currentSimulation && (
-              <section className="rounded-xl border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] p-6 shadow-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="rounded-md bg-teal-50 px-2.5 py-1 text-xs font-semibold text-[var(--ctrl-temporal)]">
-                    {currentSimulation.rfRef}
-                  </span>
-                  <span className="font-mono text-xs text-[var(--on-surface-muted)]">
-                    modulo/{currentSimulation.id}
-                  </span>
-                </div>
-                <h1 className="mt-3 text-2xl font-bold text-[var(--on-surface)]">
-                  {currentSimulation.label}
-                </h1>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--on-surface-muted)]">
-                  {currentSimulation.description}
-                </p>
-                <div className="mt-5 rounded-lg bg-[var(--surface-subtle)] p-4">
-                  <KatexFormula displayMode expression={currentSimulation.sampleLatex} />
-                </div>
-              </section>
-            )
+            <section className="rounded-xl border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] p-6 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="rounded-md bg-teal-50 px-2.5 py-1 text-xs font-semibold text-[var(--ctrl-temporal)]">
+                  {currentSimulation.rfRef}
+                </span>
+                <span className="font-mono text-xs text-[var(--on-surface-muted)]">
+                  modulo/{currentSimulation.id}
+                </span>
+              </div>
+              <h1 className="mt-3 text-2xl font-bold text-[var(--on-surface)]">
+                {currentSimulation.label}
+              </h1>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--on-surface-muted)]">
+                {currentSimulation.description}
+              </p>
+              <div className="mt-5 rounded-lg bg-[var(--surface-subtle)] p-4">
+                <KatexFormula displayMode expression={currentSimulation.sampleLatex} />
+              </div>
+            </section>
           )}
         </div>
       </main>
