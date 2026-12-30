@@ -150,7 +150,9 @@ export type MathErrorCode =
   | 'ZERO_DENOMINATOR'
   | 'DEGREE_EXCEEDED'
   | 'MIN_ORDER_NOT_MET'
-  | 'NON_FINITE_NUMBER';
+  | 'NON_FINITE_NUMBER'
+  | 'IMPROPER_RATIONAL'
+  | 'INVALID_PARAMETER';
 
 /**
  * Error tipado del motor matemático y parser seguro (RNF-05, SEC-01, SEC-04).
@@ -171,4 +173,256 @@ export class MathParserError extends Error {
     this.position = details?.position;
     this.token = details?.token;
   }
+}
+
+/* ==========================================================================
+ * Contratos de Factorización, Geometría y Servicios de modo-academico
+ * (docs/diseno/modelo-de-datos-y-contratos-internos.md v1.0.0 Sec. 4.1–4.5)
+ * ========================================================================== */
+
+export interface VectorGeometry {
+  from: Complex;
+  to: Complex;
+  dx: number;
+  dy: number;
+  length: number;
+  /** Ángulo antihorario desde el semieje real positivo en [0, 360) grados (RF-10, RF-18) */
+  angleDeg: number;
+}
+
+export interface RealLinearFactor {
+  root: number;
+  multiplicity: number;
+  latex: string;
+}
+
+export interface CompletedSquareFactor {
+  /** Parte real con signo invertido en (s + sigma)^2 + omega^2 (raíz en -sigma +- j*omega) */
+  sigma: number;
+  /** Frecuencia imaginaria positiva omega > 0 */
+  omega: number;
+  multiplicity: number;
+  /** Forma canónica de cátedra: [(s + sigma)^2 + omega^2] (RF-09, SRS Sec. 2.1) */
+  completedSquareLatex: string;
+  /** Pares ordenados de cátedra: (-sigma; +- j*omega) */
+  pairLatex: string;
+}
+
+export interface PolynomialFactorization {
+  leadingCoeff: number;
+  roots: PoleOrZero[];
+  realFactors: RealLinearFactor[];
+  complexFactors: CompletedSquareFactor[];
+  factoredLatex: string;
+}
+
+export interface TopologyValidationIssue {
+  code:
+    | 'disconnected-node'
+    | 'open-loop-unclosed'
+    | 'zero-denominator'
+    | 'missing-input-or-output'
+    | 'degree-exceeded'
+    | 'invalid-expression';
+  nodeIds: string[];
+  message: string;
+}
+
+export interface BlockReductionStepData<TBlockDiagram = unknown> {
+  ruleApplied: 'series' | 'parallel' | 'feedback-canonical' | 'sum-transpose' | 'superposition-n';
+  snapshot: TBlockDiagram;
+  reducedExprLatex: string;
+}
+
+export interface BlockReductionResult<TBlockDiagram = unknown> {
+  valid: boolean;
+  issues: TopologyValidationIssue[];
+  openLoopGH?: RationalFunction;
+  pr?: ParametricRationalFunction;
+  pn?: ParametricRationalFunction;
+  totalOutputLatex?: string;
+  steps: CalculationStep<BlockReductionStepData<TBlockDiagram>>[];
+}
+
+export interface EdoTransformResult {
+  originalEdoLatex: string;
+  laplaceTermsLatex: string;
+  factoredLatex: string;
+  transferFunction: NumericRationalFunction;
+  steps: CalculationStep[];
+}
+
+export interface ResidueTerm {
+  kind: 'constant' | 'real-simple' | 'real-multiple' | 'complex-conjugate';
+  pole?: Complex;
+  multiplicity?: number;
+  magnitude: number;
+  phaseDeg?: number;
+  vectors?: Array<{ from: Complex; to: Complex; length: number; angleDeg: number; isZero: boolean }>;
+  timeDomainLatex: string;
+}
+
+export interface ResiduesResult {
+  Y: NumericRationalFunction;
+  completedSquaresLatex: string[];
+  poles: PoleOrZero[];
+  zeros: PoleOrZero[];
+  terms: ResidueTerm[];
+  finalValueTheorem: { applicable: boolean; value?: number; warning?: string };
+  yOfTLatex: string;
+  evaluateY: (t: number) => number;
+  steps: CalculationStep[];
+}
+
+export interface RouthCell {
+  latex: string;
+  numericValue?: number;
+  formulaLatex?: string;
+  crossRefs?: {
+    topLeft: string;
+    bottomLeft: string;
+    topRight: string;
+    bottomRight: string;
+  };
+}
+
+export interface RouthRow {
+  power: number;
+  cells: RouthCell[];
+  numericFirstCol?: number;
+  replacedWithEpsilon?: boolean;
+  replacedWithAuxDerivative?: boolean;
+}
+
+export interface RouthSpecialCaseBanner {
+  type: 'first-col-zero' | 'all-zero-row';
+  rowPower: number;
+  auxiliaryPolyLatex?: string;
+  auxiliaryDerivLatex?: string;
+  auxiliaryRoots?: PoleOrZero[];
+  conclusion: string;
+}
+
+export interface HalfLineInterval {
+  conditionLatex: string;
+  from: number | '-inf';
+  to: number | '+inf';
+  inclusiveFrom: boolean;
+  inclusiveTo: boolean;
+  signChangesInRegion?: number;
+}
+
+export interface AxisShiftResult {
+  sigma: number;
+  shiftedPoly: RealPolynomial;
+  shiftedPolyLatex: string;
+  shiftedTable: RouthResult;
+  polesBetweenMinusSigmaAndZero: number;
+  polesLeftOfMinusSigma: number;
+}
+
+export interface RouthResult {
+  necessaryConditions: { allReal: boolean; sameSign: boolean; complete: boolean; summary: string };
+  rows: RouthRow[];
+  specialCaseBanners: RouthSpecialCaseBanner[];
+  signChanges?: number;
+  stabilityVerdict: 'stable' | 'marginally-stable' | 'unstable' | 'parametric';
+  kStabilityRange?: { analytical: string; physicalPositiveK: string; kCritical?: number };
+  minInstabilityRange?: {
+    analytical: string;
+    physicalMinRhpPoles: number;
+    halfLines: HalfLineInterval[];
+  };
+  axisShift?: AxisShiftResult;
+  steps: CalculationStep[];
+}
+
+export interface RootLocusLayerState {
+  visibleRules: Array<1 | 2 | 3 | 4 | 5 | 6 | 7>;
+  highlightTestPoint?: Complex;
+}
+
+export interface TestPointEvaluation {
+  s1: Complex;
+  mode: 'free-test' | 'suggested';
+  angleSumDeg: number;
+  belongsToLocus: boolean;
+  kByMagnitude?: number;
+  kByDistances?: number;
+  vectors: Array<{ from: Complex; to: Complex; length: number; angleDeg: number; isZero: boolean }>;
+}
+
+export interface RootLocusResult {
+  openLoopPoles: PoleOrZero[];
+  openLoopZeros: PoleOrZero[];
+  branchCount: number;
+  realAxisSegments: Array<{ from: number; to: number; belongs: boolean }>;
+  asymptotes: { count: number; centroid: number; anglesDeg: number[] };
+  breakawayPoints: Array<{ s: number; k: number; valid: boolean }>;
+  jwCrossings: { applicable: boolean; reason?: string; points: Array<{ omega: number; kCrit: number }> };
+  testPointEvaluation?: TestPointEvaluation;
+  branches: Array<Array<{ k: number; s: Complex }>>;
+  kIntervalsTable: Array<{ rangeLabel: string; polesType: string; zetaRange: string; regime: string }>;
+  steps: CalculationStep<RootLocusLayerState>[];
+}
+
+export interface TransientAnalysisResult {
+  order: number;
+  yFinal: number;
+  mode: 'exact-2nd-order' | 'dominant-poles-approx' | 'numerical-higher-order';
+  dominanceRatio?: number;
+  alerts: Array<'displaced-poles' | 'ts5-not-viable' | 'ts2-not-viable' | 'ts1-not-viable' | 'non-dominant'>;
+  systemParams?: { wn: number; zeta: number; phiRad: number; phiDeg: number; wd: number; regime: string };
+  metrics: {
+    tr: number;
+    tc: number;
+    tp?: number;
+    spPercent: number;
+    T?: number;
+    ts5?: number;
+    ts2?: number;
+    ts1?: number;
+    tsCustom?: { bandPercent: number; value: number };
+  };
+  samples: Array<{ t: number; y: number }>;
+  steps: CalculationStep[];
+}
+
+export type InverseDesignRequest =
+  | {
+      kind: 'by-overshoot-range';
+      minSpPercent: number;
+      maxSpPercent: number;
+      characteristicPoly: ParametricPolynomial;
+    }
+  | {
+      kind: 'by-gain-range';
+      kMin: number;
+      kMax: number;
+      characteristicPoly: ParametricPolynomial;
+    }
+  | {
+      kind: 'by-target-zeta-wn';
+      targetZeta: number;
+      targetWn: number;
+      unknowns: Array<'K' | 'K1' | 'K2' | 'a'>;
+      baseCoeffs: Record<string, number>;
+    }
+  | {
+      kind: 'by-zero-steady-error';
+      solveFor: 'K' | 'H';
+      G?: RationalFunction;
+      H?: RationalFunction;
+      P?: ParametricRationalFunction;
+    };
+
+export interface InverseDesignResult {
+  kind: InverseDesignRequest['kind'];
+  isStable: boolean;
+  zetaRange?: { min: number; max: number };
+  kRange?: { min: number; max: number };
+  poleSegment?: Array<{ k: number; poles: Complex[] }>;
+  solvedParams?: Record<string, number>;
+  warnings: string[];
+  steps: CalculationStep[];
 }

@@ -53,6 +53,11 @@ export default defineConfig(({ mode }) => {
                 priority: 20,
               },
               {
+                name: 'd3-vendor',
+                test: /node_modules[\\/]d3-[^\\/]+[\\/]/,
+                priority: 18,
+              },
+              {
                 name: 'react-vendor',
                 test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
                 priority: 15,
