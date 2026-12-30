@@ -6,7 +6,7 @@
 - **Planes registrados:**
   - `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` (`v1.0.0` — Aprobado y liberado en `v0.1.0`; `RF-01`..`RF-05`, `RF-31`)
   - `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0` — Aprobado `APROBADO: plan modo-academico`; `RF-06`..`RF-25`, casos `TC-MA01-01`..`TC-MA12-03`)
-- **Estado de cobertura actual:** **16/31 RF completos (`RF-01`..`RF-15`, `RF-31`) + 5 RF con motor puro pasando (`RF-16`..`RF-20`, Mód. 8 `lugar-raices-motor` en pausa de aprobación)** — `nucleo-ui-navegacion` (`v0.1.0`) + Módulos 1–7 de `modo-academico` aprobados e integrados en `main` + **Módulo 8 (`lugar-raices-motor`: `TC-MA08-01`..`TC-MA08-04`, `CT-08`, `CT-10`, benchmark orden 6 `< 50 ms`, en pausa de aprobación)** (`139/139` tests en `28` suites; **100%** de cobertura `perFile` en los **28/28** archivos de `src/core/math/**/*.ts`).
+- **Estado de cobertura actual:** **16/31 RF completos (`RF-01`..`RF-15`, `RF-31`) + 5 RF con motor puro integrado (`RF-16`..`RF-20`, Mód. 8 `lugar-raices-motor`)** — `nucleo-ui-navegacion` (`v0.1.0`) + Módulos 1–8 de `modo-academico` aprobados e integrados en `main` (`TC-MA01-01`..`TC-MA08-04`, `CT-01`..`CT-08`, `CT-10` ruptura, `CT-11`..`CT-13`, benchmark orden 6 `< 50 ms`; `139/139` tests en `28` suites; **100%** de cobertura `perFile` en los **28/28** archivos de `src/core/math/**/*.ts`).
 
 ---
 
@@ -72,8 +72,8 @@
 
 ---
 
-## 4. Resumen de Cobertura (Estado al `2026-12-30`, Módulo 8 de `modo-academico` en pausa de aprobación)
+## 4. Resumen de Cobertura (Estado al `2026-12-30`, Módulos 1–8 de `modo-academico` integrados en `main`)
 
-- **Implementados y pasando:** **16/31 RF completos (`RF-01`..`RF-15`, `RF-31`) + 5 RF con motor puro pasando (`RF-16`..`RF-20`)** — `nucleo-ui-navegacion` (`v0.1.0`) + Módulos 1–7 de `modo-academico` aprobados e integrados en `main` + **Módulo 8 (`lugar-raices-motor`: `TC-MA08-01`..`TC-MA08-04`, `CT-08`, `CT-10`, benchmark orden 6 `< 50 ms`, en pausa de aprobación en `feature/modo-academico-lugar-raices-motor`)**, **28/28** archivos de `src/core/math/**/*.ts` al **100%** `perFile` (`RNF-06`), `139/139` tests pasando en `28` suites.
+- **Implementados y pasando:** **16/31 RF completos (`RF-01`..`RF-15`, `RF-31`) + 5 RF con motor puro integrado (`RF-16`..`RF-20`)** — `nucleo-ui-navegacion` (`v0.1.0`) + Módulos 1–8 de `modo-academico` aprobados e integrados en `main` (último integrado: **Módulo 8 `lugar-raices-motor`**: `TC-MA08-01`..`TC-MA08-04`, `CT-08`, `CT-10` ruptura, benchmark orden 6 `< 50 ms`), **28/28** archivos de `src/core/math/**/*.ts` al **100%** `perFile` (`RNF-06`), `139/139` tests pasando en `28` suites.
 - **Planificados restantes en `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0`):** Módulos 9 a 12 de `modo-academico` (UI de `RF-16`..`RF-20`, motor + UI de `RF-21`..`RF-24` y `RF-25`, casos `TC-MA09-01`..`TC-MA12-03`).
 - **Pendientes de planificar (feature futura):** **5/31 RF** (`RF-26`..`RF-30` — `modo-simulacion-control`).

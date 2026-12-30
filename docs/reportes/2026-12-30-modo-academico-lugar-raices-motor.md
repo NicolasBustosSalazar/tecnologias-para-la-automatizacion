@@ -44,10 +44,11 @@
   - `npm.cmd run build`: exit `0` (`424ms`), `0` chunks `> 500 kB`.
   - `npm.cmd audit --audit-level=moderate`: exit `0` (`found 0 vulnerabilities`).
   - Autorrevisión estática de seguridad en `src/core/math/root-locus/*.ts`: `0` ocurrencias de `console.*`, `eval(`, `new Function`, `dangerouslySetInnerHTML`, `: any` / `as any`, `TODO`/`FIXME`, `@ts-` o secretos.
-  - CI GitHub Actions en rama `feature/modo-academico-lugar-raices-motor`: Run `#52777256305` (commit `1a3de7a`, `success` — `Escaneo de secretos (SEC-05)` con Gitleaks `v8.30.1` en `6s` + `Lint, Typecheck, Tests, Build y Audit` en `50s`, `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52777256305`).
+  - CI GitHub Actions en rama `feature/modo-academico-lugar-raices-motor`: Runs `#52777256305` (commit `1a3de7a`) y `#52777516556` (commit `96ab2cc`, `success` — `Escaneo de secretos (SEC-05)` con Gitleaks `v8.30.1` en `4s` + `Lint, Typecheck, Tests, Build y Audit` en `44s`, `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52777516556`).
+  - Puerta de aprobación: **`APROBADO: lugar-raices-motor`** (`2026-12-30`) — integrado en `main` mediante `--ff-only`.
 - **No verificado:**
   - Interfaz visual React de 2 columnas, capas SVG reversibles interactivas, controles de Reglas 6–7 y deslizador sincronizado de $K$ con `TimeResponseChart` (`< 150 ms` UI): corresponden al **Módulo 9 (`lugar-raices-ui`)**, explícitamente fuera del alcance de este módulo puro.
 - **Riesgos o deuda técnica:**
   - **Contención `jsdom` (deuda técnica menor previa ya registrada):** Vitest crea `28` entornos `jsdom` (~`43%` del tiempo de tests) porque las `12` suites puras en `tests/core/math/` heredan `environment: 'jsdom'`. Sigue siendo no bloqueante (`12.68s` total).
 - **Próximo paso propuesto:**
-  - Detenerse y esperar aprobación explícita **`APROBADO: lugar-raices-motor`** para integrar `feature/modo-academico-lugar-raices-motor` en `main` (`--ff-only`) y habilitar posteriormente el **Módulo 9 (`lugar-raices-ui`)** en `feature/modo-academico-lugar-raices-ui`.
+  - Detenido tras la integración en `main` esperando instrucción explícita del usuario para iniciar el **Módulo 9 (`lugar-raices-ui`)** en la rama `feature/modo-academico-lugar-raices-ui`.
