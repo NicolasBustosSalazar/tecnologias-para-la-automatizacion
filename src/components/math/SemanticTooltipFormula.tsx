@@ -248,19 +248,88 @@ export const SemanticTooltipFormula = memo(function SemanticTooltipFormula({
     tooltipState && tooltipState.expression === expression ? tooltipState.role : null;
   const activeTerm = activeRole ? resolvedTerms[activeRole] : null;
 
-  const activateFromTarget = (target: EventTarget | null) => {
+  const findSemanticRoleAtPoint = (clientX: number, clientY: number): SemanticRole | null => {
+    const root = formulaRef.current;
+    if (!root) {
+      return null;
+    }
+    const candidates = root.querySelectorAll<HTMLElement>('[data-semantic-role]');
+    const pad = 2;
+    let bestRole: SemanticRole | null = null;
+    let bestArea = Number.POSITIVE_INFINITY;
+
+    for (const node of candidates) {
+      const rect = node.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) {
+        continue;
+      }
+      if (
+        clientX >= rect.left - pad &&
+        clientX <= rect.right + pad &&
+        clientY >= rect.top - pad &&
+        clientY <= rect.bottom + pad
+      ) {
+        const area = rect.width * rect.height;
+        const roleAttr = node.getAttribute('data-semantic-role');
+        if (area <= bestArea && isSemanticRole(roleAttr)) {
+          bestArea = area;
+          bestRole = roleAttr;
+        }
+      }
+    }
+    return bestRole;
+  };
+
+  const activateFromTarget = (target: EventTarget | null): boolean => {
     if (!(target instanceof Element)) {
-      return;
+      return false;
     }
     const match = target.closest<HTMLElement>('[data-semantic-role]');
     const roleAttr = match?.getAttribute('data-semantic-role') ?? null;
     if (isSemanticRole(roleAttr)) {
-      setTooltipState({ role: roleAttr, expression });
+      setTooltipState((prev) =>
+        prev?.role === roleAttr && prev.expression === expression
+          ? prev
+          : { role: roleAttr, expression }
+      );
+      return true;
     }
+    return false;
   };
 
   const handleMouseOver = (event: MouseEvent<HTMLDivElement>) => {
-    activateFromTarget(event.target);
+    if (activateFromTarget(event.target)) {
+      return;
+    }
+    if (event.clientX !== 0 || event.clientY !== 0) {
+      const hitRole = findSemanticRoleAtPoint(event.clientX, event.clientY);
+      if (hitRole) {
+        setTooltipState((prev) =>
+          prev?.role === hitRole && prev.expression === expression
+            ? prev
+            : { role: hitRole, expression }
+        );
+      }
+    }
+  };
+
+  const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
+    if (activateFromTarget(event.target)) {
+      return;
+    }
+    if (event.clientX === 0 && event.clientY === 0) {
+      return;
+    }
+    const hitRole = findSemanticRoleAtPoint(event.clientX, event.clientY);
+    if (hitRole) {
+      setTooltipState((prev) =>
+        prev?.role === hitRole && prev.expression === expression
+          ? prev
+          : { role: hitRole, expression }
+      );
+    } else if (tooltipState !== null) {
+      setTooltipState(null);
+    }
   };
 
   const handleMouseLeave = () => {
@@ -285,8 +354,9 @@ export const SemanticTooltipFormula = memo(function SemanticTooltipFormula({
 
   return (
     <div
-      className={`relative max-w-full ${displayMode ? 'block w-full' : 'inline-block'}`}
+      className={`semantic-katex-formula relative max-w-full ${displayMode ? 'block w-full' : 'inline-block'}`}
       onMouseOver={handleMouseOver}
+      onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onFocus={handleFocus}
       onBlur={handleBlur}
@@ -303,7 +373,7 @@ export const SemanticTooltipFormula = memo(function SemanticTooltipFormula({
 
       {/* Controles accesibles por teclado fuera de .katex-html (evita focusables dentro de aria-hidden) */}
       {detectedRoles.length > 0 && (
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-1 print:hidden">
           {detectedRoles.map((role) => {
             const term = resolvedTerms[role];
             return (
@@ -328,7 +398,7 @@ export const SemanticTooltipFormula = memo(function SemanticTooltipFormula({
       {activeTerm && (
         <div
           role="tooltip"
-          className="pointer-events-none absolute left-1/2 top-full z-20 mt-1.5 w-max max-w-xs -translate-x-1/2 rounded-lg border border-[var(--surface-outline)] bg-[var(--on-surface)] px-3 py-2 text-left text-xs text-white shadow-md"
+          className="pointer-events-none absolute left-1/2 top-full z-20 mt-1.5 w-max max-w-xs -translate-x-1/2 rounded-lg border border-[var(--surface-outline)] bg-[var(--on-surface)] px-3 py-2 text-left text-xs text-white shadow-md print:hidden"
         >
           <div className="flex items-center gap-2">
             <span

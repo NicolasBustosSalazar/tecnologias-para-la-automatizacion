@@ -285,7 +285,7 @@ export function SystemRadiographyPanel({
               type="button"
               onClick={() => setCollapsed((prev) => !prev)}
               aria-expanded={isExpanded}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] px-2.5 py-1 text-xs font-medium text-[var(--on-surface)] transition-colors hover:bg-[var(--surface-subtle)]"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] px-2.5 py-1 text-xs font-medium text-[var(--on-surface)] transition-colors hover:bg-[var(--surface-subtle)] print:hidden"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -309,7 +309,7 @@ export function SystemRadiographyPanel({
         <div className="space-y-4 p-4 md:p-5">
           {/* Control reactivo de ganancia K (cuando el modelo contiene K simbólica) */}
           {hasSymbolicK && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-100 bg-blue-50/40 px-3.5 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-100 bg-blue-50/40 px-3.5 py-2.5 print:hidden">
               <div className="flex shrink-0 items-center gap-2">
                 <span
                   aria-hidden="true"
@@ -493,7 +493,7 @@ export function SystemRadiographyPanel({
             )}
           </div>
 
-          <p className="text-[11px] text-[var(--on-surface-muted)]">
+          <p className="text-[11px] text-[var(--on-surface-muted)] print:hidden">
             Pasá el cursor (o navegá con Tab) sobre los términos coloreados para ver su nombre
             técnico según el código semántico de cátedra (Sección 2.2 del SRS).
           </p>

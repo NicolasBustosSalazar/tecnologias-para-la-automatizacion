@@ -55,6 +55,7 @@ export interface ControlStoreState {
   toggleShowAllSteps: () => void;
   setHelpDrawerOpen: (open: boolean) => void;
   setDisplayDecimals: (decimals: 2 | 3) => void;
+  setSidebarCollapsed: (collapsed: boolean) => void;
   toggleSidebarCollapsed: () => void;
   loadPreset: (presetId: PresetId) => void;
   setProjectName: (name: string) => void;
@@ -71,15 +72,21 @@ export interface ControlStoreState {
 
 const DEFAULT_PRESET_ID: PresetId = 'TP8-Ej2';
 
-const INITIAL_UI_STATE: UIState = {
-  mode: 'landing',
-  activeModule: 'algebra-bloques',
-  activeSimulationModule: 'escenarios-fisicos',
-  showAllSteps: false,
-  helpDrawerOpen: false,
-  displayDecimals: 2,
-  sidebarCollapsed: false,
-};
+function isCompactViewport(): boolean {
+  return typeof window !== 'undefined' && window.innerWidth < 1024;
+}
+
+function createInitialUiState(): UIState {
+  return {
+    mode: 'landing',
+    activeModule: 'algebra-bloques',
+    activeSimulationModule: 'escenarios-fisicos',
+    showAllSteps: false,
+    helpDrawerOpen: false,
+    displayDecimals: 2,
+    sidebarCollapsed: isCompactViewport(),
+  };
+}
 
 function stripRadiography(system: ActiveSystemState): ActiveSystemProject {
   const { radiography: _omitted, ...project } = system;
@@ -142,9 +149,10 @@ function createInitialState(): {
   recoveredFromStorageCorruption: boolean;
 } {
   const persisted = loadPersistedState();
+  const baseUi = createInitialUiState();
   if (persisted.data) {
     const ui: UIState = {
-      ...INITIAL_UI_STATE,
+      ...baseUi,
       mode: persisted.data.ui.mode,
       activeModule: persisted.data.ui.activeModule,
       showAllSteps: persisted.data.ui.showAllSteps,
@@ -160,8 +168,8 @@ function createInitialState(): {
 
   const defaultProject = createProjectFromPreset(DEFAULT_PRESET_ID);
   return {
-    ui: { ...INITIAL_UI_STATE },
-    activeSystem: hydrateSystemState(defaultProject, INITIAL_UI_STATE.displayDecimals),
+    ui: baseUi,
+    activeSystem: hydrateSystemState(defaultProject, baseUi.displayDecimals),
     simulation: createDefaultSimulationState(),
     recoveredFromStorageCorruption: persisted.recoveredFromCorruption,
   };
@@ -181,7 +189,11 @@ export const useControlStore = create<ControlStoreState>()((set, get) => ({
 
   setMode: (mode) =>
     set((state) => {
-      const ui = { ...state.ui, mode };
+      const sidebarCollapsed =
+        state.ui.mode === 'landing' && mode !== 'landing'
+          ? isCompactViewport()
+          : state.ui.sidebarCollapsed;
+      const ui = { ...state.ui, mode, sidebarCollapsed };
       persistSnapshot(ui, state.activeSystem, state.simulation);
       return { ui };
     }),
@@ -225,6 +237,11 @@ export const useControlStore = create<ControlStoreState>()((set, get) => ({
       persistSnapshot(ui, activeSystem, state.simulation);
       return { ui, activeSystem };
     }),
+
+  setSidebarCollapsed: (sidebarCollapsed) =>
+    set((state) => ({
+      ui: { ...state.ui, sidebarCollapsed },
+    })),
 
   toggleSidebarCollapsed: () =>
     set((state) => ({
@@ -360,7 +377,7 @@ export const useControlStore = create<ControlStoreState>()((set, get) => ({
 
   resetUI: () =>
     set((state) => {
-      const ui = { ...INITIAL_UI_STATE };
+      const ui = createInitialUiState();
       persistSnapshot(ui, state.activeSystem, state.simulation);
       return { ui };
     }),
@@ -368,7 +385,7 @@ export const useControlStore = create<ControlStoreState>()((set, get) => ({
   resetAll: () => {
     clearPersistedState();
     const defaultProject = createProjectFromPreset(DEFAULT_PRESET_ID);
-    const ui = { ...INITIAL_UI_STATE };
+    const ui = createInitialUiState();
     const activeSystem = hydrateSystemState(defaultProject, ui.displayDecimals);
     const simulation = createDefaultSimulationState();
     set({

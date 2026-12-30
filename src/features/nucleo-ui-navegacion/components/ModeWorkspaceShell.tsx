@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import {
   ChartLegendBar,
   type ChartLegendVariant,
@@ -178,12 +179,57 @@ export function ModeWorkspaceShell() {
   const activeSimulationModule = useControlStore((state) => state.ui.activeSimulationModule);
   const showAllSteps = useControlStore((state) => state.ui.showAllSteps);
   const sidebarCollapsed = useControlStore((state) => state.ui.sidebarCollapsed);
+  const projectName = useControlStore((state) => state.activeSystem.projectName);
   const availableModules = useControlStore(
     (state) => state.activeSystem.radiography.availableModules
   );
   const setActiveModule = useControlStore((state) => state.setActiveModule);
   const setActiveSimulationModule = useControlStore((state) => state.setActiveSimulationModule);
+  const setSidebarCollapsed = useControlStore((state) => state.setSidebarCollapsed);
   const toggleShowAllSteps = useControlStore((state) => state.toggleShowAllSteps);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const mediaQuery = window.matchMedia('(max-width: 1023px)');
+    const handleViewportChange = (event: MediaQueryListEvent) => {
+      setSidebarCollapsed(event.matches);
+    };
+    mediaQuery.addEventListener('change', handleViewportChange);
+    return () => {
+      mediaQuery.removeEventListener('change', handleViewportChange);
+    };
+  }, [setSidebarCollapsed]);
+
+  useEffect(() => {
+    if (sidebarCollapsed || typeof window === 'undefined' || window.innerWidth >= 1024) {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSidebarCollapsed(true);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [sidebarCollapsed, setSidebarCollapsed]);
+
+  const handleSelectAcademicModule = (moduleId: AcademicModuleId) => {
+    setActiveModule(moduleId);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setSidebarCollapsed(true);
+    }
+  };
+
+  const handleSelectSimulationModule = (moduleId: SimulationModuleId) => {
+    setActiveSimulationModule(moduleId);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setSidebarCollapsed(true);
+    }
+  };
 
   const isAcademic = mode === 'academic';
   const currentAcademic =
@@ -204,83 +250,106 @@ export function ModeWorkspaceShell() {
   return (
     <div className="flex flex-1 bg-[var(--surface-canvas)]">
       {!sidebarCollapsed && (
-        <aside
-          aria-label={isAcademic ? 'Módulos del Modo Académico' : 'Módulos del Modo Simulación'}
-          className="w-64 shrink-0 border-r border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] p-4"
-        >
-          <p className="px-2 text-xs font-semibold uppercase tracking-wide text-[var(--on-surface-muted)]">
-            {isAcademic ? 'Modo Académico' : 'Modo Simulación'}
-          </p>
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setSidebarCollapsed(true)}
+            className="fixed inset-0 z-30 bg-slate-900/30 backdrop-blur-[1px] lg:hidden print:hidden"
+          />
+          <aside
+            aria-label={isAcademic ? 'Módulos del Modo Académico' : 'Módulos del Modo Simulación'}
+            className="fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] overflow-y-auto border-r border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] p-4 shadow-2xl lg:sticky lg:top-[6.5rem] lg:z-10 lg:max-h-[calc(100vh-6.5rem)] lg:w-64 lg:shrink-0 lg:self-start lg:shadow-none print:hidden"
+          >
+            <div className="flex items-center justify-between gap-2 px-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--on-surface-muted)]">
+                {isAcademic ? 'Modo Académico' : 'Modo Simulación'}
+              </p>
+              <button
+                type="button"
+                onClick={() => setSidebarCollapsed(true)}
+                aria-label="Cerrar panel de módulos"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--surface-outline-subtle)] text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--on-surface)] lg:hidden"
+              >
+                ×
+              </button>
+            </div>
 
-          <nav className="mt-3 space-y-1">
-            {isAcademic
-              ? ACADEMIC_MODULES.map((mod) => {
-                  const isActive = mod.id === activeModule;
-                  const availability = availableModules[mod.id];
-                  const isEnabled = availability.enabled;
-                  return (
-                    <div key={mod.id} className="space-y-0.5">
+            <nav className="mt-3 space-y-1">
+              {isAcademic
+                ? ACADEMIC_MODULES.map((mod) => {
+                    const isActive = mod.id === activeModule;
+                    const availability = availableModules[mod.id];
+                    const isEnabled = availability.enabled;
+                    return (
+                      <div key={mod.id} className="space-y-0.5">
+                        <button
+                          type="button"
+                          disabled={!isEnabled}
+                          onClick={() => handleSelectAcademicModule(mod.id)}
+                          aria-current={isActive && isEnabled ? 'page' : undefined}
+                          title={!isEnabled ? availability.reason : undefined}
+                          className={`flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
+                            !isEnabled
+                              ? 'cursor-not-allowed bg-[var(--surface-canvas)] text-[var(--on-surface-muted)] opacity-60'
+                              : isActive
+                                ? 'bg-blue-50 font-semibold text-[var(--color-brand-primary)]'
+                                : 'text-[var(--on-surface-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--on-surface)]'
+                          }`}
+                        >
+                          <span className="mt-0.5 font-mono text-xs opacity-75">{mod.order}</span>
+                          <span className="flex-1 leading-snug">{mod.label}</span>
+                          {!isEnabled && (
+                            <span className="mt-0.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-900">
+                              No disp.
+                            </span>
+                          )}
+                        </button>
+                        {!isEnabled && availability.reason && !sharedDisabledReason && (
+                          <p className="px-2.5 pb-1 text-[11px] leading-snug text-amber-900/80">
+                            {availability.reason}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })
+                : SIMULATION_MODULES.map((mod) => {
+                    const isActive = mod.id === activeSimulationModule;
+                    return (
                       <button
+                        key={mod.id}
                         type="button"
-                        disabled={!isEnabled}
-                        onClick={() => setActiveModule(mod.id)}
-                        aria-current={isActive && isEnabled ? 'page' : undefined}
-                        title={!isEnabled ? availability.reason : undefined}
+                        onClick={() => handleSelectSimulationModule(mod.id)}
+                        aria-current={isActive ? 'page' : undefined}
                         className={`flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
-                          !isEnabled
-                            ? 'cursor-not-allowed bg-[var(--surface-canvas)] text-[var(--on-surface-muted)] opacity-60'
-                            : isActive
-                              ? 'bg-blue-50 font-semibold text-[var(--color-brand-primary)]'
-                              : 'text-[var(--on-surface-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--on-surface)]'
+                          isActive
+                            ? 'bg-teal-50 font-semibold text-[var(--ctrl-temporal)]'
+                            : 'text-[var(--on-surface-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--on-surface)]'
                         }`}
                       >
                         <span className="mt-0.5 font-mono text-xs opacity-75">{mod.order}</span>
-                        <span className="flex-1 leading-snug">{mod.label}</span>
-                        {!isEnabled && (
-                          <span className="mt-0.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-900">
-                            No disp.
-                          </span>
-                        )}
+                        <span className="leading-snug">{mod.label}</span>
                       </button>
-                      {!isEnabled && availability.reason && !sharedDisabledReason && (
-                        <p className="px-2.5 pb-1 text-[11px] leading-snug text-amber-900/80">
-                          {availability.reason}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })
-              : SIMULATION_MODULES.map((mod) => {
-                  const isActive = mod.id === activeSimulationModule;
-                  return (
-                    <button
-                      key={mod.id}
-                      type="button"
-                      onClick={() => setActiveSimulationModule(mod.id)}
-                      aria-current={isActive ? 'page' : undefined}
-                      className={`flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
-                        isActive
-                          ? 'bg-teal-50 font-semibold text-[var(--ctrl-temporal)]'
-                          : 'text-[var(--on-surface-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--on-surface)]'
-                      }`}
-                    >
-                      <span className="mt-0.5 font-mono text-xs opacity-75">{mod.order}</span>
-                      <span className="leading-snug">{mod.label}</span>
-                    </button>
-                  );
-                })}
-          </nav>
+                    );
+                  })}
+            </nav>
 
-          {isAcademic && sharedDisabledReason && (
-            <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50/70 p-2.5 text-[11px] leading-snug text-amber-900">
-              {sharedDisabledReason}
-            </p>
-          )}
-        </aside>
+            {isAcademic && sharedDisabledReason && (
+              <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50/70 p-2.5 text-[11px] leading-snug text-amber-900">
+                {sharedDisabledReason}
+              </p>
+            )}
+          </aside>
+        </>
       )}
 
-      <main className="min-w-0 flex-1 p-4 pb-20 sm:p-6 sm:pb-20 md:p-8 md:pb-20">
+      <main className="min-w-0 flex-1 px-4 pt-4 pb-24 sm:px-6 sm:pt-6 sm:pb-24 md:pr-28 lg:pl-8 lg:pr-32 lg:pt-8 print:p-0">
         <div className="mx-auto max-w-4xl space-y-6">
+          <div className="hidden border-b border-slate-300 pb-3 print:block">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+              Tecnologías para la Automatización (ex Teoría de Control)
+            </p>
+            <p className="mt-0.5 text-base font-bold text-black">{projectName}</p>
+          </div>
           {isAcademic ? (
             <>
               {/* RF-04: barra colapsable en cabecera de Routh, LGR, Transitoria y demás módulos */}

@@ -22,7 +22,7 @@ export function AppHeader() {
   return (
     <header
       role="banner"
-      className="sticky top-0 z-20 shrink-0 border-b border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] shadow-xs"
+      className="sticky top-0 z-20 shrink-0 border-b border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] shadow-xs print:hidden"
     >
       <div className="flex h-14 items-center justify-between gap-3 px-4 md:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -84,36 +84,37 @@ export function AppHeader() {
             Modo Simulación
           </button>
         </div>
-
-        <div className="hidden items-center gap-2 lg:flex">
-          <span className="text-xs text-[var(--on-surface-muted)]">Decimales UI:</span>
-          <div
-            role="group"
-            aria-label="Precisión visual en interfaz"
-            className="inline-flex rounded-md border border-[var(--surface-outline-subtle)] bg-[var(--surface-subtle)] p-0.5 text-xs"
-          >
-            {([2, 3] as const).map((digits) => (
-              <button
-                key={digits}
-                type="button"
-                aria-pressed={displayDecimals === digits}
-                onClick={() => setDisplayDecimals(digits)}
-                className={`rounded px-2 py-0.5 font-medium transition-colors ${
-                  displayDecimals === digits
-                    ? 'bg-[var(--surface-card)] text-[var(--on-surface)] shadow-xs'
-                    : 'text-[var(--on-surface-muted)] hover:text-[var(--on-surface)]'
-                }`}
-              >
-                {digits}
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
 
       <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-t border-[var(--surface-outline-subtle)] bg-[var(--surface-canvas)] px-4 py-1.5 md:px-6">
         <ProjectIOControls />
-        <PresetMenu />
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs text-[var(--on-surface-muted)]">Decimales UI:</span>
+            <div
+              role="group"
+              aria-label="Precisión visual en interfaz"
+              className="inline-flex rounded-md border border-[var(--surface-outline-subtle)] bg-[var(--surface-subtle)] p-0.5 text-xs"
+            >
+              {([2, 3] as const).map((digits) => (
+                <button
+                  key={digits}
+                  type="button"
+                  aria-pressed={displayDecimals === digits}
+                  onClick={() => setDisplayDecimals(digits)}
+                  className={`rounded px-2 py-0.5 font-medium transition-colors ${
+                    displayDecimals === digits
+                      ? 'bg-[var(--surface-card)] text-[var(--on-surface)] shadow-xs'
+                      : 'text-[var(--on-surface-muted)] hover:text-[var(--on-surface)]'
+                  }`}
+                >
+                  {digits}
+                </button>
+              ))}
+            </div>
+          </div>
+          <PresetMenu />
+        </div>
       </div>
     </header>
   );

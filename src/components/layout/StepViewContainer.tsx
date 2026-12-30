@@ -69,7 +69,7 @@ export function StepViewContainer({
 
   return (
     <section aria-label={sectionLabel} className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] px-4 py-3 print:hidden">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-md bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--on-surface)]">
             {showAllSteps
@@ -153,7 +153,7 @@ export function StepViewContainer({
 
             <div className="min-h-[4rem]">{currentStep.content}</div>
 
-            <div className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--surface-outline-subtle)] pt-4">
+            <div className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--surface-outline-subtle)] pt-4 print:hidden">
               <button
                 type="button"
                 disabled={isFirst}

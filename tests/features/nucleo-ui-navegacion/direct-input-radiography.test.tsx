@@ -347,4 +347,39 @@ describe('Ingreso Directo (RF-31) y Radiografía del Sistema (RF-04) — TC-04-0
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
+
+  it('AUD-F1-08 (regresión RF-04): detecta hover sobre términos coloreados dentro de fracciones KaTeX vía fallback geométrico', () => {
+    const { container } = render(
+      <SemanticTooltipFormula
+        displayMode
+        expression={String.raw`P(s) = \frac{\textcolor{#2563eb}{3K}}{\textcolor{#dc2626}{s^2 + 8s + 2}}`}
+      />
+    );
+
+    const wrapper = container.querySelector<HTMLElement>('.semantic-katex-formula')!;
+    const vlist = container.querySelector<HTMLElement>('.mfrac .vlist')!;
+    const gainTerm = container.querySelector<HTMLElement>('[data-semantic-role="gain"]')!;
+    const poleTerm = container.querySelector<HTMLElement>('[data-semantic-role="pole"]')!;
+
+    expect(vlist).not.toBeNull();
+    expect(gainTerm).not.toBeNull();
+    expect(poleTerm).not.toBeNull();
+
+    gainTerm.getBoundingClientRect = () =>
+      ({ left: 100, top: 20, right: 140, bottom: 40, width: 40, height: 20 }) as DOMRect;
+    poleTerm.getBoundingClientRect = () =>
+      ({ left: 90, top: 55, right: 170, bottom: 75, width: 80, height: 20 }) as DOMRect;
+
+    // Puntero sobre .vlist dentro del bounding box del denominador (polos)
+    fireEvent.mouseMove(vlist, { clientX: 120, clientY: 65 });
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/Polos del sistema/i);
+
+    // Desplazamiento hacia el numerador (ganancia K)
+    fireEvent.mouseMove(vlist, { clientX: 115, clientY: 30 });
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/Ganancia del sistema/i);
+
+    // Desplazamiento fuera de cualquier término semántico cierra el tooltip
+    fireEvent.mouseMove(wrapper, { clientX: 10, clientY: 10 });
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
 });

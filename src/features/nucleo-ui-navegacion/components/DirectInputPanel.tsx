@@ -558,7 +558,7 @@ export function DirectInputPanel() {
   return (
     <section
       aria-label="Ingreso directo de expresiones"
-      className="rounded-xl border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] shadow-xs"
+      className="rounded-xl border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] shadow-xs print:hidden"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--surface-outline-subtle)] px-4 py-3 md:px-5">
         <div className="flex flex-wrap items-center gap-2">

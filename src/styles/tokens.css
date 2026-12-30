@@ -62,9 +62,39 @@
   background-color: var(--surface-canvas);
 }
 
+/*
+ * Mejora de detección de hover sobre términos semánticos dentro de fracciones KaTeX (AUD-F1-08):
+ * evita que los espaciadores invisibles (.pstrut / .vlist-s / .strut / .frac-line)
+ * intercepten eventos de puntero sobre los símbolos coloreados.
+ */
+.semantic-katex-formula .katex-html .pstrut,
+.semantic-katex-formula .katex-html .vlist-s,
+.semantic-katex-formula .katex-html .strut,
+.semantic-katex-formula .katex-html .frac-line,
+.semantic-katex-formula .katex-html .mfrac > .vlist-t > .vlist-r:last-child {
+  pointer-events: none;
+}
+
+.semantic-katex-formula .katex-html [data-semantic-role] {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+}
+
+.semantic-katex-formula .katex-html [data-semantic-role] [data-semantic-role] {
+  z-index: 2;
+}
+
 @media print {
   body {
     background: #ffffff;
     color: #000000;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  article,
+  section {
+    break-inside: avoid;
   }
 }
