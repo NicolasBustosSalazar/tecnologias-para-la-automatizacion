@@ -6,7 +6,7 @@
 - **Planes registrados:**
   - `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` (`v1.0.0` — Aprobado y liberado en `v0.1.0`; `RF-01`..`RF-05`, `RF-31`)
   - `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0` — Aprobado `APROBADO: plan modo-academico`; `RF-06`..`RF-25`, casos `TC-MA01-01`..`TC-MA12-03`)
-- **Estado de cobertura actual:** **21/31 RF completos (`RF-01`..`RF-20`, `RF-31`)** — `nucleo-ui-navegacion` (`v0.1.0`) + Módulos 1–8 de `modo-academico` aprobados e integrados en `main` + **Módulo 9 `lugar-raices-ui`** cerrado en rama `feature/modo-academico-lugar-raices-ui` (`TC-MA01-01`..`TC-MA09-03`, `CT-01`..`CT-08`, `CT-10` ruptura + slider `K`, `CT-11`..`CT-13`, benchmark orden 6 `< 50 ms`, slider `K` `< 150 ms`; `142/142` tests en `29` suites; **100%** de cobertura `perFile` en los **28/28** archivos de `src/core/math/**/*.ts`).
+- **Estado de cobertura actual:** **21/31 RF completos (`RF-01`..`RF-20`, `RF-31`)** — `nucleo-ui-navegacion` (`v0.1.0`) + Módulos 1–9 de `modo-academico` aprobados e integrados en `main` (`TC-MA01-01`..`TC-MA09-03`, `CT-01`..`CT-08`, `CT-10` ruptura + slider `K`, `CT-11`..`CT-13`, benchmark orden 6 `< 50 ms`, slider `K` `< 150 ms`; `142/142` tests en `29` suites; **100%** de cobertura `perFile` en los **28/28** archivos de `src/core/math/**/*.ts`).
 
 ---
 
@@ -72,8 +72,8 @@
 
 ---
 
-## 4. Resumen de Cobertura (Estado al `2026-12-30`, Módulo 9 `lugar-raices-ui` en puerta de aprobación)
+## 4. Resumen de Cobertura (Estado al `2026-12-30`, Módulos 1–9 de `modo-academico` integrados en `main`)
 
-- **Implementados y pasando:** **21/31 RF completos (`RF-01`..`RF-20`, `RF-31`)** — `nucleo-ui-navegacion` (`v0.1.0`) + Módulos 1–8 de `modo-academico` aprobados e integrados en `main` + **Módulo 9 `lugar-raices-ui`** verificado en rama `feature/modo-academico-lugar-raices-ui` (`TC-MA09-01`..`TC-MA09-03`, capas reversibles Reglas 1–7, prueba $s_1$ y bloqueo de $K$ fuera del LGR, slider $K$ sincronizado con `SPlaneChart` y `TimeResponseChart` en `< 150 ms`, QA visual `1280×720` 2 columnas y `768×1024` 1 columna), **28/28** archivos de `src/core/math/**/*.ts` al **100%** `perFile` (`RNF-06`), `142/142` tests pasando en `29` suites.
+- **Implementados y pasando:** **21/31 RF completos (`RF-01`..`RF-20`, `RF-31`)** — `nucleo-ui-navegacion` (`v0.1.0`) + Módulos 1–9 de `modo-academico` aprobados e integrados en `main` (último integrado: **Módulo 9 `lugar-raices-ui`**: `TC-MA09-01`..`TC-MA09-03`, capas reversibles Reglas 1–7, prueba $s_1$ y bloqueo de $K$ fuera del LGR, slider $K$ sincronizado con `SPlaneChart` y `TimeResponseChart` en `< 150 ms`, QA visual `1280×720` 2 columnas y `768×1024` 1 columna), **28/28** archivos de `src/core/math/**/*.ts` al **100%** `perFile` (`RNF-06`), `142/142` tests pasando en `29` suites.
 - **Planificados restantes en `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0`):** Módulos 10 a 12 de `modo-academico` (motor + UI de `RF-21`..`RF-24` y `RF-25`, casos `TC-MA10-01`..`TC-MA12-03`).
 - **Pendientes de planificar (feature futura):** **5/31 RF** (`RF-26`..`RF-30` — `modo-simulacion-control`).
