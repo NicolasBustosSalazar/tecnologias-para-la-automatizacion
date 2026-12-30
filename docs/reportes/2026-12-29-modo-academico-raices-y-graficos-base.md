@@ -1,6 +1,7 @@
 # Reporte de Pausa: `modo-academico` / Módulo 1 (`raices-y-graficos-base`)
 
 - **Fecha:** 2026-12-29
+- **Estado:** **Aprobado e integrado en `main`** (`APROBADO: raices-y-graficos-base`, `2026-12-30`)
 - **Requisitos cubiertos:** `ADR-001`, `ADR-002`, `RNF-02`, `RNF-03`, `RNF-04`, `RNF-06`, `SEC-04`, base transversal para `RF-02` (exportación SVG), `RF-05` (`ChartLegendBar`), `RF-09` (completado de cuadrados / multiplicidades), `RF-11` (animación $y(t)$), `RF-15` (sustitución binomial `CT-05`) y `RF-16` (capas declarativas reversibles en `SPlaneChart`).
 - **Rama:** `feature/modo-academico-raices-y-graficos-base`
 - **Plan de referencia:** `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0`, Módulo 1)
@@ -86,7 +87,7 @@
 - **`npm.cmd audit --audit-level=moderate`:** `exit 0` — `found 0 vulnerabilities`.
 
 ### Verificación en GitHub Actions CI
-- **Run `#52666453087`** sobre `feature/modo-academico-raices-y-graficos-base` (`ecf7f58`): **PASS** (`Lint, Typecheck, Tests, Build y Audit` en 35s + `Escaneo de secretos (SEC-05)` Gitleaks `v8.30.1` en 6s).
+- **Run `#52666453087`** (`ecf7f58`) y **Run `#52666642254`** (`1637d5a`) sobre `feature/modo-academico-raices-y-graficos-base`: **PASS** (`Lint, Typecheck, Tests, Build y Audit` + `Escaneo de secretos (SEC-05)` Gitleaks `v8.30.1`).
 
 ---
 
