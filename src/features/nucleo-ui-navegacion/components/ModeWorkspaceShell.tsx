@@ -23,6 +23,9 @@ const LazyAlgebraBloquesModule = lazy(
 const LazyResiduosTilModule = lazy(
   () => import('../../modo-academico/residuos-til/ResiduosTilModule')
 );
+const LazyEstabilidadRouthModule = lazy(
+  () => import('../../modo-academico/estabilidad-routh/EstabilidadRouthModule')
+);
 
 interface AcademicModuleMeta {
   id: AcademicModuleId;
@@ -249,6 +252,7 @@ export function ModeWorkspaceShell() {
   const currentAvailability = availableModules[currentAcademic.id];
   const isBlocksModule = currentAcademic.id === 'algebra-bloques';
   const isResiduosModule = currentAcademic.id === 'residuos-til';
+  const isRouthModule = currentAcademic.id === 'estabilidad-routh';
   const blocksWorkspaceKey = `${projectId}:${inputOrigin}`;
   const shouldRenderBlocksWorkspace =
     isBlocksModule &&
@@ -432,6 +436,20 @@ export function ModeWorkspaceShell() {
                   }
                 >
                   <LazyResiduosTilModule />
+                </Suspense>
+              ) : isRouthModule && currentAvailability.enabled ? (
+                <Suspense
+                  fallback={
+                    <section
+                      role="status"
+                      aria-live="polite"
+                      className="rounded-xl border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] p-6 text-sm text-[var(--on-surface-muted)]"
+                    >
+                      Cargando módulo de Estabilidad (Routh-Hurwitz)…
+                    </section>
+                  }
+                >
+                  <LazyEstabilidadRouthModule />
                 </Suspense>
               ) : currentAvailability.enabled ? (
                 <StepViewContainer
