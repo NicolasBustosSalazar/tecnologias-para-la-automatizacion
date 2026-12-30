@@ -1,0 +1,52 @@
+## Reporte de Pausa: `modo-academico` / Módulo 10 (`respuesta-transitoria-motor`)
+
+- **Requisitos cubiertos:** `RF-21`, `RF-22`, `RF-23`, `RF-24`, `SUP-01`, `SUP-02`, `RNF-02`, `RNF-06`, `SEC-02`, `SEC-04`, `SRS Sec. 2.1`, `SRS Sec. 2.3`, `CT-09`, `CT-10`, `CT-11`, `CT-12`, `CU-10` / `CU-11` (motor puro), `F-MA10-01`..`F-MA10-04` (`docs/planes/2026-12-29-plan-modo-academico.md` `v1.0.0`).
+- **Rama:** `feature/modo-academico-respuesta-transitoria-motor` (a partir de `main` `8e69f99`)
+- **Qué se implementó:**
+  - **Motor de 2.º orden y métricas sobre $y(\infty)$ (`src/core/math/transient/secondOrder.ts`, `F-MA10-01`, `F-MA10-02` / `RF-21`, `RF-22`, `SUP-01`, `CT-09`, `CT-10`, `SRS Sec. 2.1/2.3`):**
+    - `computeDualMethodSecondOrder`: calcula en paralelo $\omega_n, \zeta, \varphi, \omega_d$ por método gráfico (Pitágoras $\omega_n = \sqrt{\sigma^2 + \omega_d^2}, \varphi = \operatorname{atan2}(\omega_d, \sigma), \zeta = \cos\varphi = \sigma/\omega_n$ en complejos y $\omega_n = \sqrt{p_1 p_2}$ en reales) y por igualación a la forma estándar $s^2 + 2\zeta\omega_n s + \omega_n^2 = 0$, verificando coincidencia `maxDiff <= 1e-12` (`CT-09`).
+    - `detectDisplacedPoles`: detecta la ausencia de polos de lazo abierto en el origen (desde `openLoopGH` o `characteristicPoly`) y emite la alerta obligatoria `displaced-poles` ($\omega_n^2 = c \neq K$, `SRS Sec. 2.3 #1`).
+    - `DAMPING_REGIME_TABLE` y `classifyDampingRegime`: tabla verificada de 5 regímenes de $\zeta$ (incluyendo la fórmula real sin $j$: $s_{1,2} = -\zeta\omega_n \pm \omega_n\sqrt{\zeta^2 - 1}$ para $\zeta > 1$), evaluación de rango óptimo teórico ($0{,}4 < \zeta < 0{,}8$) y umbral práctico ($\zeta = 0{,}69$ para $S_p = 5\%$).
+    - `computeUnderdampedClosedFormMetrics`: calcula en `float64` todas las métricas referidas a $y(\infty) = P(0)$ con $t_r = t_c / 2$ (`SUP-01`), $t_c = (\pi - \varphi)/\omega_d$, $t_p = \pi/\omega_d$, $S_p = e^{-\zeta\pi/\sqrt{1-\zeta^2}}$, $S_{p\%}$, $T = 1/(\zeta\omega_n)$, bandas oficiales $t_{s5\%} = 3T, t_{s2\%} = 4T, t_{s1\%} = 4{,}6T$, campo configurable logarítmico $t_{sx\%} = \ln(x\%)/(-\zeta\omega_n)$ y alertas de inviabilidad de banda (`ts5-not-viable`, `ts2-not-viable`, `ts1-not-viable`).
+    - `measureNumericalStepMetrics`: mide $t_c$ (primer cruce por $y(\infty)$ o $10\%$–$90\%$ en monótonas), $t_r = t_c/2$, $t_p$, $S_{p\%}$ y $t_{s5\%}, t_{s2\%}, t_{s1\%}, t_{sx\%}$ por bisección y sección áurea sobre la respuesta exacta $y(t)$ (`computeResiduesAndTil`) para $\zeta \ge 1$, 2.º orden con ceros finitos y orden $n \neq 2$.
+  - **Política para orden mayor que 2 (`src/core/math/transient/higherOrder.ts`, `F-MA10-03` / `RF-23`, `SUP-01`, `SUP-02`):**
+    - `evaluateDominantPolesPolicy`: evalúa automáticamente $|\operatorname{Re}(p_{\text{lejano}})| / |\operatorname{Re}(p_{\text{dominante}})| \ge 5$, verifica que los 2 polos dominantes conformen un par cuadrático real y comprueba la ausencia de cero cercano ($|\operatorname{Re}(z)| < 5|\operatorname{Re}(p_{\text{dominante}})|$, `SUP-02`).
+    - Cuando se cumplen ambas condiciones, construye el sistema de 2.º orden equivalente $P_{\text{eq}}(s)$ conservando exactamente $y(\infty) = P(0)$ y delega en `analyzeSecondOrderSystem` etiquetando el desarrollo como `"Aproximación por Polos Dominantes"` (`mode: 'dominant-poles-approx'`).
+    - Cuando no hay dominancia o existe cero cercano, bloquea las fórmulas cerradas de 2.º orden (`systemParams: undefined`, alerta `non-dominant`) y calcula las métricas numéricamente sobre $y(t)$ respecto de $y(\infty)$ con $t_r = t_c/2$ (`mode: 'numerical-higher-order'`). Soporta además sistemas de 1.er orden y sistemas no estables sin producir `NaN` ni `Infinity`.
+  - **Diseño Inverso (`src/core/math/transient/inverseDesign.ts`, `F-MA10-04` / `RF-24`, `CT-10`, `CT-11`, `CT-12`, `SEC-04`):**
+    - `by-overshoot-range`: aplica $a = \pi^2/[\ln(S_p)]^2$, $\zeta = \sqrt{1/(a+1)}$ y $\omega_n = b/(2\zeta) = \sqrt{c(K)}$ (`CT-10`: $7\% \le S_p \le 9\% \implies 0{,}608335 \le \zeta \le 0{,}646082$ y $36{,}330483 \le K \le 41{,}234937$) más muestreo de `poleSegment`.
+    - `by-gain-range`: evalúa y retorna `poleSegment` en $[K_{\min}, K_{\max}]$ con diagnóstico de estabilidad y rango de $\zeta$ en 2.º orden.
+    - `by-target-zeta-wn`: iguala $s^2 + 2\zeta\omega_n s + \omega_n^2$ para despejar 1 o 2 parámetros entre `K`, `K1`, `K2`, `a` (sistemas lineales $2\times 2$ y acoplamiento tacométrico bilineal `b_prod`).
+    - `by-zero-steady-error`: impone $P(0) = 1$ para despejar `H` (`CT-12`: $H = 749/750\text{ V/mm}$ sobre bloque estático $G = 750$) o `K` (`CT-11`: $K = 9$ en $P(s) = K/(s+3)^2$; `TP8-Ej2`: $K = 1$), verificando estabilidad asintótica previa del lazo cerrado y bloqueando la solución ante inestabilidad o tipo 0 sin solución finita.
+  - **Orquestador (`src/core/math/transient/index.ts`):** expone `analyzeTransientResponse` y `solveInverseDesign` cumpliendo estrictamente los contratos de `src/core/math/types.ts`, validando límites `SEC-04` (grado $1 \le n \le 8$, impropias, denominador nulo, finitud, banda $x\% \in (0, 100)$) y generando `CalculationStep[]` con `helpTopicId` verificado en `HELP_TOPICS` y bloques KaTeX validados en modo estricto (`trust: false`, `strict: 'error'`, coma decimal `{,}`).
+  - **Suites TDD (`TC-MA10-01`..`TC-MA10-05`):** `tests/core/math/transient-analysis.test.ts` (5 tests) y `tests/core/math/inverse-design.test.ts` (5 tests).
+- **Archivos creados o modificados:**
+  - Creados: `src/core/math/transient/secondOrder.ts`, `src/core/math/transient/higherOrder.ts`, `src/core/math/transient/inverseDesign.ts`, `src/core/math/transient/index.ts`, `tests/core/math/transient-analysis.test.ts`, `tests/core/math/inverse-design.test.ts`, `docs/reportes/2026-12-30-modo-academico-respuesta-transitoria-motor.md`
+  - Modificados: `docs/pruebas/matriz-trazabilidad.md`, `CHANGELOG.md`, `docs/STATUS.md`
+- **Supuestos aplicados:**
+  - **Compatibilidad retrocompatible de `TransientAnalysisOutput`:** `analyzeTransientResponse` retorna `TransientAnalysisOutput extends TransientAnalysisResult`, preservando intacto `src/core/math/types.ts` y exponiendo además `dualMethod`, `dampingEvaluation`, `higherOrderDetail`, `closedLoopPoles`, `closedLoopZeros`, `isStable` y `stabilityKind` para que el Módulo 11 (`respuesta-transitoria-ui`) consuma los datos sin duplicar lógica matemática.
+  - **Sobreamortiguado y críticamente amortiguado ($\zeta \ge 1$) y 2.º orden con ceros:** en $\zeta \ge 1$ la respuesta es monótona sin sobrepico ($S_{p\%} = 0\%$, `tp: undefined`), por lo que $t_c$ se mide como tiempo de crecimiento $10\%$–$90\%$ con $t_r = t_c / 2$ (`SUP-01`) y las bandas $t_{s5\%}, t_{s2\%}, t_{s1\%}, t_{sx\%}$ se miden directamente sobre $y(t)$ (sin emitir alertas falsas de banda sobre fórmulas envolventes $3T/4T/4{,}6T$ exclusivas del régimen subamortiguado).
+  - **Curva temporal en `dominant-poles-approx`:** `samples` se evalúa sobre la respuesta exacta $y(t)$ del sistema original de orden $> 2$ (vía `computeResiduesAndTil`), mientras las métricas y parámetros del sistema reflejan la aproximación de 2.º orden equivalente $P_{\text{eq}}(s)$ que conserva $y(\infty) = P(0)$.
+  - **Convención de `baseCoeffs` en `by-target-zeta-wn`:** admite coeficientes explícitos `b0`, `c0`, `b_<X>`, `c_<X>` y acoplamiento tacométrico bilineal `b_prod`, con defaults canónicos (`K`/`K1` en $c = \omega_n^2$, `a`/`K2` en $b = 2\zeta\omega_n$) cuando no se especifican `b_<X>`/`c_<X>`.
+- **Cómo probarlo manualmente:**
+  1. Ejecutar `npm.cmd run test:coverage` y confirmar que los **32/32** archivos de `src/core/math/**/*.ts` (incluyendo los 4 de `src/core/math/transient/*.ts`) reportan `100 | 100 | 100 | 100` `perFile`.
+  2. Ejecutar `npm.cmd run test -- tests/core/math/transient-analysis.test.ts tests/core/math/inverse-design.test.ts` verificando `CT-09` (`TP5-Ej7`, $K=22$), `CT-10` (`TP8-Ej2`, $K=20$ y $7\% \le S_p \le 9\%$), `RF-23` (dominante ratio $10$, no dominante ratio $2$, cero cercano $z = -3$), `CT-12` ($H = 749/750$), `CT-11` ($K = 9$) y bloqueos negativos `TC-MA10-05`.
+  3. Ejecutar `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build` y `npm.cmd audit --audit-level=moderate` verificando salida `0` en todos.
+- **Evidencia de verificación:**
+  - `npm.cmd run lint`: exit `0` (`0` errores, `0` advertencias).
+  - `npm.cmd run typecheck`: exit `0` (`tsc -b --noEmit`).
+  - `npm.cmd run test:coverage`: exit `0` — **31/31 suites, 152/152 tests PASS** (`14.06s`); cobertura global `94.09%` Stmts / `87.64%` Branch / `92.37%` Funcs / `94.01%` Lines; **32/32 archivos de `src/core/math/**/*.ts` al 100%/100%/100%/100% `perFile`**:
+    - `src/core/math/transient/higherOrder.ts`: `100 | 100 | 100 | 100`
+    - `src/core/math/transient/index.ts`: `100 | 100 | 100 | 100`
+    - `src/core/math/transient/inverseDesign.ts`: `100 | 100 | 100 | 100`
+    - `src/core/math/transient/secondOrder.ts`: `100 | 100 | 100 | 100`
+  - `npm.cmd run build`: exit `0` (`429ms`), `0` chunks `> 500 kB`.
+  - `npm.cmd audit --audit-level=moderate`: exit `0` (`found 0 vulnerabilities`).
+  - Autorrevisión estática de seguridad en `src/core/math/transient/*.ts`: `0` ocurrencias de `console.*`, `eval(`, `new Function`, `dangerouslySetInnerHTML`, `: any` / `as any`, `TODO`/`FIXME`, `@ts-` o secretos.
+  - CI GitHub Actions en rama `feature/modo-academico-respuesta-transitoria-motor`: *(pendiente de registrar tras push)*.
+- **No verificado:**
+  - Interfaz visual React del módulo `respuesta-transitoria` (comparación visual paralela del doble método, tarjetas de métricas, input interactivo $t_{sx\%}$, aviso `RF-23`, panel de Diseño Inverso y botón "Aplicar al sistema activo" sobre `TimeResponseChart` / `SPlaneChart`): corresponde al **Módulo 11 (`respuesta-transitoria-ui`)**, explícitamente fuera del alcance de este módulo puro.
+- **Riesgos o deuda técnica:**
+  - **Contención `jsdom` (deuda técnica menor previa ya registrada):** Vitest crea `31` entornos `jsdom` (`~42%` del tiempo total de tests) porque las suites puras en `tests/core/math/` heredan `environment: 'jsdom'`. Sigue siendo no bloqueante (`14.06s` total).
+- **Próximo paso propuesto:**
+  - Detenerse esperando la aprobación explícita **`APROBADO: respuesta-transitoria-motor`**; tras aprobar e integrar en `main`, avanzar al **Módulo 11 (`respuesta-transitoria-ui`, `RF-21`..`RF-24`, `CU-10`, `CU-11`)** en la rama `feature/modo-academico-respuesta-transitoria-ui`.
