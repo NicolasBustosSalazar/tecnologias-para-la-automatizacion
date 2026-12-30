@@ -1,0 +1,39 @@
+## Reporte de Pausa: `modo-academico` / Módulo 2 (`algebra-bloques-motor`)
+
+- **Requisitos cubiertos:** `RF-06`, `RF-07`, `RF-08`, `RNF-02`, `RNF-05`, `RNF-06`, `SEC-01` (Contexto 2), `SEC-04`, `CT-01`, `CT-12`, `CT-13`, `CU-05` (motor), `CU-06` (motor), `F-MA02-01`..`F-MA02-03` (`docs/planes/2026-12-29-plan-modo-academico.md` `v1.0.0`).
+- **Rama:** `feature/modo-academico-algebra-bloques-motor`
+- **Qué se implementó:**
+  - **Centralización de contratos de diagrama de bloques (`src/core/math/types.ts`, reexportados en `src/core/persistence/ctrlprojSchema.ts`):** se unificaron `BlockNodeKind`, `BlockNodeData`, `BlockDiagramNode`, `BlockDiagramEdge`, `BlockDiagramState`, `MAX_BLOCK_NODES` (`50`) y `MAX_BLOCK_EDGES` (`100`) en el núcleo puro sin introducir dependencias circulares con persistencia, y se agregaron los campos opcionales `equivalentG?: RationalFunction` y `equivalentH?: RationalFunction` en `BlockReductionResult` para alimentar `SystemRadiographyPanel` en el Módulo 3.
+  - **Validador topológico y de seguridad (`src/core/math/blocks/validator.ts`, `F-MA02-01`):** valida límites `SEC-04` ($\le 50$ nodos, $\le 100$ aristas), unicidad de `R(s)`/`Y(s)` y a lo sumo un `N(s)`, IDs duplicados, aristas colgantes, dirección de entradas/salidas, convergencia múltiple sin punto de suma, alcanzabilidad bidireccional (`disconnected-node` vs. `open-loop-unclosed`), y parseo seguro de cada `transfer-block`/`gain-k` reportando `zero-denominator`, `degree-exceeded` e `invalid-expression` con los `nodeIds` exactos.
+  - **Reductor canónico paso a paso y superposición $N(s)$ (`src/core/math/blocks/reducer.ts`, `F-MA02-02`):** reduce grafos paso a paso generando `CalculationStep<BlockReductionStepData<BlockDiagramState>>[]` con snapshots intermedios aplicando `series`, `parallel`, `feedback-canonical` (realimentación simple, unitaria, positiva/negativa, rama directa unitaria y lazos anidados), `sum-transpose` (fusión de puntos de suma adyacentes) y `superposition-n` ($P_R(s) = Y(s)/R(s)$, $P_N(s) = Y(s)/N(s)$ en salida o entre bloques y $Y(s) = P_R(s)R(s) + P_N(s)N(s)$). Soporta factores `K`, `2K`, `3K`, `aK` (`extraParams`), ganancias estáticas de orden 0 (`CT-12` $750/38{,}5$, `CT-13` $600/2{,}8$) sin modificar `radiography.ts`, reproduce exactamente `CT-01` (`TP3-Ej8`) y extrae `equivalentG`, `equivalentH` y `openLoopGH` exactos. Todo error algebraico o topológico (`1 - GH = 0`, `K^2`, grado $> 8$, lazo cruzado irreductible) se devuelve en `issues` sin lanzar excepciones no controladas.
+  - **Parser seguro de EDO Contexto 2 y Transformada de Laplace (`src/core/math/blocks/edoParser.ts`, `src/core/math/blocks/edoTransform.ts`, `F-MA02-03`):** implementa lista blanca léxica cerrada (`SEC-01`, `SEC-04`, sin `eval`/`Function`) para EDO lineales de coeficientes constantes hasta orden 8 en notación prima (`y'`..`y''''''''`, `r'`..), Leibniz compacta (`dy/dt`, `dr/dt`, `d^ny/dt^n`, `d^nr/dt^n`) y operador prefijo (`d/dt y`, `d^n/dt^n(y)`), con coma decimal española, rechazando no linealidades (`y^2`, `y*y'`, `y*r`), constantes independientes, orden $> 8$, ausencia de `y` o `r` y payloads (`eval`, `window`, `__proto__`, `;`). Genera los 4 pasos de `EdoTransformResult`: EDO original, sustitución término a término $d^n/dt^n \to s^n$, factor común de $Y(s)$ y $R(s)$ y despeje simplificado de $P(s) = Y(s)/R(s)$.
+  - **Suites TDD (`TC-MA02-01`..`TC-MA02-05`):** `tests/core/math/blocks-reducer.test.ts` (6 tests) y `tests/core/math/edo-parser.test.ts` (2 tests).
+- **Archivos creados o modificados:**
+  - Modificados: `src/core/math/types.ts`, `src/core/persistence/ctrlprojSchema.ts`, `docs/pruebas/matriz-trazabilidad.md`, `CHANGELOG.md`, `docs/STATUS.md`
+  - Creados: `src/core/math/blocks/validator.ts`, `src/core/math/blocks/reducer.ts`, `src/core/math/blocks/edoParser.ts`, `src/core/math/blocks/edoTransform.ts`, `tests/core/math/blocks-reducer.test.ts`, `tests/core/math/edo-parser.test.ts`, `docs/reportes/2026-12-30-modo-academico-algebra-bloques-motor.md`
+- **Supuestos aplicados:**
+  - Los `snapshot` embebidos en cada `CalculationStep.visualLayerState` del reductor guardan en `node.data.expression` la cadena LaTeX ya formateada para visualización paso a paso de solo lectura en el Módulo 3 (`BlockReductionStepsView`), sin alterar el `blockDiagram` editable persistido en el store ni en `.ctrlproj`.
+  - Se mantuvo `src/core/math/radiography.ts` sin cambios (conforme al plan aprobado), de modo que `reducer.ts` admite ganancias estáticas de orden 0 (`CT-12` y `CT-13`) mientras la UI del Módulo 3 informará que la Radiografía dinámica requiere orden $\ge 1$, preservando `TC-02-06f`.
+  - La reducción automática contempla las 4 reglas canónicas del plan (`series`, `parallel`, `feedback-canonical`, `sum-transpose` de puntos de suma adyacentes) más `superposition-n`; diagramas con puentes cruzados irreductibles devuelven un `TopologyValidationIssue` estructurado sin entrar en bucles.
+- **Cómo probarlo manualmente:**
+  1. Verificar cobertura del 100% por archivo en `src/core/math/blocks/*.ts`: ejecutar `npm.cmd run test:coverage` y confirmar que los 14 archivos bajo `src/core/math/**/*.ts` reportan `100%` en `Stmts`, `Branch`, `Funcs` y `Lines`.
+  2. Ejecutar únicamente las suites del Módulo 2: `npm.cmd run test -- tests/core/math/blocks-reducer.test.ts tests/core/math/edo-parser.test.ts` y comprobar que `CT-01` (`TP3-Ej8`), `CT-12` (`750/38,5`), `CT-13` (`600/2,8`), superposición $N(s)$ en salida e intermedia y EDO `y'' + 2y' + 5y = 5r` pasan en `< 100 ms`.
+  3. Ejecutar `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build` y `npm.cmd audit --audit-level=moderate` confirmando salida `0` y ausencia de usos de `eval`/`new Function`/`console.*` en `src/`.
+- **Evidencia de verificación:**
+  - `npm.cmd run lint`: exit `0` (0 errores, 0 advertencias).
+  - `npm.cmd run typecheck`: exit `0` (`tsc -b --noEmit`).
+  - `npm.cmd run test:coverage`: exit `0` — **18/18 suites, 97/97 tests PASS** (`7.41s`); cobertura global `92.55%` Stmts / `86.52%` Branch / `93.24%` Funcs / `92.43%` Lines; **14/14 archivos de `src/core/math/**/*.ts` al 100%/100%/100%/100% `perFile`**:
+    - `src/core/math/blocks/edoParser.ts`: `100 | 100 | 100 | 100`
+    - `src/core/math/blocks/edoTransform.ts`: `100 | 100 | 100 | 100`
+    - `src/core/math/blocks/reducer.ts`: `100 | 100 | 100 | 100`
+    - `src/core/math/blocks/validator.ts`: `100 | 100 | 100 | 100`
+  - `npm.cmd run build`: exit `0` (`337ms`), sin advertencias de chunk `> 500 kB` (`katex-vendor` `260.96 kB`, `react-vendor` `217.54 kB`, `index` `149.31 kB`, `HelpDrawerPanel` `51.99 kB`).
+  - `npm.cmd audit --audit-level=moderate`: exit `0` (`found 0 vulnerabilities`).
+  - Autorrevisión de seguridad en `src/`: 0 ocurrencias de `console.*`, `eval(`, `new Function`, `dangerouslySetInnerHTML`, `TODO` o secretos.
+  - CI GitHub Actions en rama `feature/modo-academico-algebra-bloques-motor`: *(se completa tras `git push`)*.
+- **No verificado:**
+  - Interfaz visual del editor de diagramas `@xyflow/react`, integración en `ModeWorkspaceShell.tsx` y pestaña UI de EDO (corresponden al Módulo 3 `algebra-bloques-ui`, fuera de alcance de este módulo puro).
+- **Riesgos o deuda técnica:**
+  - Diagramas con topología en puente con lazos cruzados irreductibles por las 4 reglas básicas (sin transposición de puntos de suma a través de bloques) devuelven error controlado `'open-loop-unclosed'` en lugar de aplicar fórmula de ganancia de Mason; aceptado por alcance del MVP (`RF-07` exige reducción canónica paso a paso) y documentado de forma explícita.
+- **Próximo paso propuesto:**
+  - Tras recibir `APROBADO: algebra-bloques-motor` y mergear esta rama a `main` (`--ff-only`), iniciar el **Módulo 3 (`algebra-bloques-ui`)** instalando la dependencia preautorizada `@xyflow/react@13.1.0` (`--save-exact`) con `React.lazy` y chunk `xyflow-vendor`.

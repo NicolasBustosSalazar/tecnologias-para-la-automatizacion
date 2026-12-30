@@ -3,9 +3,9 @@
 - **Proyecto:** Plataforma Web Interactiva — Tecnologías para la Automatización (ex Teoría de Control)
 - **Última actualización:** 2026-12-30
 - **Clasificación del trabajo:** Nivel 3 (Sistema completo)
-- **Etapa actual del ciclo de vida:** **Etapa 4 (Implementación por módulo) — Feature `modo-academico`: Módulo 1 (`raices-y-graficos-base`) APROBADO e integrado en `main`** — Detenido esperando instrucción explícita para iniciar Módulo 2 (`algebra-bloques-motor`)
-- **Repositorio Git:** `main` sincronizada con `origin/main` en `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion` | Tag vigente: `v0.1.0` (`655e025`) | Producción: `https://nicolasbustossalazar.github.io/tecnologias-para-la-automatizacion/`
-- **Código de producto:** `nucleo-ui-navegacion` (`v0.1.0`) + Módulo 1 de `modo-academico` (`raices-y-graficos-base`) integrados en `main` (`89/89` tests pasando en `16` suites; **100%** de cobertura `perFile` en los **10/10** archivos de `src/core/math/**/*.ts`; `lint`, `typecheck`, `test:coverage`, `build` sin advertencia `> 500 kB`, `npm audit` = 0 vulnerabilidades, CI `#52666642254` en verde)
+- **Etapa actual del ciclo de vida:** **Etapa 4 (Implementación por módulo) — Feature `modo-academico`: Módulo 2 (`algebra-bloques-motor`) IMPLEMENTADO EN PAUSA** en rama `feature/modo-academico-algebra-bloques-motor` — Detenido esperando revisión y aprobación explícita (`APROBADO: algebra-bloques-motor`)
+- **Repositorio Git:** Rama activa `feature/modo-academico-algebra-bloques-motor` (base `main` `2e0ab26`) en `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion` | Tag vigente: `v0.1.0` (`655e025`) | Producción: `https://nicolasbustossalazar.github.io/tecnologias-para-la-automatizacion/`
+- **Código de producto:** `nucleo-ui-navegacion` (`v0.1.0`) + Módulo 1 (`raices-y-graficos-base`) integrados en `main` + Módulo 2 (`algebra-bloques-motor`) en pausa de aprobación (`97/97` tests pasando en `18` suites; **100%** de cobertura `perFile` en los **14/14** archivos de `src/core/math/**/*.ts`; `lint`, `typecheck`, `test:coverage`, `build` sin advertencia `> 500 kB`, `npm audit` = 0 vulnerabilidades)
 
 ---
 
@@ -21,9 +21,10 @@
 | Modelo de datos | `docs/diseno/modelo-de-datos-y-contratos-internos.md` | `1.0.0` | **Aprobado** (`ParametricRationalFunction`, `CalculationStep`, `CtrlProjFileV1`, contratos completos) | `APROBADO: diseño` (Cerrada) |
 | Seguridad y amenazas | `docs/diseno/seguridad-y-amenazas.md` | `1.0.0` | **Aprobado** (`SEC-01`..`SEC-05`, gramática léxica cerrada por contexto) | `APROBADO: diseño` (Cerrada) |
 | Plan `nucleo-ui-navegacion` | `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` | `1.0.0` | **Aprobado** (`@fontsource/inter` confirmado; SVG propios sin librería externa de íconos) | `APROBADO: plan nucleo-ui-navegacion` (Cerrada) |
-| Matriz de pruebas | `docs/pruebas/matriz-trazabilidad.md` | — | **Actualizada** (`89/89` tests en `16` suites: `RF-01`..`RF-05`, `RF-31` + Módulo 1 `TC-MA01-01`..`TC-MA01-04`; `10/10` archivos de `src/core/math/**` al 100%) | Actualizar por módulo |
+| Matriz de pruebas | `docs/pruebas/matriz-trazabilidad.md` | — | **Actualizada** (`97/97` tests en `18` suites: `RF-01`..`RF-05`, `RF-31` + Módulos 1 y 2 `TC-MA01-01`..`TC-MA02-05`; `14/14` archivos de `src/core/math/**` al 100%) | Actualizar por módulo |
 | Plan `modo-academico` | `docs/planes/2026-12-29-plan-modo-academico.md` | `1.0.0` | **Aprobado** (`RF-06`..`RF-25`, 12 entregas modulares + DoD; `d3-scale` `4.0.3`, `@types/d3-scale` `4.0.9` y `@xyflow/react` `13.1.0` autorizadas) | `APROBADO: plan modo-academico` (Cerrada) |
 | Reporte Mód. 1 (`modo-academico`) | `docs/reportes/2026-12-29-modo-academico-raices-y-graficos-base.md` | — | **Aprobado e integrado en `main`** (`89/89` tests, 100% en `10/10` archivos de `src/core/math/**`, `d3-scale@4.0.3`, `npm audit` 0 vuln, CI `#52666642254` en verde) | `APROBADO: raices-y-graficos-base` (Cerrada) |
+| Reporte Mód. 2 (`modo-academico`) | `docs/reportes/2026-12-30-modo-academico-algebra-bloques-motor.md` | — | **En pausa de aprobación** (`97/97` tests, 100% en `14/14` archivos de `src/core/math/**`, `CT-01`/`CT-12`/`CT-13`, `SEC-01` Contexto 2, `npm audit` 0 vuln) | Pendiente `APROBADO: algebra-bloques-motor` |
 | Reporte Módulo 0 | `docs/reportes/2026-12-28-nucleo-ui-navegacion-andamiaje-ci.md` | — | **Aprobado e integrado en `main`** | `APROBADO: andamiaje-ci` (Cerrada) |
 | Reporte Módulo 1 | `docs/reportes/2026-12-28-nucleo-ui-navegacion-landing-shell.md` | — | **Aprobado e integrado en `main`** | `APROBADO: landing-shell` (Cerrada) |
 | Reporte Módulo 2 | `docs/reportes/2026-12-28-nucleo-ui-navegacion-nucleo-matematico-base.md` | — | **Aprobado e integrado en `main`** (`49/49` tests, 100% cobertura en `src/core/math/**`, CI `#52321179118`) | `APROBADO: nucleo-matematico-base` (Cerrada) |
@@ -39,15 +40,15 @@
 ## 2. Módulos Realizados y Pendientes
 
 1. **Feature `nucleo-ui-navegacion` (`docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` `v1.0.0`):**
-   - **Módulo 0 `andamiaje-ci`** — **Hecho** (aprobado e integrado en `main`, `2026-12-28`; Vite `8.4.6`, React `19.3.1`, TypeScript `6.0.3`, Tailwind `4.3.5`, `@fontsource/inter` `6.0.1`, KaTeX `0.19.4`, Zustand `5.1.1`, ESLint `10.17.0`, Vitest `5.1.2`, CI `.github/workflows/ci.yml`).
-   - **Módulo 1 `landing-shell`** — **Hecho** (aprobado e integrado en `main`, `2026-12-28`; `LandingPage`, `AppHeader`, `ModeWorkspaceShell`, `StepViewContainer`, `AppIcons` SVG propios, `useControlStore` slice UI; CI `#52314557495` en verde).
-   - **Módulo 2 `nucleo-matematico-base`** — **Hecho** (aprobado e integrado en `main`, `2026-12-28`; `src/core/math/types.ts`, `polynomial/{operations,parametric,latex}.ts`, `parser/{tokenizer,parser,toRational}.ts`, `radiography.ts`, umbral 100% por archivo en `src/core/math/**/*.ts`, `TC-02-01`..`TC-02-06`; CI `#52321179118` en verde).
-   - **Módulo 3 `estado-catalogo-persistencia`** — **Hecho** (aprobado e integrado en `main`, `2026-12-28`; 12 presets verificados, `CtrlProjFileV1` `SEC-03`/`SEC-04`, `localStorage`, exportación SVG/PNG/PDF, `PresetMenu` + `ProjectIOControls` en `AppHeader`, `TC-03-01`..`TC-03-05`; CI `#52326014310` en verde).
-   - **Módulo 4 `ingreso-directo-radiografia`** — **Hecho** (aprobado e integrado en `main`, `2026-12-29`; `SemanticTooltipFormula`, `DirectInputPanel`, `SystemRadiographyPanel`, integración `ModeWorkspaceShell` con bloqueos `SUP-03`, `TC-04-01`..`TC-04-03`; CI `#52625328033` en verde).
-   - **Módulo 5 `ayuda-contextual-leyendas`** — **Hecho** (aprobado e integrado en `main`, `2026-12-29`; `helpContent.ts`, `HelpDrawer`, `HelpTrigger`, `ChartLegendBar`, integración en `App` y `ModeWorkspaceShell`, `TC-05-01`..`TC-05-04`; CI `#52637093318` en verde).
+   - **Módulo 0 `andamiaje-ci`** — **Hecho** (aprobado e integrado en `main`, `2026-12-28`).
+   - **Módulo 1 `landing-shell`** — **Hecho** (aprobado e integrado en `main`, `2026-12-28`).
+   - **Módulo 2 `nucleo-matematico-base`** — **Hecho** (aprobado e integrado en `main`, `2026-12-28`).
+   - **Módulo 3 `estado-catalogo-persistencia`** — **Hecho** (aprobado e integrado en `main`, `2026-12-28`).
+   - **Módulo 4 `ingreso-directo-radiografia`** — **Hecho** (aprobado e integrado en `main`, `2026-12-29`).
+   - **Módulo 5 `ayuda-contextual-leyendas`** — **Hecho** (aprobado e integrado en `main`, `2026-12-29`).
 2. **Feature `modo-academico` (`docs/planes/2026-12-29-plan-modo-academico.md` `v1.0.0` — Aprobado):**
-   - **Módulo 1 `raices-y-graficos-base`** (Transversal `ADR-001`/`ADR-002`) — **Hecho** (aprobado e integrado en `main`, `2026-12-30`; `roots.ts`, `transform.ts`, `SPlaneChart.tsx`, `TimeResponseChart.tsx`, `d3-scale@4.0.3`, `TC-MA01-01`..`TC-MA01-04`, 100% cobertura en `10/10` archivos de `src/core/math/**/*.ts`, CI `#52666642254` en verde)
-   - **Módulo 2 `algebra-bloques-motor`** (`RF-06`..`RF-08`) — `Planificado`
+   - **Módulo 1 `raices-y-graficos-base`** (Transversal `ADR-001`/`ADR-002`) — **Hecho** (aprobado e integrado en `main`, `2026-12-30`; `roots.ts`, `transform.ts`, `SPlaneChart.tsx`, `TimeResponseChart.tsx`, `d3-scale@4.0.3`, `TC-MA01-01`..`TC-MA01-04`, CI `#52666642254` en verde)
+   - **Módulo 2 `algebra-bloques-motor`** (`RF-06`..`RF-08`) — **En pausa de aprobación** (`feature/modo-academico-algebra-bloques-motor`, `2026-12-30`; `validator.ts`, `reducer.ts`, `edoParser.ts`, `edoTransform.ts`, `TC-MA02-01`..`TC-MA02-05`, 100% `perFile` en `14/14` archivos de `src/core/math/**/*.ts`)
    - **Módulo 3 `algebra-bloques-ui`** (`RF-06`..`RF-08`) — `Planificado`
    - **Módulo 4 `residuos-til-motor`** (`RF-09`..`RF-11`) — `Planificado`
    - **Módulo 5 `residuos-til-ui`** (`RF-09`..`RF-11`) — `Planificado`
@@ -66,7 +67,7 @@
 
 - **Estado de puertas:**
   - `nucleo-ui-navegacion`: Etapas 1 a 6 **CERRADAS** (`v0.1.0` publicada y verificada con prueba de humo `7/7` PASS en GitHub Pages).
-  - `modo-academico`: Etapa 3 **CERRADA** (`APROBADO: plan modo-academico`); **Módulo 1 (`raices-y-graficos-base`) APROBADO e integrado en `main`** (`APROBADO: raices-y-graficos-base`). Detenido esperando instrucción explícita antes de iniciar el Módulo 2 (`algebra-bloques-motor`).
+  - `modo-academico`: Etapa 3 **CERRADA** (`APROBADO: plan modo-academico`); Módulo 1 (`raices-y-graficos-base`) **APROBADO** e integrado en `main`; **Módulo 2 (`algebra-bloques-motor`) en pausa** esperando `APROBADO: algebra-bloques-motor` antes de mergear a `main` y habilitar el Módulo 3 (`algebra-bloques-ui`).
 - **Hallazgos de auditoría Etapa 5 (`nucleo-ui-navegacion`):** **Todos cerrados (`0` abiertos)** — `AUD-F1-01`..`AUD-F1-08`.
 - **Pendiente no bloqueante (`VACÍO-04`):** Faltan entradas 12 y 13 de la tabla completa de Laplace (citadas por TP4); en `src/data/helpContent.ts` están incluidas las entradas 1 a 11 verificadas con nota explícita `VACÍO-04` hasta recibir el anexo oficial de cátedra.
 
@@ -74,4 +75,4 @@
 
 ## 4. Próximo Paso Exacto
 
-1. Esperar instrucción explícita del usuario para iniciar el **Módulo 2 (`algebra-bloques-motor`)** en la rama `feature/modo-academico-algebra-bloques-motor` (`RF-06`, `RF-07`, `RF-08`, `CT-01`, `CT-12`, `CT-13`, `SEC-01`, `SEC-04`).
+1. Esperar verificación y aprobación explícita del usuario (`APROBADO: algebra-bloques-motor`) para integrar la rama `feature/modo-academico-algebra-bloques-motor` en `main` (`--ff-only`) y habilitar el **Módulo 3 (`algebra-bloques-ui`)**.
