@@ -30,7 +30,8 @@
   - `npm.cmd run build`: exit `0` (`337ms`), sin advertencias de chunk `> 500 kB` (`katex-vendor` `260.96 kB`, `react-vendor` `217.54 kB`, `index` `149.31 kB`, `HelpDrawerPanel` `51.99 kB`).
   - `npm.cmd audit --audit-level=moderate`: exit `0` (`found 0 vulnerabilities`).
   - Autorrevisión de seguridad en `src/`: 0 ocurrencias de `console.*`, `eval(`, `new Function`, `dangerouslySetInnerHTML`, `TODO` o secretos.
-  - CI GitHub Actions en rama `feature/modo-academico-algebra-bloques-motor`: Run `#52671173122` (`success` — `Escaneo de secretos (SEC-05)` con Gitleaks `v8.30.1` en `6s` + `Lint, Typecheck, Tests, Build y Audit` en `34s`, `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52671173122`).
+  - CI GitHub Actions en rama `feature/modo-academico-algebra-bloques-motor`: Runs `#52671173122` y `#52671375961` (`success` — `Escaneo de secretos (SEC-05)` con Gitleaks `v8.30.1` en `6s` + `Lint, Typecheck, Tests, Build y Audit` en `28s`, `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52671375961`).
+  - Puerta de aprobación: **`APROBADO: algebra-bloques-motor`** (`2026-12-30`) — integrado en `main` mediante `--ff-only`.
 - **No verificado:**
   - Interfaz visual del editor de diagramas `@xyflow/react`, integración en `ModeWorkspaceShell.tsx` y pestaña UI de EDO (corresponden al Módulo 3 `algebra-bloques-ui`, fuera de alcance de este módulo puro).
 - **Riesgos o deuda técnica:**

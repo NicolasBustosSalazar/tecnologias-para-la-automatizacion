@@ -72,7 +72,7 @@
 
 ---
 
-## 4. Resumen de Cobertura (Estado al `2026-12-30`, Módulo 2 `algebra-bloques-motor` de `modo-academico` en pausa de aprobación)
+## 4. Resumen de Cobertura (Estado al `2026-12-30`, Módulo 2 `algebra-bloques-motor` de `modo-academico` aprobado e integrado en `main`)
 
 - **Implementados y pasando:** **6/31 RF completos (`RF-01`..`RF-05`, `RF-31` — `v0.1.0`)** + **Módulo 1 (`raices-y-graficos-base`: `TC-MA01-01`..`TC-MA01-04`)** + **Módulo 2 (`algebra-bloques-motor`: `TC-MA02-01`..`TC-MA02-05`, avance completo del motor sobre `RF-06`, `RF-07`, `RF-08`, `CT-01`, `CT-12`, `CT-13`, `SEC-01` Contexto 2 y `SEC-04`)**, **14/14** archivos de `src/core/math/**/*.ts` al **100%** `perFile` (`RNF-06`), `97/97` tests pasando en `18` suites.
 - **Planificados restantes en `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0`):** Módulos 3 a 12 de `modo-academico` (`RF-06`..`RF-25`, casos `TC-MA03-01`..`TC-MA12-03`).
