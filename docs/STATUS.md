@@ -3,9 +3,9 @@
 - **Proyecto:** Plataforma Web Interactiva — Tecnologías para la Automatización (ex Teoría de Control)
 - **Última actualización:** 2026-12-30
 - **Clasificación del trabajo:** Nivel 3 (Sistema completo)
-- **Etapa actual del ciclo de vida:** **Etapa 4 (Implementación por módulo) — Feature `modo-academico`: Módulo 3 (`algebra-bloques-ui`) APROBADO e integrado en `main`** — Detenido esperando instrucción explícita para iniciar Módulo 4 (`residuos-til-motor`)
-- **Repositorio Git:** `main` sincronizada con `origin/main` en `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion` | Tag vigente: `v0.1.0` (`655e025`) | Producción: `https://nicolasbustossalazar.github.io/tecnologias-para-la-automatizacion/`
-- **Código de producto:** `nucleo-ui-navegacion` (`v0.1.0`) + Módulos 1 (`raices-y-graficos-base`), 2 (`algebra-bloques-motor`) y 3 (`algebra-bloques-ui`) integrados en `main` (`104/104` tests pasando en `20` suites; **100%** de cobertura `perFile` en los **14/14** archivos de `src/core/math/**/*.ts`; `lint`, `typecheck`, `test:coverage`, `build` sin advertencia `> 500 kB` con `xyflow-vendor` aislado y lazy, `npm audit` = 0 vulnerabilidades, QA visual `vite preview` en `1280×720` y `768×1024` PASS, CI `#52676285189` en verde)
+- **Etapa actual del ciclo de vida:** **Etapa 4 (Implementación por módulo) — Feature `modo-academico`: Módulo 4 (`residuos-til-motor`) IMPLEMENTADO en rama `feature/modo-academico-residuos-til-motor`** — Detenido en puerta de pausa esperando verificación manual y aprobación explícita (`APROBADO: residuos-til-motor`)
+- **Repositorio Git:** `main` sincronizada con `origin/main` en `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion` | Rama activa de trabajo: `feature/modo-academico-residuos-til-motor` | Tag vigente: `v0.1.0` (`655e025`) | Producción: `https://nicolasbustossalazar.github.io/tecnologias-para-la-automatizacion/`
+- **Código de producto:** `nucleo-ui-navegacion` (`v0.1.0`) + Módulos 1 (`raices-y-graficos-base`), 2 (`algebra-bloques-motor`) y 3 (`algebra-bloques-ui`) integrados en `main` + Módulo 4 (`residuos-til-motor`) en rama `feature/modo-academico-residuos-til-motor` (`112/112` tests pasando en `22` suites; **100%** de cobertura `perFile` en los **18/18** archivos de `src/core/math/**/*.ts`; `lint`, `typecheck`, `test:coverage`, `build` sin advertencia `> 500 kB`, `npm audit` = 0 vulnerabilidades)
 
 ---
 
@@ -21,11 +21,12 @@
 | Modelo de datos | `docs/diseno/modelo-de-datos-y-contratos-internos.md` | `1.0.0` | **Aprobado** (`ParametricRationalFunction`, `CalculationStep`, `CtrlProjFileV1`, contratos completos) | `APROBADO: diseño` (Cerrada) |
 | Seguridad y amenazas | `docs/diseno/seguridad-y-amenazas.md` | `1.0.0` | **Aprobado** (`SEC-01`..`SEC-05`, gramática léxica cerrada por contexto) | `APROBADO: diseño` (Cerrada) |
 | Plan `nucleo-ui-navegacion` | `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` | `1.0.0` | **Aprobado** (`@fontsource/inter` confirmado; SVG propios sin librería externa de íconos) | `APROBADO: plan nucleo-ui-navegacion` (Cerrada) |
-| Matriz de pruebas | `docs/pruebas/matriz-trazabilidad.md` | — | **Actualizada** (`104/104` tests en `20` suites: `RF-01`..`RF-08`, `RF-31` + Módulos 1–3 `TC-MA01-01`..`TC-MA03-04`; `14/14` archivos de `src/core/math/**` al 100%) | Actualizar por módulo |
+| Matriz de pruebas | `docs/pruebas/matriz-trazabilidad.md` | — | **Actualizada** (`112/112` tests en `22` suites: `RF-01`..`RF-08`, `RF-31` + Módulos 1–4 `TC-MA01-01`..`TC-MA04-05`; `18/18` archivos de `src/core/math/**` al 100%) | Actualizar por módulo |
 | Plan `modo-academico` | `docs/planes/2026-12-29-plan-modo-academico.md` | `1.0.0` | **Aprobado** (`RF-06`..`RF-25`, 12 entregas modulares + DoD; `d3-scale` `4.0.3`, `@types/d3-scale` `4.0.9` y `@xyflow/react` `13.1.0` autorizadas) | `APROBADO: plan modo-academico` (Cerrada) |
 | Reporte Mód. 1 (`modo-academico`) | `docs/reportes/2026-12-29-modo-academico-raices-y-graficos-base.md` | — | **Aprobado e integrado en `main`** (`89/89` tests, 100% en `10/10` archivos de `src/core/math/**`, `d3-scale@4.0.3`, `npm audit` 0 vuln, CI `#52666642254` en verde) | `APROBADO: raices-y-graficos-base` (Cerrada) |
 | Reporte Mód. 2 (`modo-academico`) | `docs/reportes/2026-12-30-modo-academico-algebra-bloques-motor.md` | — | **Aprobado e integrado en `main`** (`97/97` tests, 100% en `14/14` archivos de `src/core/math/**`, `CT-01`/`CT-12`/`CT-13`, `SEC-01` Contexto 2, `npm audit` 0 vuln, CI `#52671375961` en verde) | `APROBADO: algebra-bloques-motor` (Cerrada) |
 | Reporte Mód. 3 (`modo-academico`) | `docs/reportes/2026-12-30-modo-academico-algebra-bloques-ui.md` | — | **Aprobado e integrado en `main`** (`104/104` tests, 100% en `14/14` archivos de `src/core/math/**`, `@xyflow/react@13.1.0` lazy + `xyflow-vendor`, QA visual `1280×720`/`768×1024` PASS, `npm audit` 0 vuln, CI `#52676285189` en verde) | `APROBADO: algebra-bloques-ui` (Cerrada) |
+| Reporte Mód. 4 (`modo-academico`) | `docs/reportes/2026-12-30-modo-academico-residuos-til-motor.md` | — | **En pausa de aprobación** (`112/112` tests, 100% en `18/18` archivos de `src/core/math/**`, `CT-02`/`CT-03`/`CT-11`, `RF-09`..`RF-11`, `npm audit` 0 vuln) | Pendiente `APROBADO: residuos-til-motor` |
 | Reporte Módulo 0 | `docs/reportes/2026-12-28-nucleo-ui-navegacion-andamiaje-ci.md` | — | **Aprobado e integrado en `main`** | `APROBADO: andamiaje-ci` (Cerrada) |
 | Reporte Módulo 1 | `docs/reportes/2026-12-28-nucleo-ui-navegacion-landing-shell.md` | — | **Aprobado e integrado en `main`** | `APROBADO: landing-shell` (Cerrada) |
 | Reporte Módulo 2 | `docs/reportes/2026-12-28-nucleo-ui-navegacion-nucleo-matematico-base.md` | — | **Aprobado e integrado en `main`** (`49/49` tests, 100% cobertura en `src/core/math/**`, CI `#52321179118`) | `APROBADO: nucleo-matematico-base` (Cerrada) |
@@ -51,7 +52,7 @@
    - **Módulo 1 `raices-y-graficos-base`** (Transversal `ADR-001`/`ADR-002`) — **Hecho** (aprobado e integrado en `main`, `2026-12-30`; `roots.ts`, `transform.ts`, `SPlaneChart.tsx`, `TimeResponseChart.tsx`, `d3-scale@4.0.3`, `TC-MA01-01`..`TC-MA01-04`, CI `#52666642254` en verde)
    - **Módulo 2 `algebra-bloques-motor`** (`RF-06`..`RF-08`) — **Hecho** (aprobado e integrado en `main`, `2026-12-30`; `validator.ts`, `reducer.ts`, `edoParser.ts`, `edoTransform.ts`, `TC-MA02-01`..`TC-MA02-05`, 100% `perFile` en `14/14` archivos de `src/core/math/**/*.ts`, CI `#52671375961` en verde)
    - **Módulo 3 `algebra-bloques-ui`** (`RF-06`..`RF-08`) — **Hecho** (aprobado e integrado en `main`, `2026-12-30`; `@xyflow/react@13.1.0` lazy + `xyflow-vendor`, `BlockCanvasNodes`, `BlockDiagramCanvas`, `BlockReductionStepsView`, `EdoInputPanel`, `AlgebraBloquesModule`, integración `ModeWorkspaceShell` preservando `SUP-03` y `TC-02-06d`/`TC-02-06f`, `TC-MA03-01`..`TC-MA03-04`, QA visual `vite preview` PASS, CI `#52676285189` en verde)
-   - **Módulo 4 `residuos-til-motor`** (`RF-09`..`RF-11`) — `Planificado`
+   - **Módulo 4 `residuos-til-motor`** (`RF-09`..`RF-11`) — **En pausa de aprobación** (rama `feature/modo-academico-residuos-til-motor`, `2026-12-30`; `factorization.ts`, `graphical.ts`, `analyticMultiple.ts`, `til.ts`, `TC-MA04-01`..`TC-MA04-05`, `CT-02`/`CT-03`/`CT-11`, 100% `perFile` en `18/18` archivos de `src/core/math/**/*.ts`)
    - **Módulo 5 `residuos-til-ui`** (`RF-09`..`RF-11`) — `Planificado`
    - **Módulo 6 `estabilidad-routh-motor`** (`RF-12`..`RF-15`) — `Planificado`
    - **Módulo 7 `estabilidad-routh-ui`** (`RF-12`..`RF-15`) — `Planificado`
@@ -68,7 +69,7 @@
 
 - **Estado de puertas:**
   - `nucleo-ui-navegacion`: Etapas 1 a 6 **CERRADAS** (`v0.1.0` publicada y verificada con prueba de humo `7/7` PASS en GitHub Pages).
-  - `modo-academico`: Etapa 3 **CERRADA** (`APROBADO: plan modo-academico`); Módulos 1 (`raices-y-graficos-base`), 2 (`algebra-bloques-motor`) y 3 (`algebra-bloques-ui`) **APROBADOS** e integrados en `main`. Detenido esperando instrucción explícita antes de iniciar el Módulo 4 (`residuos-til-motor`).
+  - `modo-academico`: Etapa 3 **CERRADA** (`APROBADO: plan modo-academico`); Módulos 1 (`raices-y-graficos-base`), 2 (`algebra-bloques-motor`) y 3 (`algebra-bloques-ui`) **APROBADOS** e integrados en `main`; Módulo 4 (`residuos-til-motor`) **EN PAUSA** esperando verificación manual y `APROBADO: residuos-til-motor` antes de integrar en `main`.
 - **Hallazgos de auditoría Etapa 5 (`nucleo-ui-navegacion`):** **Todos cerrados (`0` abiertos)** — `AUD-F1-01`..`AUD-F1-08`.
 - **Pendiente no bloqueante (`VACÍO-04`):** Faltan entradas 12 y 13 de la tabla completa de Laplace (citadas por TP4); en `src/data/helpContent.ts` están incluidas las entradas 1 a 11 verificadas con nota explícita `VACÍO-04` hasta recibir el anexo oficial de cátedra.
 
@@ -76,4 +77,4 @@
 
 ## 4. Próximo Paso Exacto
 
-1. Esperar instrucción explícita del usuario para iniciar el **Módulo 4 (`residuos-til-motor`)** en la rama `feature/modo-academico-residuos-til-motor` (`RF-09`, `RF-10`, `RF-11`, `CT-02`, `CT-03`, `CT-11`, 100% `perFile` en `src/core/math/residues/*.ts`).
+1. Esperar verificación manual del usuario y aprobación explícita **`APROBADO: residuos-til-motor`** (con CI en verde) para integrar `feature/modo-academico-residuos-til-motor` en `main` (`--ff-only`) y habilitar el inicio del **Módulo 5 (`residuos-til-ui`)** en la rama `feature/modo-academico-residuos-til-ui`.
