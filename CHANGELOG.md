@@ -48,6 +48,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Reporte de auditoría inicial de adopción en `docs/reportes/2026-12-27-auditoria-adopcion.md`.
 
 ### Changed
+- Remediación integral de auditoría Etapa 5 sobre `nucleo-ui-navegacion` (rama `chore/auditoria-nucleo-ui-navegacion`, `AUD-F1-03`..`AUD-F1-08`):
+  - *Code splitting* en `vite.config.ts` (`build.rolldownOptions.output.codeSplitting` para `katex-vendor` y `react-vendor`) y carga diferida con `React.lazy` para `HelpDrawerPanel` + `src/data/helpContent.ts` (extrayendo índice liviano `src/data/helpTopics.ts`), eliminando la advertencia de chunk `> 500 kB`, y acotación de `@fontsource/inter` en `src/main.tsx` a los subsets `latin` y `latin-ext` (`400..700`) (`AUD-F1-05`).
+  - Fijación por commit SHA verificado de todas las GitHub Actions en `.github/workflows/ci.yml` y `.github/workflows/deploy-pages.yml` (`AUD-F1-04`).
+  - Actualización de `README.md` al estado real de `nucleo-ui-navegacion` (Módulos 0 a 5 completos y Etapa 5, `AUD-F1-06`).
+  - Soporte completo `@media print` y `print:hidden` en `AppHeader`, sidebar, `DirectInputPanel`, controles interactivos de `SystemRadiographyPanel`, `StepViewContainer` y `HelpTrigger` (`AUD-F1-07`, `RF-02`).
 - Promoción de `docs/SRS.md` y `docs/casos-de-uso/casos-de-uso-v1.md` a `v1.0.0` tras aprobación formal de Etapa 1 (`APROBADO: requisitos`).
 - Confirmación de convenciones en `.agents/rules/proyecto.md` (inglés técnico en código, español en UI/docs/slugs, GitHub + GitHub Actions, uso de `npm.cmd` en Windows/PowerShell).
 - Actualización de `docs/diseno/modelo-de-datos-y-contratos-internos.md` y `docs/diseno/seguridad-y-amenazas.md` a `v0.2.0-draft`, cerrando `AUD-02`..`AUD-05`.
@@ -55,6 +60,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Inicialización del repositorio Git en rama `main` (`AUD-01`), archivo de la Visión en `docs/referencia/vision-y-funcionamiento-completo.md` y retiro de 6 duplicados de la raíz (`AUD-08`).
 
 ### Fixed
+- Remediación de seguridad, resiliencia y UX de auditoría Etapa 5 (`AUD-F1-01`, `AUD-F1-02`, `AUD-F1-03`, `AUD-F1-04`, `AUD-F1-08`):
+  - Validación previa de `file.size > MAX_CTRLPROJ_BYTES` (`256 KB`) antes de `file.text()` en `ProjectIOControls.tsx` (`AUD-F1-01`, `SEC-04`, `RF-02`).
+  - Validación de finitud al evaluar `openLoopGH` y `q(s)` en `gainK` extremo dentro de `computeSystemRadiography` (`src/core/math/radiography.ts`, manteniendo 100% de cobertura por archivo `RNF-06`) y `ErrorBoundary` global en `src/App.tsx` con recuperación segura (`src/components/layout/ErrorBoundary.tsx`, `AUD-F1-02`, `SEC-03`, `RF-04`).
+  - Endurecimiento OWASP A05/A08: `<meta name="referrer" content="no-referrer" />` en `index.html`, inyección de meta `Content-Security-Policy` exclusiva en `vite build` (`AUD-F1-03`) y validación con `parseOpenLoopRational` de `blockDiagram.nodes[].data.expression` no vacío en `ctrlprojSchema.ts` compatible con `TP3-Ej8` (`AUD-F1-04`).
+  - Mejoras UX/responsividad (`AUD-F1-08`, `RNF-04`): eliminación de solapamiento entre el botón flotante `Ayuda` y `Paso siguiente` en `1280×720` y `768×1024`, sidebar `sticky` en escritorio y colapsado por defecto con drawer superpuesto en tablet `< 1024 px`, acceso permanente a `Decimales UI` en tablet y mejora de detección de hover sobre términos coloreados dentro de fracciones KaTeX (`SemanticTooltipFormula.tsx` + `tokens.css`).
 - Restauración de 5 encabezados perdidos (`RF-11`, `RF-13`, `RF-18`, `RF-20`, `RF-27`) al consolidar `docs/SRS.md` (`v0.5.1-draft`).
 - Restauración de 4 encabezados perdidos (`CU-07`, `CU-09`, `CU-13` y sección de matriz de trazabilidad) al consolidar `docs/casos-de-uso/casos-de-uso-v1.md` (`v0.1.1-draft`).
 - Normalización de rutas y secciones obligatorias en `docs/adr/ADR-001-arquitectura-y-motor-matematico.md` y `docs/adr/ADR-002-graficos-animados-editor-bloques-ui.md`.

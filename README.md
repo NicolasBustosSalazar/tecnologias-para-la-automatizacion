@@ -4,17 +4,23 @@ Aplicación web educativa y de simulación dinámica para los contenidos teóric
 
 ## Estado actual del proyecto
 
-- **Etapa:** Etapa 4 (Implementación por módulo) — Feature `nucleo-ui-navegacion`: **Módulos 0 (`andamiaje-ci`) y 1 (`landing-shell`) aprobados e integrados en `main`** con CI en verde.
-- **Siguiente módulo:** Módulo 2 (`nucleo-matematico-base` — tipos, polinomios, parser seguro y cálculo puro de Radiografía).
-- **Estado vivo y plan vigente:** Consultar [docs/STATUS.md](docs/STATUS.md) y [docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md](docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md).
+- **Etapa:** Etapa 5 (`/auditar-feature`) sobre la feature `nucleo-ui-navegacion` — **Módulos 0 a 5 completos** (`andamiaje-ci`, `landing-shell`, `nucleo-matematico-base`, `estado-catalogo-persistencia`, `ingreso-directo-radiografia` y `ayuda-contextual-leyendas`) con remediación integral de los hallazgos `AUD-F1-01`..`AUD-F1-08`, CI en GitHub Actions y despliegue estático en GitHub Pages.
+- **Capacidades implementadas en `nucleo-ui-navegacion` (`RF-01`..`RF-05`, `RF-31`):**
+  - Landing Page institucional y Header persistente con conmutación entre Modo Académico y Modo Simulación sin recarga (`RF-01`).
+  - Motor matemático puro en `src/core/math/` con aritmética polinómica/paramétrica `float64`, parser seguro sin `eval`/`Function` y cobertura unitaria del 100% por archivo (`RNF-02`, `RNF-05`, `RNF-06`).
+  - Estado global Zustand persistido en `localStorage`, catálogo oficial de los 12 ejercicios de cátedra (`TP3-Ej5` a `TP8-Ej2`), exportación/importación `.ctrlproj` validada por lista blanca (`SEC-03`/`SEC-04`) y utilidades SVG/PNG/PDF imprimible (`RF-02`).
+  - Control transversal paso a paso vs. vista completa `"Ver todo desarrollado"` (`RF-03`), ingreso directo algebraico en 4 modos con política `SUP-03` (`RF-31`) y panel reactivo **Radiografía del Sistema** con colores semánticos y tooltips técnicos (`RF-04`).
+  - Sistema de ayuda contextual diferido (`HelpDrawer`, `HelpTrigger`, `ChartLegendBar`) con formulario oficial, tabla de Laplace (entradas 1–11 + nota `VACÍO-04`), mapa conceptual y alertas obligatorias (`RF-05`).
+- **Próximo hito:** Cierre formal de Etapa 5 (`APROBADO: feature nucleo-ui-navegacion`), integración en `main` y planificación de la feature `modo-academico` (`RF-06`..`RF-25`).
+- **Estado vivo y documentación:** Consultar [docs/STATUS.md](docs/STATUS.md), [docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md](docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md) y [docs/reportes/2026-12-29-auditoria-nucleo-ui-navegacion.md](docs/reportes/2026-12-29-auditoria-nucleo-ui-navegacion.md).
 
 ## Stack aprobado (`ADR-001`, `ADR-002` — Aceptados)
 
-- **Aplicación:** SPA 100% frontend en React + TypeScript + Vite (sin backend productivo ni costos recurrentes, según `docs/SRS.md` Sección 1.4).
-- **Motor matemático (`src/core/math/`):** TypeScript puro, desacoplado del DOM, precisión `float64` (`RNF-02`), parser seguro sin `eval`/`Function` (`RNF-05`), integrador RK4.
-- **Gráficos y UI:** SVG reactivo en React + `d3-scale`, editor nodal `@xyflow/react`, renderizado matemático `KaTeX` (`trust: false`), Tailwind CSS / tokens Material Design 3 (`RNF-03`).
-- **Estado y persistencia:** Zustand + `localStorage` + exportación/importación `.ctrlproj` (JSON validado).
-- **Testing:** Vitest con cobertura unitaria del 100% sobre el motor matemático (`RNF-06`) y casos testigo `CT-01`..`CT-13`.
+- **Aplicación:** SPA 100% frontend en React `19.3.1` + TypeScript `6.0.3` (`strict`) + Vite `8.4.6` (sin backend productivo, sin telemetría ni CDN externos, según `docs/SRS.md` Sección 1.4).
+- **Motor matemático (`src/core/math/`):** TypeScript puro, desacoplado del DOM, precisión `float64` (`RNF-02`), parser seguro sin `eval`/`Function` (`RNF-05`), integrador RK4 (planificado en `modo-simulacion-control`).
+- **Gráficos y UI:** SVG reactivo en React + `d3-scale` y editor nodal `@xyflow/react` (planificados en `modo-academico`), renderizado matemático `KaTeX` `0.19.4` (`trust: false`, `strict: "warn"`), tipografía local `@fontsource/inter` `6.0.1` (`latin`/`latin-ext`), Tailwind CSS `4.3.5` con tokens Material Design 3 (`RNF-03`).
+- **Estado y persistencia:** Zustand `5.1.1` + `localStorage` + exportación/importación `.ctrlproj` (JSON validado `<= 256 KB`).
+- **Testing y calidad:** ESLint `10.17.0` (`no-eval`, `no-implied-eval`, `no-new-func`), Vitest `5.1.2` con umbral del 100% por archivo en `src/core/math/**/*.ts` (`RNF-06`), `npm audit` y Gitleaks `v8.30.1` en GitHub Actions.
 
 ## Estructura documental
 
@@ -51,6 +57,8 @@ npm.cmd run typecheck
 npm.cmd run test
 npm.cmd run test:coverage
 npm.cmd run build
+npm.cmd run preview
+npm.cmd audit --audit-level=moderate
 ```
 
 ## Documentación normativa
