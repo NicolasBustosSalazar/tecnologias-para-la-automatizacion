@@ -1,0 +1,53 @@
+## Reporte de Pausa: `modo-academico` / Módulo 8 (`lugar-raices-motor`)
+
+- **Requisitos cubiertos:** `RF-16`, `RF-17`, `RF-18`, `RF-19`, `RF-20`, `RNF-01`, `RNF-02`, `RNF-06`, `SEC-02`, `SEC-04`, `CT-08`, `CT-10` (ruptura y tramos), `CU-09` (motor puro), `F-MA08-01`..`F-MA08-04` (`docs/planes/2026-12-29-plan-modo-academico.md` `v1.0.0`).
+- **Rama:** `feature/modo-academico-lugar-raices-motor`
+- **Qué se implementó:**
+  - **Validación y Reglas 1 a 4 (`src/core/math/root-locus/rules1to4.ts`, `F-MA08-01` / `RF-16`, `CT-08`, `CT-10`, `SEC-04`):**
+    - `validateOpenLoopForRootLocus`: normaliza $G(s)H(s)$ y rechaza con `MathParserError` entradas sin $K$ simbólica, multiplicador de $K \le 0$, grado del denominador $< 1$ o $> 8$, y funciones impropias ($\deg N > \deg D$). Calcula `monicGainFactor = kMultiplier / den[0]`.
+    - Regla 1 y Regla 2 (`computeRealAxisSegments`): identifica polos/ceros de lazo abierto, $n$ ramas y segmentos del eje real pertenecientes al LGR por paridad impar a la derecha agrupando multiplicidades.
+    - Regla 3 (`computeAsymptotes`): calcula $n - m$ asíntotas, centroide $\sigma_a = \frac{\sum\operatorname{Re}(p_i) - \sum\operatorname{Re}(z_j)}{n - m}$ en coordenadas reales y ángulos $\pm 180^\circ(2k+1)/(n - m)$ normalizados en $(-180^\circ, 180^\circ]$.
+    - Regla 4 (`computeBreakawayPoints`): despeja $K(s) = -D(s)/(k_{\text{mult}} N(s))$, resuelve $D'(s)N(s) - D(s)N'(s) = 0$ (con `findPolynomialRoots` hasta grado 8 y bisección real dentro de la cota de Cauchy si $n + m - 1 > 8$) y valida $K(s) > 0$, distinguiendo candidatos válidos (`valid: true`) y descartados (`valid: false`, $K \le 0$).
+  - **Regla 5 — Cruce con eje imaginario $j\omega$ y puente con Routh (`src/core/math/root-locus/rule5JwCrossings.ts`, `F-MA08-02` / `RF-17`, `TC-MA08-02`):**
+    - Contrasta dos vías independientes: (1) puente con Routh-Hurwitz (`buildParametricRouthTable` + `evaluateRouth` en cada $K_{\text{crit}} > 0$ extrayendo las raíces imaginarias puras $\pm j\omega$ del Caso Especial 2 $A(s) = 0$ y filtrando raíces reales simétricas como $A(s) = 2s^2 - 2 = 0$), y (2) sustitución algebraica directa $s = j\omega$ separando $D_{\text{even}}(u), D_{\text{odd}}(u), N_{\text{even}}(u), N_{\text{odd}}(u)$ en $u = \omega^2 > 0$ ($\deg \le 7$ para todo $n \le 8$).
+    - Para $s^3 + 3s^2 + 2s + K = 0$ obtiene $K_{\text{crit}} = 6$ y $s = \pm j\sqrt{2}$ por ambos métodos; en sistemas de orden $\le 2$ sin cruce (como `CT-08` y `CT-10`) devuelve `applicable: false` con motivo explícito indicando que la Regla 5 no corresponde.
+  - **Reglas 6 y 7 — Punto de prueba $s_1$, módulo y distancias (`src/core/math/root-locus/rules6to7TestPoint.ts`, `F-MA08-03` / `RF-18`, `RF-19`, `CT-08`, `CU-09` FE-01):**
+    - `evaluateRootLocusTestPoint`: calcula vectores desde todos los polos y ceros de lazo abierto hacia $s_1$, verifica $\sum\varphi_z - \sum\varphi_p \equiv \pm 180^\circ(2k+1)$ y bloquea estrictamente $K$ (`kByMagnitude: undefined`, `kByDistances: undefined`) si $s_1 \notin \text{LGR}$ o coincide con un polo/cero abierto. Si pertenece, calcula $K$ por módulo $|G(s_1)H(s_1)| = 1$ y lo verifica por producto de distancias escalado por `monicGainFactor` (coincidencia $\le 10^{-12} \ll 10^{-6}$).
+    - `suggestValidTestPoint`: en $n = 2, m = 0$ propone un punto limpio sobre la vertical $\sigma_a$ (ej. $-2 + j$ en `CT-08`); en $n \ge 3$ (o $n = 2, m \ge 1$) ubica un punto complejo exacto sobre la rama; en sistemas puramente reales (ej. 1.er orden) propone un punto real válido sobre el LGR.
+  - **Barrido continuo de ramas y tabla por tramos de $K$ (`src/core/math/root-locus/branches.ts`, `F-MA08-04` / `RF-20`, `CT-10`, `RNF-01`):**
+    - `traceRootLocusBranches`: genera grilla adaptativa $K \in [0, K_{\max}]$ con refinamiento alrededor de rupturas y cruces $j\omega$, resuelve las $n$ raíces en cada paso mediante fórmula cerrada ($n \le 2$) y Aberth-Ehrlich con arranque en caliente (*warm-start* sobre `Float64Array`, $n \ge 3$) con separación determinista ante multiplicidades, y empareja continuamente las $n$ ramas. Benchmark completo en orden 6 corre en $< 50\text{ ms}$ incluso con instrumentación V8 activa.
+    - `buildKIntervalsTable`: construye la tabla por tramos de $K$ incluyendo siempre la nota teórica para $K = 0$ (lazo abierto), los intervalos abiertos y puntos críticos de ruptura/cruce (`CT-10`: $K = 0$, $0 < K < 14$, $K = 14$, $K > 14$).
+    - `evaluateClosedLoopPolesAtK`: utilidad pura lista para el deslizador interactivo de $K$ en Módulo 9.
+  - **Orquestador (`src/core/math/root-locus/index.ts`):** expone `computeRootLocus` y `evaluateTestPoint`, devolviendo `RootLocusResult` y los 7 pasos `CalculationStep<RootLocusLayerState>[]` con `visibleRules` acumulativo `[1]`..`[1..7]`, `highlightTestPoint` en Reglas 6 y 7, aclaración pedagógica de $(s + a_i)$ en Regla 3, `helpTopicId` verificado en `HELP_TOPICS` y fórmulas validadas en KaTeX `trust: false` + `strict: 'error'`.
+  - **Suites TDD (`TC-MA08-01`..`TC-MA08-04`):** `tests/core/math/root-locus-rules.test.ts` (4 tests) y `tests/core/math/root-locus-branches.test.ts` (3 tests).
+- **Archivos creados o modificados:**
+  - Creados: `src/core/math/root-locus/rules1to4.ts`, `src/core/math/root-locus/rule5JwCrossings.ts`, `src/core/math/root-locus/rules6to7TestPoint.ts`, `src/core/math/root-locus/branches.ts`, `src/core/math/root-locus/index.ts`, `tests/core/math/root-locus-rules.test.ts`, `tests/core/math/root-locus-branches.test.ts`, `docs/reportes/2026-12-30-modo-academico-lugar-raices-motor.md`
+  - Modificados: `docs/pruebas/matriz-trazabilidad.md`, `CHANGELOG.md`, `docs/STATUS.md`
+- **Supuestos aplicados:**
+  - **Ganancia positiva $K > 0$ (LGR directo `±180°`):** `validateOpenLoopForRootLocus` rechaza `kMultiplier <= 0` con `MathParserError('INVALID_PARAMETER')`, acorde con el alcance de cátedra (`RF-16`..`RF-20`, LGR directo para $K > 0$).
+  - **Warm-start Aberth-Ehrlich para el barrido continuo (`branches.ts`):** en lugar de ejecutar `squareFreeDecomposition` + arranque en frío en cada muestra de $K$ (que tomaba `62 ms` en orden 6 con cobertura V8), se usa fórmula cerrada ($n \le 2$) y Aberth-Ehrlich *warm-start* sobre `Float64Array` ($n \ge 3$), manteniendo la exactitud `float64` (`RNF-02`), garantizando siempre las $n$ raíces en polinomios de orden 6 y reduciendo la ejecución total de la suite de ramas (3 tests + benchmark) a `~47–76 ms` (`RNF-01`: benchmark orden 6 `< 50 ms`).
+  - **Guarda de grado en puente paramétrico de Routh (`rule5JwCrossings.ts`):** en sistemas extremos de orden $\ge 6$ con múltiples ceros (ej. $n = 6, m = 4$), algún elemento simbólico en $K$ de la 1.ª columna de Routh puede superar grado 8 en $K$; el puente omite `findRationalCriticalPoints` sobre esas celdas y se apoya en el método directo $s = j\omega$ (cuyo polinomio eliminante en $u = \omega^2$ tiene grado $\le 7 \le 8$ para todo $n \le 8$).
+  - **Tolerancia angular por defecto de Regla 6:** `0,1°` (configurable vía `angleToleranceDeg`), suficiente para aceptar puntos escritos con 3 decimales sobre curvas de orden $\ge 3$ y rechazar con firmeza puntos fuera del LGR.
+- **Cómo probarlo manualmente:**
+  1. Ejecutar `npm.cmd run test:coverage` y confirmar que los **28/28** archivos de `src/core/math/**/*.ts` (incluyendo los 5 de `src/core/math/root-locus/*.ts`) reportan `100 | 100 | 100 | 100` `perFile`.
+  2. Ejecutar `npm.cmd run test -- tests/core/math/root-locus-rules.test.ts tests/core/math/root-locus-branches.test.ts` verificando `CT-08` ($\sigma_a = -2$, ruptura $s = -2, K = 4$, $s_1 = -2 + j \implies -180^\circ, K_{\text{módulo}} = K_{\text{distancias}} = 5$), orden 3 $s^3 + 3s^2 + 2s + K = 0$ ($K_{\text{crit}} = 6, s = \pm j\sqrt{2}$), `CT-10` (`TP8-Ej2`: ruptura $s = -4, K = 14$ y tabla con nota $K = 0$), benchmark orden 6 `< 50 ms` y bloqueos negativos (`s_1 = -1 + j`, sin $K$, grado 0 / $> 8$, impropia).
+  3. Ejecutar `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build` y `npm.cmd audit --audit-level=moderate` confirmando salida `0` en todos.
+- **Evidencia de verificación:**
+  - `npm.cmd run lint`: exit `0` (`0` errores, `0` advertencias).
+  - `npm.cmd run typecheck`: exit `0` (`tsc -b --noEmit`).
+  - `npm.cmd run test:coverage`: exit `0` — **28/28 suites, 139/139 tests PASS** (`12.68s`); cobertura global `93.98%` Stmts / `87.42%` Branch / `92.22%` Funcs / `93.91%` Lines; **28/28 archivos de `src/core/math/**/*.ts` al 100%/100%/100%/100% `perFile`**:
+    - `src/core/math/root-locus/branches.ts`: `100 | 100 | 100 | 100`
+    - `src/core/math/root-locus/index.ts`: `100 | 100 | 100 | 100`
+    - `src/core/math/root-locus/rule5JwCrossings.ts`: `100 | 100 | 100 | 100`
+    - `src/core/math/root-locus/rules1to4.ts`: `100 | 100 | 100 | 100`
+    - `src/core/math/root-locus/rules6to7TestPoint.ts`: `100 | 100 | 100 | 100`
+  - `npm.cmd run build`: exit `0` (`424ms`), `0` chunks `> 500 kB`.
+  - `npm.cmd audit --audit-level=moderate`: exit `0` (`found 0 vulnerabilities`).
+  - Autorrevisión estática de seguridad en `src/core/math/root-locus/*.ts`: `0` ocurrencias de `console.*`, `eval(`, `new Function`, `dangerouslySetInnerHTML`, `: any` / `as any`, `TODO`/`FIXME`, `@ts-` o secretos.
+  - CI GitHub Actions en rama `feature/modo-academico-lugar-raices-motor`: pendiente de verificación tras el push (se registrará en el commit de seguimiento una vez en verde).
+- **No verificado:**
+  - Interfaz visual React de 2 columnas, capas SVG reversibles interactivas, controles de Reglas 6–7 y deslizador sincronizado de $K$ con `TimeResponseChart` (`< 150 ms` UI): corresponden al **Módulo 9 (`lugar-raices-ui`)**, explícitamente fuera del alcance de este módulo puro.
+- **Riesgos o deuda técnica:**
+  - **Contención `jsdom` (deuda técnica menor previa ya registrada):** Vitest crea `28` entornos `jsdom` (~`43%` del tiempo de tests) porque las `12` suites puras en `tests/core/math/` heredan `environment: 'jsdom'`. Sigue siendo no bloqueante (`12.68s` total).
+- **Próximo paso propuesto:**
+  - Detenerse y esperar aprobación explícita **`APROBADO: lugar-raices-motor`** para integrar `feature/modo-academico-lugar-raices-motor` en `main` (`--ff-only`) y habilitar posteriormente el **Módulo 9 (`lugar-raices-ui`)** en `feature/modo-academico-lugar-raices-ui`.
