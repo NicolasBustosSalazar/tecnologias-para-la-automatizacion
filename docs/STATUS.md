@@ -28,7 +28,7 @@
 | Reporte Módulo 3 | `docs/reportes/2026-12-28-nucleo-ui-navegacion-estado-catalogo-persistencia.md` | — | **Aprobado e integrado en `main`** (`58/58` tests, 12 presets, `.ctrlproj` `SEC-03`/`SEC-04`, CI `#52326014310`) | `APROBADO: estado-catalogo-persistencia` (Cerrada) |
 | Reporte Módulo 4 | `docs/reportes/2026-12-29-nucleo-ui-navegacion-ingreso-directo-radiografia.md` | — | **Aprobado e integrado en `main`** (`62/62` tests, `RF-04` + `RF-31` + `SUP-03`, CI `#52625328033`) | `APROBADO: ingreso-directo-radiografia` (Cerrada) |
 | Reporte Módulo 5 | `docs/reportes/2026-12-29-nucleo-ui-navegacion-ayuda-contextual-leyendas.md` | — | **Aprobado e integrado en `main`** (`69/69` tests, `RF-05` + `SRS Sec. 2.2/2.3/7`, QA visual `1280×800`/`768×1024`, CI `#52637093318`) | `APROBADO: ayuda-contextual-leyendas` (Cerrada) |
-| Auditoría Etapa 5 | `docs/reportes/2026-12-29-auditoria-nucleo-ui-navegacion.md` | — | **Remediada en `chore/auditoria-nucleo-ui-navegacion`** (`AUD-F1-01`..`AUD-F1-08` cerrados; `78/78` tests, `100%` en `src/core/math/**`, `build` sin advertencia `> 500 kB`, E2E `vite preview` PASS) | Pendiente `APROBADO: feature nucleo-ui-navegacion` |
+| Auditoría Etapa 5 | `docs/reportes/2026-12-29-auditoria-nucleo-ui-navegacion.md` | — | **Remediada en `chore/auditoria-nucleo-ui-navegacion`** (`AUD-F1-01`..`AUD-F1-08` cerrados; `78/78` tests, `100%` en `src/core/math/**`, `build` sin advertencia `> 500 kB`, E2E `vite preview` PASS, CI `#52643388424` en verde) | Pendiente `APROBADO: feature nucleo-ui-navegacion` |
 
 ---
 

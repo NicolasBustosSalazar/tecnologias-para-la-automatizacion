@@ -192,7 +192,7 @@ Con aprobación explícita del usuario (`APROBADO: remediación Opción B (AUD-F
 | Build de producción (`AUD-F1-05`) | `npm.cmd run build` | **PASS (`0`)** | Compilación en `322 ms`; **0 advertencias de chunk > 500 kB** (`index` `149.31 kB`, `react-vendor` `217.54 kB`, `katex-vendor` `260.96 kB`, `HelpDrawerPanel` `51.99 kB`; `8` fuentes `.woff2` de `@fontsource/inter`). |
 | Auditoría de dependencias (`SEC-05`) | `npm.cmd audit --audit-level=moderate` | **PASS (`0`)** | `found 0 vulnerabilities`. |
 | E2E visual `1280×720` y `768×1024` | Navegador real sobre `vite preview` (`http://127.0.0.1:4173/`) | **PASS** | `0` peticiones externas, `0` errores de consola/CSP, `0` `.katex-error`, `0` desbordamiento horizontal en ambos viewports, `<meta name="referrer">` y meta CSP confirmados, lazy load de `HelpDrawerPanel` y exportación `blob:` `.ctrlproj` sin violaciones CSP, `0` solapamiento `Paso siguiente` vs `Ayuda`, sidebar `sticky` expandido en `1280×720` y colapsado/overlay en `768×1024`, `Decimales UI` accesible en `768×1024` y tooltips de hover sobre numeradores/denominadores KaTeX verificados. |
-| CI remoto en GitHub Actions | Rama `chore/auditoria-nucleo-ui-navegacion` | **Pendiente de registro tras push** | Se completará con el ID de ejecución en verde tras subir los commits. |
+| CI remoto en GitHub Actions | Rama `chore/auditoria-nucleo-ui-navegacion` (`5b9fc53`) | **PASS** | Run `#52643388424` en verde (`Lint, Typecheck, Tests, Build y Audit`: `success`; `Escaneo de secretos (SEC-05)` con Gitleaks `v8.30.1`: `success`; Actions fijadas por commit SHA verificadas). |
 
 ### 8.3 Puerta de Cierre (Etapa 5)
 
