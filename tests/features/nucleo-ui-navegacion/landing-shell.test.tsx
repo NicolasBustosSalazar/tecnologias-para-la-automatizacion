@@ -65,7 +65,12 @@ describe('Landing Page, Header persistente y conmutación de modos (TC-01-01..TC
 
     // Seleccionar módulo "Lugar de las Raíces" y cambiar preferencias UI desde controles reales
     await user.click(screen.getByRole('button', { name: /Lugar de las Raíces/i }));
-    await user.click(screen.getByRole('button', { name: /Ver todo desarrollado/i }));
+    const showAllButton = await screen.findByRole(
+      'button',
+      { name: /Ver todo desarrollado/i },
+      { timeout: 5000 }
+    );
+    await user.click(showAllButton);
     await user.click(screen.getByRole('button', { name: /^3$/ }));
 
     expect(useControlStore.getState().ui.activeModule).toBe('lugar-raices');

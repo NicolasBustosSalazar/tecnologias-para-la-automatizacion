@@ -36,6 +36,18 @@ export interface SPlaneAngleArc {
   label?: string;
 }
 
+export interface SPlaneBreakawayPoint {
+  s: number;
+  k: number;
+  label?: string;
+}
+
+export interface SPlaneJwCrossing {
+  omega: number;
+  kCrit: number;
+  label?: string;
+}
+
 export interface SPlaneChartProps {
   title?: string;
   poles?: readonly PoleOrZero[];
@@ -45,6 +57,8 @@ export interface SPlaneChartProps {
   vectors?: readonly SPlaneVector[];
   asymptotes?: SPlaneAsymptotes;
   realAxisSegments?: readonly SPlaneRealSegment[];
+  breakawayPoints?: readonly SPlaneBreakawayPoint[];
+  jwCrossings?: readonly SPlaneJwCrossing[];
   lociBranches?: readonly (readonly Complex[])[];
   highlightedSegment?: readonly Complex[];
   testPoint?: SPlaneTestPoint;
@@ -138,6 +152,14 @@ function computeDomains(props: SPlaneChartProps): {
     if (Number.isFinite(seg.from)) xs.push(seg.from);
     if (Number.isFinite(seg.to)) xs.push(seg.to);
   }
+  for (const bp of props.breakawayPoints ?? []) {
+    if (Number.isFinite(bp.s)) xs.push(bp.s);
+  }
+  for (const jw of props.jwCrossings ?? []) {
+    if (Number.isFinite(jw.omega)) {
+      ys.push(jw.omega, -jw.omega);
+    }
+  }
 
   const minX = Math.min(...xs);
   const maxX = Math.max(...xs);
@@ -209,6 +231,8 @@ export function SPlaneChart(props: SPlaneChartProps) {
     vectors = [],
     asymptotes,
     realAxisSegments = [],
+    breakawayPoints = [],
+    jwCrossings = [],
     lociBranches = [],
     highlightedSegment = [],
     testPoint,
@@ -253,6 +277,8 @@ export function SPlaneChart(props: SPlaneChartProps) {
         vectors,
         asymptotes,
         realAxisSegments,
+        breakawayPoints,
+        jwCrossings,
         lociBranches,
         highlightedSegment,
         testPoint,
@@ -268,6 +294,8 @@ export function SPlaneChart(props: SPlaneChartProps) {
       vectors,
       asymptotes,
       realAxisSegments,
+      breakawayPoints,
+      jwCrossings,
       lociBranches,
       highlightedSegment,
       testPoint,
@@ -366,7 +394,7 @@ export function SPlaneChart(props: SPlaneChartProps) {
 
           {/* Regiones opcionales SPI / SPD */}
           {showStabilityRegions && (
-            <g clipPath={`url(#${clipId})`}>
+            <g data-splane-element="stability-regions" clipPath={`url(#${clipId})`}>
               <rect
                 x={MARGIN.left}
                 y={MARGIN.top}
@@ -488,26 +516,150 @@ export function SPlaneChart(props: SPlaneChartProps) {
             ))}
 
             {/* Asíntotas del LGR — rojo punteado (SRS Sec. 2.2) */}
-            {asymptotes &&
-              Number.isFinite(asymptotes.centroid) &&
-              asymptotes.anglesDeg.map((angleDeg, idx) => {
-                const rad = (angleDeg * Math.PI) / 180;
-                const endRe = asymptotes.centroid + rayLength * Math.cos(rad);
-                const endIm = rayLength * Math.sin(rad);
-                return (
-                  <line
-                    key={`asym-${idx}`}
-                    data-splane-element="asymptote"
-                    x1={xScale(asymptotes.centroid)}
-                    y1={yScale(0)}
-                    x2={xScale(endRe)}
-                    y2={yScale(endIm)}
-                    stroke="var(--ctrl-asymptote)"
-                    strokeWidth={1.7}
-                    strokeDasharray="5 4"
+            {asymptotes && Number.isFinite(asymptotes.centroid) && (
+              <>
+                {asymptotes.anglesDeg.map((angleDeg, idx) => {
+                  const rad = (angleDeg * Math.PI) / 180;
+                  const endRe = asymptotes.centroid + rayLength * Math.cos(rad);
+                  const endIm = rayLength * Math.sin(rad);
+                  return (
+                    <line
+                      key={`asym-${idx}`}
+                      data-splane-element="asymptote"
+                      x1={xScale(asymptotes.centroid)}
+                      y1={yScale(0)}
+                      x2={xScale(endRe)}
+                      y2={yScale(endIm)}
+                      stroke="var(--ctrl-asymptote)"
+                      strokeWidth={1.7}
+                      strokeDasharray="5 4"
+                    />
+                  );
+                })}
+                {asymptotes.anglesDeg.length > 0 && (
+                  <g data-splane-element="asymptote-centroid">
+                    <circle
+                      cx={xScale(asymptotes.centroid)}
+                      cy={yScale(0)}
+                      r={3.5}
+                      fill="var(--ctrl-asymptote)"
+                      stroke="#ffffff"
+                      strokeWidth={1.2}
+                    />
+                    <text
+                      className="ctrl-chart-label-halo"
+                      x={xScale(asymptotes.centroid) + 6}
+                      y={yScale(0) - 9}
+                      fill="var(--ctrl-asymptote)"
+                      stroke="var(--surface-card)"
+                      strokeWidth={3.5}
+                      strokeLinejoin="round"
+                      style={{ paintOrder: 'stroke fill' }}
+                      fontSize="10.5"
+                      fontWeight="700"
+                    >
+                      σₐ={formatTickEs(asymptotes.centroid, decimals)}
+                    </text>
+                  </g>
+                )}
+              </>
+            )}
+
+            {/* Puntos de ruptura / dispersión sobre el eje real (Regla 4 del LGR, RF-16) */}
+            {breakawayPoints.map((bp, idx) => {
+              if (!Number.isFinite(bp.s) || !Number.isFinite(bp.k)) {
+                return null;
+              }
+              const bx = xScale(bp.s);
+              const by = yScale(0);
+              const dSize = 5.5;
+              const diamond = `${bx.toFixed(2)},${(by - dSize).toFixed(2)} ${(bx + dSize).toFixed(2)},${by.toFixed(2)} ${bx.toFixed(2)},${(by + dSize).toFixed(2)} ${(bx - dSize).toFixed(2)},${by.toFixed(2)}`;
+              return (
+                <g key={`bp-${idx}`} data-splane-element="breakaway-point">
+                  <polygon
+                    points={diamond}
+                    fill="var(--ctrl-characteristic)"
+                    stroke="#ffffff"
+                    strokeWidth={1.3}
                   />
-                );
-              })}
+                  <text
+                    className="ctrl-chart-label-halo"
+                    x={bx}
+                    y={by + 19}
+                    fill="var(--ctrl-characteristic)"
+                    stroke="var(--surface-card)"
+                    strokeWidth={3.5}
+                    strokeLinejoin="round"
+                    style={{ paintOrder: 'stroke fill' }}
+                    fontSize="10.5"
+                    fontWeight="700"
+                    textAnchor="middle"
+                  >
+                    {bp.label ??
+                      `s=${formatTickEs(bp.s, decimals)} (K=${formatTickEs(bp.k, decimals)})`}
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* Cruces con el eje imaginario ±jω (Regla 5 del LGR, RF-17) */}
+            {jwCrossings.map((jw, idx) => {
+              if (!Number.isFinite(jw.omega) || jw.omega <= 0) {
+                return null;
+              }
+              const cx = xScale(0);
+              const cyPos = yScale(jw.omega);
+              const cyNeg = yScale(-jw.omega);
+              const dSize = 5.5;
+              const posDiamond = `${cx.toFixed(2)},${(cyPos - dSize).toFixed(2)} ${(cx + dSize).toFixed(2)},${cyPos.toFixed(2)} ${cx.toFixed(2)},${(cyPos + dSize).toFixed(2)} ${(cx - dSize).toFixed(2)},${cyPos.toFixed(2)}`;
+              const negDiamond = `${cx.toFixed(2)},${(cyNeg - dSize).toFixed(2)} ${(cx + dSize).toFixed(2)},${cyNeg.toFixed(2)} ${cx.toFixed(2)},${(cyNeg + dSize).toFixed(2)} ${(cx - dSize).toFixed(2)},${cyNeg.toFixed(2)}`;
+              const omegaTxt = formatTickEs(jw.omega, decimals);
+              const kTxt = formatTickEs(jw.kCrit, decimals);
+              return (
+                <g key={`jw-${idx}`} data-splane-element="jw-crossing">
+                  <polygon
+                    points={posDiamond}
+                    fill="var(--surface-card)"
+                    stroke="var(--ctrl-pole-complex-label)"
+                    strokeWidth={2}
+                  />
+                  <polygon
+                    points={negDiamond}
+                    fill="var(--surface-card)"
+                    stroke="var(--ctrl-pole-complex-label)"
+                    strokeWidth={2}
+                  />
+                  <text
+                    className="ctrl-chart-label-halo"
+                    x={cx + 9}
+                    y={cyPos - 4}
+                    fill="var(--ctrl-pole-complex-label)"
+                    stroke="var(--surface-card)"
+                    strokeWidth={3.5}
+                    strokeLinejoin="round"
+                    style={{ paintOrder: 'stroke fill' }}
+                    fontSize="10.5"
+                    fontWeight="700"
+                  >
+                    {jw.label ?? `+j${omegaTxt} (K=${kTxt})`}
+                  </text>
+                  <text
+                    className="ctrl-chart-label-halo"
+                    x={cx + 9}
+                    y={cyNeg + 12}
+                    fill="var(--ctrl-pole-complex-label)"
+                    stroke="var(--surface-card)"
+                    strokeWidth={3.5}
+                    strokeLinejoin="round"
+                    style={{ paintOrder: 'stroke fill' }}
+                    fontSize="10.5"
+                    fontWeight="700"
+                  >
+                    -j{omegaTxt}
+                  </text>
+                </g>
+              );
+            })}
 
             {/* Ramas numéricas del LGR */}
             {lociBranches.map((branch, idx) => {

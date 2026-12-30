@@ -26,6 +26,9 @@ const LazyResiduosTilModule = lazy(
 const LazyEstabilidadRouthModule = lazy(
   () => import('../../modo-academico/estabilidad-routh/EstabilidadRouthModule')
 );
+const LazyLugarRaicesModule = lazy(
+  () => import('../../modo-academico/lugar-raices/LugarRaicesModule')
+);
 
 interface AcademicModuleMeta {
   id: AcademicModuleId;
@@ -253,6 +256,7 @@ export function ModeWorkspaceShell() {
   const isBlocksModule = currentAcademic.id === 'algebra-bloques';
   const isResiduosModule = currentAcademic.id === 'residuos-til';
   const isRouthModule = currentAcademic.id === 'estabilidad-routh';
+  const isLugarRaicesModule = currentAcademic.id === 'lugar-raices';
   const blocksWorkspaceKey = `${projectId}:${inputOrigin}`;
   const shouldRenderBlocksWorkspace =
     isBlocksModule &&
@@ -365,7 +369,13 @@ export function ModeWorkspaceShell() {
       )}
 
       <main className="min-w-0 flex-1 px-4 pt-4 pb-24 sm:px-6 sm:pt-6 sm:pb-24 md:pr-28 lg:pl-8 lg:pr-32 lg:pt-8 print:p-0">
-        <div className="mx-auto max-w-4xl space-y-6">
+        <div
+          className={`mx-auto ${
+            isAcademic && isLugarRaicesModule && currentAvailability.enabled
+              ? 'max-w-6xl'
+              : 'max-w-4xl'
+          } space-y-6`}
+        >
           <div className="hidden border-b border-slate-300 pb-3 print:block">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
               Tecnologías para la Automatización (ex Teoría de Control)
@@ -450,6 +460,20 @@ export function ModeWorkspaceShell() {
                   }
                 >
                   <LazyEstabilidadRouthModule />
+                </Suspense>
+              ) : isLugarRaicesModule && currentAvailability.enabled ? (
+                <Suspense
+                  fallback={
+                    <section
+                      role="status"
+                      aria-live="polite"
+                      className="rounded-xl border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] p-6 text-sm text-[var(--on-surface-muted)]"
+                    >
+                      Cargando módulo de Lugar Geométrico de las Raíces…
+                    </section>
+                  }
+                >
+                  <LazyLugarRaicesModule />
                 </Suspense>
               ) : currentAvailability.enabled ? (
                 <StepViewContainer
