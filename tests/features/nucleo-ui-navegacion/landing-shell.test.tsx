@@ -105,9 +105,12 @@ describe('Landing Page, Header persistente y conmutación de modos (TC-01-01..TC
     expect(screen.getByRole('button', { name: /Abrir ayuda contextual/i })).toHaveClass(
       'print:hidden'
     );
-    expect(
-      screen.getByRole('button', { name: /Paso siguiente/i }).parentElement
-    ).toHaveClass('print:hidden');
+    const nextStepButton = await screen.findByRole(
+      'button',
+      { name: /Paso siguiente/i },
+      { timeout: 5000 }
+    );
+    expect(nextStepButton.parentElement).toHaveClass('print:hidden');
   });
 
   it('AUD-F1-08 (regresión RNF-04 tablet): colapsa sidebar en < 1024 px, permite abrirlo/cerrarlo y mantiene accesible Decimales UI', async () => {

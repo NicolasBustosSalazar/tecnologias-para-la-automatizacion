@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   ChartLegendBar,
   type ChartLegendVariant,
@@ -16,6 +16,10 @@ import {
 } from '../../../store/useControlStore';
 import { DirectInputPanel } from './DirectInputPanel';
 import { SystemRadiographyPanel } from './SystemRadiographyPanel';
+
+const LazyAlgebraBloquesModule = lazy(
+  () => import('../../modo-academico/algebra-bloques/AlgebraBloquesModule')
+);
 
 interface AcademicModuleMeta {
   id: AcademicModuleId;
@@ -179,7 +183,9 @@ export function ModeWorkspaceShell() {
   const activeSimulationModule = useControlStore((state) => state.ui.activeSimulationModule);
   const showAllSteps = useControlStore((state) => state.ui.showAllSteps);
   const sidebarCollapsed = useControlStore((state) => state.ui.sidebarCollapsed);
+  const projectId = useControlStore((state) => state.activeSystem.projectId);
   const projectName = useControlStore((state) => state.activeSystem.projectName);
+  const inputOrigin = useControlStore((state) => state.activeSystem.inputOrigin);
   const availableModules = useControlStore(
     (state) => state.activeSystem.radiography.availableModules
   );
@@ -187,6 +193,7 @@ export function ModeWorkspaceShell() {
   const setActiveSimulationModule = useControlStore((state) => state.setActiveSimulationModule);
   const setSidebarCollapsed = useControlStore((state) => state.setSidebarCollapsed);
   const toggleShowAllSteps = useControlStore((state) => state.toggleShowAllSteps);
+  const [allowBlocksOverrideKey, setAllowBlocksOverrideKey] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -238,6 +245,13 @@ export function ModeWorkspaceShell() {
     SIMULATION_MODULES.find((m) => m.id === activeSimulationModule) ?? SIMULATION_MODULES[0]!;
   const currentAvailability = availableModules[currentAcademic.id];
   const isBlocksModule = currentAcademic.id === 'algebra-bloques';
+  const blocksWorkspaceKey = `${projectId}:${inputOrigin}`;
+  const shouldRenderBlocksWorkspace =
+    isBlocksModule &&
+    (currentAvailability.enabled ||
+      inputOrigin === 'edo' ||
+      inputOrigin === 'blocks' ||
+      allowBlocksOverrideKey === blocksWorkspaceKey);
   const enabledAcademicModules = ACADEMIC_MODULES.filter(
     (mod) => availableModules[mod.id].enabled
   );
@@ -387,7 +401,21 @@ export function ModeWorkspaceShell() {
               {/* RF-31: panel de ingreso directo accesible en todo el Modo Académico */}
               <DirectInputPanel />
 
-              {currentAvailability.enabled ? (
+              {shouldRenderBlocksWorkspace ? (
+                <Suspense
+                  fallback={
+                    <section
+                      role="status"
+                      aria-live="polite"
+                      className="rounded-xl border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] p-6 text-sm text-[var(--on-surface-muted)]"
+                    >
+                      Cargando módulo de Álgebra de Bloques y EDO…
+                    </section>
+                  }
+                >
+                  <LazyAlgebraBloquesModule />
+                </Suspense>
+              ) : currentAvailability.enabled ? (
                 <StepViewContainer
                   key={currentAcademic.id}
                   steps={buildPreviewSteps(currentAcademic)}
@@ -406,20 +434,27 @@ export function ModeWorkspaceShell() {
                     {currentAvailability.reason ??
                       'Este módulo requiere datos no provistos en el modo de ingreso actual.'}
                   </p>
-                  {enabledAcademicModules.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {enabledAcademicModules.map((mod) => (
-                        <button
-                          key={mod.id}
-                          type="button"
-                          onClick={() => setActiveModule(mod.id)}
-                          className="rounded-lg border border-amber-400 bg-[var(--surface-card)] px-3 py-1.5 text-xs font-semibold text-amber-950 transition-colors hover:bg-amber-100"
-                        >
-                          Ir a {mod.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {enabledAcademicModules.map((mod) => (
+                      <button
+                        key={mod.id}
+                        type="button"
+                        onClick={() => setActiveModule(mod.id)}
+                        className="rounded-lg border border-amber-400 bg-[var(--surface-card)] px-3 py-1.5 text-xs font-semibold text-amber-950 transition-colors hover:bg-amber-100"
+                      >
+                        Ir a {mod.label}
+                      </button>
+                    ))}
+                    {isBlocksModule && (
+                      <button
+                        type="button"
+                        onClick={() => setAllowBlocksOverrideKey(blocksWorkspaceKey)}
+                        className="rounded-lg border border-[var(--color-brand-primary)] bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-primary)] transition-colors hover:bg-blue-100"
+                      >
+                        Iniciar nuevo diagrama o EDO
+                      </button>
+                    )}
+                  </div>
                 </section>
               )}
 

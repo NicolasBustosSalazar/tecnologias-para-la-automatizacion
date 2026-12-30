@@ -53,6 +53,11 @@ export default defineConfig(({ mode }) => {
                 priority: 20,
               },
               {
+                name: 'xyflow-vendor',
+                test: /node_modules[\\/]@xyflow[\\/]/,
+                priority: 19,
+              },
+              {
                 name: 'd3-vendor',
                 test: /node_modules[\\/]d3-[^\\/]+[\\/]/,
                 priority: 18,
