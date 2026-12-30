@@ -93,12 +93,17 @@
 - **Tablet `768×1024`:** PASS (sidebar auto-colapsado, apilado limpio en 1 columna, `ChartLegendBar` visible, `0` `.katex-error`, `0` desbordamiento horizontal con `752.8 px <= 768 px`, `0` errores consola/red).
 - **Correcciones visuales aplicadas post-QA:** Se ajustó el umbral `@container` de la Etapa 4 de `@[46rem]` a `@[40rem]` (garantizando 2 columnas estables en `1280×720` incluso con el sidebar abierto, conservando 1 columna en tablet `768×1024`) y se removió `uppercase` sobre `s₁ = ...` en `TestPointControls.tsx` (`SRS Sec. 2.1`).
 
+### 3. Validación CI en GitHub Actions
+- **Workflow `CI` — Run `#52834304985` (`c7f419c`)** sobre `feature/modo-academico-modo-integrador`: **`completed / success`**:
+  - `Escaneo de secretos (SEC-05)` (Gitleaks `v8.30.1`): `success` (`6 s`).
+  - `Lint, Typecheck, Tests, Build y Audit`: `success` (`55 s`).
+
 ---
 
 ## No verificado
 
-- Ejecución de GitHub Actions CI remoto sobre `feature/modo-academico-modo-integrador` (pendiente de push/ejecución remota) y despliegue en producción (GitHub Pages, solo tras merge aprobado a `main`).
-- Verificación visual en navegador posterior al último ajuste CSS (`@[46rem]` → `@[40rem]` y remoción de `uppercase` en `TestPointControls.tsx`): cambios estrictamente de clases Tailwind validados con `lint`, `typecheck`, `test:coverage` y `build` en verde.
+- Despliegue en producción (GitHub Pages): solo se ejecuta tras el merge aprobado a `main`.
+- Verificación visual en navegador posterior al último ajuste CSS (`@[46rem]` → `@[40rem]` y remoción de `uppercase` en `TestPointControls.tsx`): cambios estrictamente de clases Tailwind validados con `lint`, `typecheck`, `test:coverage`, `build` y CI `#52834304985` en verde.
 - Impresión física a PDF mediante el diálogo nativo del sistema operativo (en tests automatizados se verifica la invocación de `window.print()`, la cabecera `[data-integrator-print-header="true"]` y las clases `print:hidden`/`@media print`).
 
 ---
