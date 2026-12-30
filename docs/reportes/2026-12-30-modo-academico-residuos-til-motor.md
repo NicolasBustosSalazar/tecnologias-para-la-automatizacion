@@ -31,10 +31,9 @@
   - `npm.cmd run build`: exit `0` (`369ms`), sin advertencias de chunk `> 500 kB` (`katex-vendor` `260.96 kB`, `xyflow-vendor` `257.98 kB`, `react-vendor` `205.59 kB`, `index` `150.36 kB`, `AlgebraBloquesModule` `77.90 kB`, `HelpDrawerPanel` `51.98 kB`).
   - `npm.cmd audit --audit-level=moderate`: exit `0` (`found 0 vulnerabilities`).
   - Autorrevisión de seguridad en `src/core/math/residues/`: 0 ocurrencias de `console.*`, `eval(`, `new Function`, `dangerouslySetInnerHTML`, `TODO`/`FIXME` o secretos.
-  - CI GitHub Actions en rama `feature/modo-academico-residuos-til-motor`: pendiente de verificación tras push de la rama.
+  - CI GitHub Actions en rama `feature/modo-academico-residuos-til-motor`: Run `#52679045091` (`success` — `Escaneo de secretos (SEC-05)` con Gitleaks `v8.30.1` en `6s` + `Lint, Typecheck, Tests, Build y Audit` en `32s`, `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52679045091`).
 - **No verificado:**
   - Interfaz visual React de `residuos-til` (`ResiduesVectorPanel`, `TilTimeResponsePanel`, `ResiduosTilModule`, integración en `ModeWorkspaceShell.tsx` y QA visual `vite preview`): corresponden al Módulo 5 (`residuos-til-ui`), fuera de alcance de este módulo puro.
-  - Ejecución remota de CI en GitHub Actions (pendiente de push/ejecución remota).
 - **Riesgos o deuda técnica:**
   - Ninguno detectado dentro del alcance del motor (`RNF-02` y `RNF-06` cubiertos al 100%). La visualización gráfica de vectores celestes y animación de $y(t)$ se completa en el Módulo 5 (`residuos-til-ui`).
 - **Próximo paso propuesto:**
