@@ -4,7 +4,7 @@ Aplicación web educativa y de simulación dinámica para los contenidos teóric
 
 ## Estado actual del proyecto
 
-- **Etapa:** **Etapa 5 (`/auditar-feature` y remediación `AUD-MA-01`..`AUD-MA-06` de `modo-academico`)** sobre base estable `v0.1.0` (`nucleo-ui-navegacion`, publicada y verificada en GitHub Pages), rumbo a `v0.2.0`.
+- **Etapa:** **Etapa 5 (`modo-academico` auditada, remediada y aprobada en `main`)** sobre base estable `v0.1.0` (`nucleo-ui-navegacion`, publicada y verificada en GitHub Pages), lista para Etapa 6 (`/release v0.2.0`).
 - **Sitio público (GitHub Pages):** https://nicolasbustossalazar.github.io/tecnologias-para-la-automatizacion/
 - **Capacidades implementadas (`RF-01`..`RF-25`, `RF-31` — 26/31 RF completos):**
   - **Feature `nucleo-ui-navegacion` (`v0.1.0`):** Landing Page institucional, Header persistente sin recarga (`RF-01`), store Zustand con `localStorage`, catálogo oficial de 12 ejercicios (`TP3-Ej5` a `TP8-Ej2`), exportación/importación `.ctrlproj` validada (`SEC-03`/`SEC-04`), descarga SVG/PNG por gráfico y resumen imprimible PDF (`RF-02`), paso a paso / `"Ver todo desarrollado"` (`RF-03`), **Radiografía del Sistema** reactiva con tooltips semánticos (`RF-04`), ingreso directo algebraico en 4 modos con política `SUP-03` (`RF-31`) y ayuda contextual diferida con leyendas fijas (`RF-05`).

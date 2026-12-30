@@ -75,5 +75,5 @@
 ## 4. Resumen de Cobertura (Estado al `2026-12-30`, Auditoría integral Etapa 5 y remediación `AUD-MA-01`..`AUD-MA-06` de `modo-academico`)
 
 - **Implementados y pasando:** **26/31 RF completos (`RF-01`..`RF-25`, `RF-31`)** — `nucleo-ui-navegacion` (`v0.1.0`) + los **12/12 módulos de `modo-academico`** + remediación Opción A (`AUD-MA-01`..`AUD-MA-06`, `TC-MA01-01`..`TC-MA12-03`, `CT-01`..`CT-13` verificados dentro de `RNF-02`), **32/32** archivos de `src/core/math/**/*.ts` al **100%** `perFile` (`RNF-06`), **`163/163` tests** pasando en `33` suites.
-- **Planificados restantes en `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0`):** `0` (auditoría integral Etapa 5 y remediación Opción A completadas en `fix/auditoria-modo-academico`; pendiente aprobación `APROBADO: feature modo-academico`).
+- **Planificados restantes en `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0`):** `0` (auditoría integral Etapa 5 y remediación Opción A cerradas con `APROBADO: feature modo-academico` e integradas en `main`; siguiente puerta opcional: Etapa 6 `/release v0.2.0`).
 - **Pendientes de planificar (feature futura):** **5/31 RF** (`RF-26`..`RF-30` — `modo-simulacion-control`).

@@ -61,7 +61,8 @@
   - `npm.cmd run build`: **PASS (`0`)** — `132` módulos en `426 ms`, `0` chunks `> 500 kB`, CSP + `no-referrer` presentes en `dist/index.html`.
   - `npm.cmd audit --audit-level=moderate`: **PASS (`0`)** — `found 0 vulnerabilities`.
   - **QA E2E en navegador real (`vite preview` @ `http://127.0.0.1:4173`, `1280×720`, `BROWSER_HOST_FACTS` verificado):** `AUD-MA-01`..`AUD-MA-05` validados en vivo con `0` errores de consola, `0` violaciones CSP, `0` peticiones externas y `0` `.katex-error`.
-  - **CI remoto (GitHub Actions sobre `fix/auditoria-modo-academico`):** Ver sección final tras push.
+  - **CI remoto (GitHub Actions sobre `fix/auditoria-modo-academico` @ `6b9be15`):** Run **`#52844923865`** — **`completed` / `success`** (`Escaneo de secretos (SEC-05)` Gitleaks `v8.30.1` en `4 s` y `Lint, Typecheck, Tests, Build y Audit` en `44 s`).
+  - **Cierre de puerta Etapa 5:** `APROBADO: feature modo-academico` (registrado el `2026-12-30`, integración en `main`).
 - **No verificado:** Entorno productivo GitHub Pages tras los cambios (se verifica en prueba de humo durante Etapa 6 `/release v0.2.0`).
 - **Riesgos o deuda técnica:** Ningún hallazgo abierto de auditoría (`0` Críticos, `0` Altos, `0` Medios, `0` Bajos). Permanece documentado el pendiente no bloqueante `VACÍO-04` (entradas Laplace 12–13).
 - **Próximo paso propuesto:** Revisar el CI en verde sobre `fix/auditoria-modo-academico` y otorgar aprobación explícita (`APROBADO: feature modo-academico`) para integrar en `main` y avanzar a Etapa 6 (`/release v0.2.0`).
