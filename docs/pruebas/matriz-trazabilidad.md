@@ -6,7 +6,7 @@
 - **Planes registrados:**
   - `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` (`v1.0.0` — Aprobado y liberado en `v0.1.0`; `RF-01`..`RF-05`, `RF-31`)
   - `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0` — Aprobado `APROBADO: plan modo-academico`; `RF-06`..`RF-25`, casos `TC-MA01-01`..`TC-MA12-03`)
-- **Estado de cobertura actual:** **12/31 RF completos (`RF-01`..`RF-11`, `RF-31`)** + **Módulo 1 (`raices-y-graficos-base`), Módulo 2 (`algebra-bloques-motor`), Módulo 3 (`algebra-bloques-ui`), Módulo 4 (`residuos-til-motor`), Módulo 5 (`residuos-til-ui` + remediación `AUD-MA5-01`..`AUD-MA5-09`)** integrados en `main` + **Módulo 6 (`estabilidad-routh-motor`: `TC-MA06-01`..`TC-MA06-05`, motor puro `RF-12`..`RF-15`, `CT-04`..`CT-07` en pausa de aprobación)** pasando (`129/129` tests en `25` suites; **100%** de cobertura `perFile` en los **23/23** archivos de `src/core/math/**/*.ts`).
+- **Estado de cobertura actual:** **12/31 RF completos (`RF-01`..`RF-11`, `RF-31`)** + **4/31 RF parciales — motor puro pasando (`RF-12`..`RF-15`)** — Módulos 1 (`raices-y-graficos-base`), 2 (`algebra-bloques-motor`), 3 (`algebra-bloques-ui`), 4 (`residuos-til-motor`), 5 (`residuos-til-ui` + remediación `AUD-MA5-01`..`AUD-MA5-09`) y **6 (`estabilidad-routh-motor`: `TC-MA06-01`..`TC-MA06-05`, `CT-04`..`CT-07`, aprobado e integrado en `main`)** pasando (`129/129` tests en `25` suites; **100%** de cobertura `perFile` en los **23/23** archivos de `src/core/math/**/*.ts`).
 
 ---
 
@@ -72,8 +72,8 @@
 
 ---
 
-## 4. Resumen de Cobertura (Estado al `2026-12-30`, Módulo 6 de `modo-academico` en pausa de aprobación)
+## 4. Resumen de Cobertura (Estado al `2026-12-30`, Módulos 1 a 6 de `modo-academico` integrados en `main`)
 
-- **Implementados y pasando:** **12/31 RF completos (`RF-01`..`RF-11`, `RF-31`)** integrados en `main` (`nucleo-ui-navegacion` `v0.1.0` + Módulos 1–5 de `modo-academico`) + **4/31 RF parciales — motor puro pasando (`RF-12`..`RF-15`, Módulo 6 `estabilidad-routh-motor`: `TC-MA06-01`..`TC-MA06-05`, `CT-04`, `CT-05`, `CT-06`, `CT-07` `8a`/`8c`, en pausa de aprobación en `feature/modo-academico-estabilidad-routh-motor`)**, **23/23** archivos de `src/core/math/**/*.ts` al **100%** `perFile` (`RNF-06`), `129/129` tests pasando en `25` suites.
+- **Implementados y pasando:** **12/31 RF completos (`RF-01`..`RF-11`, `RF-31`)** + **4/31 RF parciales — motor puro pasando (`RF-12`..`RF-15`)** integrados en `main` (`nucleo-ui-navegacion` `v0.1.0` + Módulos 1–6 de `modo-academico`, incluyendo `estabilidad-routh-motor`: `TC-MA06-01`..`TC-MA06-05`, `CT-04`, `CT-05`, `CT-06`, `CT-07` `8a`/`8c`, CI `#52764665441` en verde), **23/23** archivos de `src/core/math/**/*.ts` al **100%** `perFile` (`RNF-06`), `129/129` tests pasando en `25` suites.
 - **Planificados restantes en `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0`):** Módulos 7 a 12 de `modo-academico` (`RF-12`..`RF-15` UI y `RF-16`..`RF-25`, casos `TC-MA07-01`..`TC-MA12-03`).
 - **Pendientes de planificar (feature futura):** **5/31 RF** (`RF-26`..`RF-30` — `modo-simulacion-control`).
