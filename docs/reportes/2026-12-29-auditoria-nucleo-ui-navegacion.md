@@ -6,7 +6,7 @@
 - **Commit auditado inicial (`main`):** `605388a` (`docs(ayuda-contextual-leyendas): registrar aprobacion del Modulo 5 e integracion en main [RF-05]`)
 - **Rama del reporte y remediación:** `chore/auditoria-nucleo-ui-navegacion` (aprobación explícita `APROBADO: remediación Opción B (AUD-F1-01..AUD-F1-08)`)
 - **Referencias normativas:** `docs/SRS.md` (`v1.0.0`), `docs/casos-de-uso/casos-de-uso-v1.md` (`v1.0.0`), `docs/adr/ADR-001-arquitectura-y-motor-matematico.md` (`Aceptado`), `docs/adr/ADR-002-graficos-animados-editor-bloques-ui.md` (`Aceptado`), `docs/diseno/modelo-de-datos-y-contratos-internos.md` (`v1.0.0`), `docs/diseno/seguridad-y-amenazas.md` (`v1.0.0`), `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` (`v1.0.0`), `docs/pruebas/matriz-trazabilidad.md`, `.agents/rules/proyecto.md`
-- **Dictamen post-remediación:** **APTO PARA CIERRE DE FEATURE — TODOS LOS HALLAZGOS CERRADOS** (`0` Críticos, `0` Altos, `0` Medios abiertos, `0` Bajos abiertos; `AUD-F1-01`..`AUD-F1-08` remediados y verificados con tests de regresión, build sin advertencia `> 500 kB` y E2E sobre `vite preview`). Pendiente únicamente aprobación explícita `APROBADO: feature nucleo-ui-navegacion` para merge a `main`.
+- **Dictamen final:** **APROBADA E INTEGRADA EN `main` (`APROBADO: feature nucleo-ui-navegacion`)** — `0` Críticos, `0` Altos, `0` Medios abiertos, `0` Bajos abiertos (`AUD-F1-01`..`AUD-F1-08` remediados y verificados con `78/78` tests en `13` suites, `100%` por archivo en `src/core/math/**/*.ts`, build sin advertencia `> 500 kB`, E2E sobre `vite preview` y CI en verde).
 
 ---
 
@@ -192,8 +192,8 @@ Con aprobación explícita del usuario (`APROBADO: remediación Opción B (AUD-F
 | Build de producción (`AUD-F1-05`) | `npm.cmd run build` | **PASS (`0`)** | Compilación en `322 ms`; **0 advertencias de chunk > 500 kB** (`index` `149.31 kB`, `react-vendor` `217.54 kB`, `katex-vendor` `260.96 kB`, `HelpDrawerPanel` `51.99 kB`; `8` fuentes `.woff2` de `@fontsource/inter`). |
 | Auditoría de dependencias (`SEC-05`) | `npm.cmd audit --audit-level=moderate` | **PASS (`0`)** | `found 0 vulnerabilities`. |
 | E2E visual `1280×720` y `768×1024` | Navegador real sobre `vite preview` (`http://127.0.0.1:4173/`) | **PASS** | `0` peticiones externas, `0` errores de consola/CSP, `0` `.katex-error`, `0` desbordamiento horizontal en ambos viewports, `<meta name="referrer">` y meta CSP confirmados, lazy load de `HelpDrawerPanel` y exportación `blob:` `.ctrlproj` sin violaciones CSP, `0` solapamiento `Paso siguiente` vs `Ayuda`, sidebar `sticky` expandido en `1280×720` y colapsado/overlay en `768×1024`, `Decimales UI` accesible en `768×1024` y tooltips de hover sobre numeradores/denominadores KaTeX verificados. |
-| CI remoto en GitHub Actions | Rama `chore/auditoria-nucleo-ui-navegacion` (`5b9fc53`) | **PASS** | Run `#52643388424` en verde (`Lint, Typecheck, Tests, Build y Audit`: `success`; `Escaneo de secretos (SEC-05)` con Gitleaks `v8.30.1`: `success`; Actions fijadas por commit SHA verificadas). |
+| CI remoto en GitHub Actions | Rama `chore/auditoria-nucleo-ui-navegacion` (`5b9fc53` / `aae880c`) | **PASS** | Runs `#52643388424` y `#52643649442` en verde (`Lint, Typecheck, Tests, Build y Audit`: `success`; `Escaneo de secretos (SEC-05)` con Gitleaks `v8.30.1`: `success`; Actions fijadas por commit SHA verificadas). |
 
 ### 8.3 Puerta de Cierre (Etapa 5)
 
-Con `AUD-F1-01`..`AUD-F1-08` cerrados y verificados, el trabajo se detiene en la rama `chore/auditoria-nucleo-ui-navegacion` esperando la aprobación explícita **`APROBADO: feature nucleo-ui-navegacion`** antes de integrar en `main`.
+**Puerta cerrada (`2026-12-29`):** Aprobación explícita **`APROBADO: feature nucleo-ui-navegacion`** recibida del usuario tras verificar CI en verde y `0` hallazgos abiertos. Rama `chore/auditoria-nucleo-ui-navegacion` integrada en `main`.

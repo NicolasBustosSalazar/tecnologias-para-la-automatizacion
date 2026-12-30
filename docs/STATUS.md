@@ -3,9 +3,9 @@
 - **Proyecto:** Plataforma Web Interactiva — Tecnologías para la Automatización (ex Teoría de Control)
 - **Última actualización:** 2026-12-29
 - **Clasificación del trabajo:** Nivel 3 (Sistema completo)
-- **Etapa actual del ciclo de vida:** **Etapa 5 (`/auditar-feature` sobre `nucleo-ui-navegacion`) + remediación Opción B (`AUD-F1-01`..`AUD-F1-08`) completada en rama `chore/auditoria-nucleo-ui-navegacion` — Todos los hallazgos cerrados (`0` Críticos, `0` Altos, `0` Medios, `0` Bajos abiertos); esperando aprobación explícita `APROBADO: feature nucleo-ui-navegacion` para merge a `main`**
+- **Etapa actual del ciclo de vida:** **Etapa 5 (`/auditar-feature` sobre `nucleo-ui-navegacion`) CERRADA E INTEGRADA EN `main`** (`APROBADO: feature nucleo-ui-navegacion`; remediación Opción B `AUD-F1-01`..`AUD-F1-08` cerrada con `0` hallazgos abiertos) — Pendiente decisión entre Etapa 6 (`/release` tag `v0.1.0`) o Etapa 3 (`/planificar-feature`) para `modo-academico`
 - **Repositorio Git:** `main` sincronizada con `origin/main` en `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion` (CI + despliegue estático GitHub Pages vía `.github/workflows/deploy-pages.yml` en GitHub Actions con Actions fijadas por commit SHA; `npm.cmd` obligatorio en Windows/PowerShell por `ExecutionPolicy`)
-- **Código de producto:** Feature `nucleo-ui-navegacion` completa (Módulos 0 a 5 en `main` + remediación `AUD-F1-01`..`AUD-F1-08` en `chore/auditoria-nucleo-ui-navegacion`: `78/78` tests pasando en `13` suites; **100%** de cobertura por archivo en `src/core/math/**/*.ts`; `lint`, `typecheck`, `test:coverage`, `build` sin advertencia `> 500 kB`, `npm audit` = 0 vulnerabilidades y E2E `vite preview` en `1280×720`/`768×1024` en verde)
+- **Código de producto:** Feature `nucleo-ui-navegacion` aprobada e integrada en `main` (Módulos 0 a 5 + remediación `AUD-F1-01`..`AUD-F1-08`: `78/78` tests pasando en `13` suites; **100%** de cobertura por archivo en `src/core/math/**/*.ts`; `lint`, `typecheck`, `test:coverage`, `build` sin advertencia `> 500 kB`, `npm audit` = 0 vulnerabilidades, Gitleaks `v8.30.1` y E2E `vite preview` en `1280×720`/`768×1024` en verde)
 
 ---
 
@@ -28,7 +28,7 @@
 | Reporte Módulo 3 | `docs/reportes/2026-12-28-nucleo-ui-navegacion-estado-catalogo-persistencia.md` | — | **Aprobado e integrado en `main`** (`58/58` tests, 12 presets, `.ctrlproj` `SEC-03`/`SEC-04`, CI `#52326014310`) | `APROBADO: estado-catalogo-persistencia` (Cerrada) |
 | Reporte Módulo 4 | `docs/reportes/2026-12-29-nucleo-ui-navegacion-ingreso-directo-radiografia.md` | — | **Aprobado e integrado en `main`** (`62/62` tests, `RF-04` + `RF-31` + `SUP-03`, CI `#52625328033`) | `APROBADO: ingreso-directo-radiografia` (Cerrada) |
 | Reporte Módulo 5 | `docs/reportes/2026-12-29-nucleo-ui-navegacion-ayuda-contextual-leyendas.md` | — | **Aprobado e integrado en `main`** (`69/69` tests, `RF-05` + `SRS Sec. 2.2/2.3/7`, QA visual `1280×800`/`768×1024`, CI `#52637093318`) | `APROBADO: ayuda-contextual-leyendas` (Cerrada) |
-| Auditoría Etapa 5 | `docs/reportes/2026-12-29-auditoria-nucleo-ui-navegacion.md` | — | **Remediada en `chore/auditoria-nucleo-ui-navegacion`** (`AUD-F1-01`..`AUD-F1-08` cerrados; `78/78` tests, `100%` en `src/core/math/**`, `build` sin advertencia `> 500 kB`, E2E `vite preview` PASS, CI `#52643388424` en verde) | Pendiente `APROBADO: feature nucleo-ui-navegacion` |
+| Auditoría Etapa 5 | `docs/reportes/2026-12-29-auditoria-nucleo-ui-navegacion.md` | — | **Aprobada e integrada en `main`** (`AUD-F1-01`..`AUD-F1-08` cerrados; `78/78` tests, `100%` en `src/core/math/**`, `build` sin advertencia `> 500 kB`, E2E `vite preview` PASS, CI `#52643649442` en verde) | `APROBADO: feature nucleo-ui-navegacion` (Cerrada) |
 
 ---
 
@@ -48,13 +48,14 @@
 
 ## 3. Decisiones Abiertas, Deuda Técnica y Bloqueos
 
-- **Bloqueo de proceso (Regla Global 6 / Etapa 5):** Remediación Opción B (`AUD-F1-01`..`AUD-F1-08`) completada y verificada en `chore/auditoria-nucleo-ui-navegacion` (reporte actualizado en `docs/reportes/2026-12-29-auditoria-nucleo-ui-navegacion.md`). Esperando aprobación explícita **`APROBADO: feature nucleo-ui-navegacion`** para integrar en `main`.
-- **Hallazgos de auditoría Etapa 5:** **Todos cerrados (`0` abiertos)** — `AUD-F1-01`..`AUD-F1-08` remediados y cubiertos por tests de regresión, build optimizado y verificación E2E en `1280×720` y `768×1024`.
+- **Estado de puertas:** Puerta de **Etapa 5 (`/auditar-feature` sobre `nucleo-ui-navegacion`) cerrada** mediante `APROBADO: feature nucleo-ui-navegacion` e integrada en `main` (`0` hallazgos abiertos). Sin bloqueos técnicos activos.
+- **Hallazgos de auditoría Etapa 5:** **Todos cerrados (`0` abiertos)** — `AUD-F1-01`..`AUD-F1-08` remediados, cubiertos por tests de regresión, build optimizado y verificación E2E en `1280×720` y `768×1024`.
 - **Pendiente no bloqueante (`VACÍO-04`):** Faltan entradas 12 y 13 de la tabla completa de Laplace (citadas por TP4); en el formulario de Módulo 5 (`src/data/helpContent.ts`) quedaron incluidas las entradas 1 a 11 verificadas con nota explícita `VACÍO-04` hasta recibir el anexo oficial de cátedra.
 
 ---
 
 ## 4. Próximo Paso Exacto
 
-1. Esperar aprobación explícita del usuario **`APROBADO: feature nucleo-ui-navegacion`** para mergear `chore/auditoria-nucleo-ui-navegacion` en `main`.
-2. Tras integrar en `main`, definir si se ejecuta `/release` (tag `v0.1.0`) o se avanza a **Etapa 3 (`/planificar-feature`)** para `modo-academico`.
+1. Esperar instrucción explícita del usuario para definir el siguiente paso del ciclo de vida:
+   - **Etapa 6 (`/release`)** sobre `nucleo-ui-navegacion` (tag `v0.1.0`, checklist de release y prueba de humo sobre GitHub Pages), o
+   - **Etapa 3 (`/planificar-feature`)** para planificar la feature `modo-academico` (`RF-06`..`RF-25`).

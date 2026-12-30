@@ -4,7 +4,7 @@
 - **Versión del SRS:** `docs/SRS.md` (`v1.0.0` — Aprobado)
 - **Fecha de actualización:** 2026-12-29
 - **Plan activo (aprobado):** `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` (`v1.0.0`; `RF-01`..`RF-05`, `RF-31`, `RNF-01`..`RNF-06`, `SEC-01`..`SEC-05`)
-- **Estado de cobertura actual:** **6/31 RF completos (`RF-01`, `RF-02`, `RF-03`, `RF-04`, `RF-05`, `RF-31`)**; **Módulos 0 a 5 + remediación Etapa 5 (`AUD-F1-01`..`AUD-F1-08`) con 78/78 tests pasando en 13 suites** (`TC-00-01`..`TC-00-04`, `TC-01-01`..`TC-01-05`, `TC-02-01`..`TC-02-06`, `TC-03-01`..`TC-03-05`, `TC-04-01`..`TC-04-03`, `TC-05-01`..`TC-05-04` + regresiones `AUD-F1-01`, `AUD-F1-02`, `AUD-F1-04`, `AUD-F1-07`, `AUD-F1-08`; **100%** de cobertura por archivo en `src/core/math/**`).
+- **Estado de cobertura actual:** **6/31 RF completos (`RF-01`, `RF-02`, `RF-03`, `RF-04`, `RF-05`, `RF-31`)**; **Feature `nucleo-ui-navegacion` (Módulos 0 a 5 + remediación Etapa 5 `AUD-F1-01`..`AUD-F1-08`) aprobada e integrada en `main` con 78/78 tests pasando en 13 suites** (`TC-00-01`..`TC-00-04`, `TC-01-01`..`TC-01-05`, `TC-02-01`..`TC-02-06`, `TC-03-01`..`TC-03-05`, `TC-04-01`..`TC-04-03`, `TC-05-01`..`TC-05-04` + regresiones `AUD-F1-01`, `AUD-F1-02`, `AUD-F1-04`, `AUD-F1-07`, `AUD-F1-08`; **100%** de cobertura por archivo en `src/core/math/**`).
 
 ---
 
@@ -70,8 +70,8 @@
 
 ---
 
-## 4. Resumen de Cobertura (Estado al `2026-12-29`, Etapa 5 remediada en `chore/auditoria-nucleo-ui-navegacion`)
+## 4. Resumen de Cobertura (Estado al `2026-12-29`, Feature `nucleo-ui-navegacion` aprobada e integrada en `main`)
 
 - **Implementados y pasando:** **6/31 RF completos (`RF-01`, `RF-02`, `RF-03`, `RF-04`, `RF-05`, `RF-31` — 100% de la feature `nucleo-ui-navegacion`)**, **4/5 controles `SEC` completos (`SEC-01`, `SEC-02`, `SEC-03`, `SEC-05`)**, `RNF-03`, `RNF-04` (para `nucleo-ui-navegacion`), `RNF-06` activo al 100% por archivo en `src/core/math/**`, y avance parcial en `RNF-01`, `RNF-02`, `SEC-04` (`78/78` tests pasando en `13` suites).
-- **Planificados en `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` (`v1.0.0`):** **0 RF pendientes** (Módulos 0 a 5 y remediación `AUD-F1-01`..`AUD-F1-08` completos; esperando `APROBADO: feature nucleo-ui-navegacion`).
+- **Planificados en `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` (`v1.0.0`):** **0 RF pendientes** (`APROBADO: feature nucleo-ui-navegacion` integrado en `main`).
 - **Pendientes de planificar (features futuras):** **25/31 RF** (`RF-06`..`RF-30`).
