@@ -61,6 +61,7 @@ export interface SPlaneChartProps {
   jwCrossings?: readonly SPlaneJwCrossing[];
   lociBranches?: readonly (readonly Complex[])[];
   highlightedSegment?: readonly Complex[];
+  highlightedSegments?: readonly (readonly Complex[])[];
   testPoint?: SPlaneTestPoint;
   angleArcs?: readonly SPlaneAngleArc[];
   /** Desplazamiento de eje vertical en Re(s) = -shiftedAxisSigma (RF-15) */
@@ -139,6 +140,9 @@ function computeDomains(props: SPlaneChartProps): {
     for (const pt of branch) pushPoint(pt);
   }
   for (const pt of props.highlightedSegment ?? []) pushPoint(pt);
+  for (const seg of props.highlightedSegments ?? []) {
+    for (const pt of seg) pushPoint(pt);
+  }
   if (props.testPoint) {
     pushPoint(props.testPoint);
   }
@@ -235,6 +239,7 @@ export function SPlaneChart(props: SPlaneChartProps) {
     jwCrossings = [],
     lociBranches = [],
     highlightedSegment = [],
+    highlightedSegments = [],
     testPoint,
     angleArcs = [],
     shiftedAxisSigma,
@@ -281,6 +286,7 @@ export function SPlaneChart(props: SPlaneChartProps) {
         jwCrossings,
         lociBranches,
         highlightedSegment,
+        highlightedSegments,
         testPoint,
         shiftedAxisSigma,
         xDomain: props.xDomain,
@@ -298,6 +304,7 @@ export function SPlaneChart(props: SPlaneChartProps) {
       jwCrossings,
       lociBranches,
       highlightedSegment,
+      highlightedSegments,
       testPoint,
       shiftedAxisSigma,
       props.xDomain,
@@ -692,6 +699,24 @@ export function SPlaneChart(props: SPlaneChartProps) {
                 opacity={0.85}
               />
             )}
+            {highlightedSegments.map((seg, idx) => {
+              const d = buildBranchPath(seg, xScale, yScale);
+              if (!d) {
+                return null;
+              }
+              return (
+                <path
+                  key={`hl-seg-${idx}`}
+                  data-splane-element="highlighted-segment"
+                  d={d}
+                  fill="none"
+                  stroke="var(--ctrl-characteristic)"
+                  strokeWidth={4.5}
+                  strokeLinecap="round"
+                  opacity={0.85}
+                />
+              );
+            })}
 
             {/* Vectores celestes punteados (SRS Sec. 2.2 — RF-10, RF-18, RF-19) */}
             {vectors.map((vec, idx) => {

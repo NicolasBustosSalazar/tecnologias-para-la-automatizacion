@@ -455,44 +455,75 @@ export function TimeResponseChart({
               />
             )}
 
-            {/* Marcadores temporales (t_r, t_c, t_p, S_p, t_s) */}
-            {markers.map((marker) => {
-              if (!Number.isFinite(marker.t) || !Number.isFinite(marker.y)) {
-                return null;
-              }
-              const mx = xScale(marker.t);
-              const my = yScale(marker.y);
-              return (
-                <g key={marker.id} data-time-element="marker">
-                  <line
-                    x1={mx}
-                    y1={my}
-                    x2={mx}
-                    y2={MARGIN.top + PLOT_HEIGHT}
-                    stroke="var(--ctrl-geometric)"
-                    strokeWidth={1.4}
-                    strokeDasharray="3 2.5"
-                  />
-                  <circle
-                    cx={mx}
-                    cy={my}
-                    r={4}
-                    fill="var(--ctrl-temporal)"
-                    stroke="#ffffff"
-                    strokeWidth={1.4}
-                  />
-                  <text
-                    x={mx + 5}
-                    y={Math.max(MARGIN.top + 14, my - 7)}
-                    fill="var(--ctrl-geometric)"
-                    fontSize="10.5"
-                    fontWeight="700"
-                  >
-                    {marker.label}
-                  </text>
-                </g>
-              );
-            })}
+            {/* Marcadores temporales (t_r, t_c, t_p, S_p, t_s) con anti-solapamiento de etiquetas */}
+            {(() => {
+              const placed: Array<{ x: number; y: number }> = [];
+              const positioned = markers
+                .filter((marker) => Number.isFinite(marker.t) && Number.isFinite(marker.y))
+                .map((marker) => ({
+                  marker,
+                  mx: xScale(marker.t),
+                  my: yScale(marker.y),
+                }))
+                .sort((a, b) => a.mx - b.mx);
+
+              return positioned.map(({ marker, mx, my }) => {
+                const nearRight = mx > MARGIN.left + PLOT_WIDTH - 68;
+                const labelX = nearRight ? mx - 6 : mx + 5;
+                let labelY = Math.max(MARGIN.top + 14, my - 8);
+                for (let attempt = 0; attempt < 5; attempt += 1) {
+                  const collides = placed.some(
+                    (prev) => Math.abs(prev.x - labelX) < 58 && Math.abs(prev.y - labelY) < 15
+                  );
+                  if (!collides) {
+                    break;
+                  }
+                  const raised = labelY - 16;
+                  labelY =
+                    raised >= MARGIN.top + 14
+                      ? raised
+                      : Math.min(MARGIN.top + PLOT_HEIGHT - 8, my + 18 + attempt * 15);
+                }
+                placed.push({ x: labelX, y: labelY });
+
+                return (
+                  <g key={marker.id} data-time-element="marker">
+                    <line
+                      x1={mx}
+                      y1={my}
+                      x2={mx}
+                      y2={MARGIN.top + PLOT_HEIGHT}
+                      stroke="var(--ctrl-geometric)"
+                      strokeWidth={1.4}
+                      strokeDasharray="3 2.5"
+                    />
+                    <circle
+                      cx={mx}
+                      cy={my}
+                      r={4}
+                      fill="var(--ctrl-temporal)"
+                      stroke="#ffffff"
+                      strokeWidth={1.4}
+                    />
+                    <text
+                      className="ctrl-chart-label-halo"
+                      x={labelX}
+                      y={labelY}
+                      textAnchor={nearRight ? 'end' : 'start'}
+                      fill="var(--ctrl-geometric)"
+                      stroke="var(--surface-card)"
+                      strokeWidth={3.5}
+                      strokeLinejoin="round"
+                      style={{ paintOrder: 'stroke fill' }}
+                      fontSize="10.5"
+                      fontWeight="700"
+                    >
+                      {marker.label}
+                    </text>
+                  </g>
+                );
+              });
+            })()}
           </g>
 
           {/* Ticks eje t */}

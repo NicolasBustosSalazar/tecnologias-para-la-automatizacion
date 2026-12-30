@@ -29,6 +29,9 @@ const LazyEstabilidadRouthModule = lazy(
 const LazyLugarRaicesModule = lazy(
   () => import('../../modo-academico/lugar-raices/LugarRaicesModule')
 );
+const LazyRespuestaTransitoriaModule = lazy(
+  () => import('../../modo-academico/respuesta-transitoria/RespuestaTransitoriaModule')
+);
 
 interface AcademicModuleMeta {
   id: AcademicModuleId;
@@ -257,6 +260,7 @@ export function ModeWorkspaceShell() {
   const isResiduosModule = currentAcademic.id === 'residuos-til';
   const isRouthModule = currentAcademic.id === 'estabilidad-routh';
   const isLugarRaicesModule = currentAcademic.id === 'lugar-raices';
+  const isTransitoriaModule = currentAcademic.id === 'respuesta-transitoria';
   const blocksWorkspaceKey = `${projectId}:${inputOrigin}`;
   const shouldRenderBlocksWorkspace =
     isBlocksModule &&
@@ -371,7 +375,9 @@ export function ModeWorkspaceShell() {
       <main className="min-w-0 flex-1 px-4 pt-4 pb-24 sm:px-6 sm:pt-6 sm:pb-24 md:pr-28 lg:pl-8 lg:pr-32 lg:pt-8 print:p-0">
         <div
           className={`mx-auto ${
-            isAcademic && isLugarRaicesModule && currentAvailability.enabled
+            isAcademic &&
+            (isLugarRaicesModule || isTransitoriaModule) &&
+            currentAvailability.enabled
               ? 'max-w-6xl'
               : 'max-w-4xl'
           } space-y-6`}
@@ -474,6 +480,20 @@ export function ModeWorkspaceShell() {
                   }
                 >
                   <LazyLugarRaicesModule />
+                </Suspense>
+              ) : isTransitoriaModule && currentAvailability.enabled ? (
+                <Suspense
+                  fallback={
+                    <section
+                      role="status"
+                      aria-live="polite"
+                      className="rounded-xl border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] p-6 text-sm text-[var(--on-surface-muted)]"
+                    >
+                      Cargando módulo de Respuesta Transitoria y Diseño Inverso…
+                    </section>
+                  }
+                >
+                  <LazyRespuestaTransitoriaModule />
                 </Suspense>
               ) : currentAvailability.enabled ? (
                 <StepViewContainer
