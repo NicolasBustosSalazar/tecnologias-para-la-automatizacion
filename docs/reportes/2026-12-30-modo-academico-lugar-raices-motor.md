@@ -44,7 +44,7 @@
   - `npm.cmd run build`: exit `0` (`424ms`), `0` chunks `> 500 kB`.
   - `npm.cmd audit --audit-level=moderate`: exit `0` (`found 0 vulnerabilities`).
   - Autorrevisión estática de seguridad en `src/core/math/root-locus/*.ts`: `0` ocurrencias de `console.*`, `eval(`, `new Function`, `dangerouslySetInnerHTML`, `: any` / `as any`, `TODO`/`FIXME`, `@ts-` o secretos.
-  - CI GitHub Actions en rama `feature/modo-academico-lugar-raices-motor`: pendiente de verificación tras el push (se registrará en el commit de seguimiento una vez en verde).
+  - CI GitHub Actions en rama `feature/modo-academico-lugar-raices-motor`: Run `#52777256305` (commit `1a3de7a`, `success` — `Escaneo de secretos (SEC-05)` con Gitleaks `v8.30.1` en `6s` + `Lint, Typecheck, Tests, Build y Audit` en `50s`, `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52777256305`).
 - **No verificado:**
   - Interfaz visual React de 2 columnas, capas SVG reversibles interactivas, controles de Reglas 6–7 y deslizador sincronizado de $K$ con `TimeResponseChart` (`< 150 ms` UI): corresponden al **Módulo 9 (`lugar-raices-ui`)**, explícitamente fuera del alcance de este módulo puro.
 - **Riesgos o deuda técnica:**
