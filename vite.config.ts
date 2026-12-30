@@ -75,6 +75,8 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: 'jsdom',
       globals: true,
+      // Margen frente a contención CPU de 25+ workers jsdom con cobertura V8 y carga React.lazy
+      testTimeout: 15_000,
       setupFiles: ['./tests/setup.ts'],
       include: ['tests/**/*.{test,spec}.{ts,tsx}'],
       coverage: {
