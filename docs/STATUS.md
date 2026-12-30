@@ -3,9 +3,9 @@
 - **Proyecto:** Plataforma Web Interactiva — Tecnologías para la Automatización (ex Teoría de Control)
 - **Última actualización:** 2026-12-29
 - **Clasificación del trabajo:** Nivel 3 (Sistema completo)
-- **Etapa actual del ciclo de vida:** **Etapa 4 (Implementación por módulo) — Feature `modo-academico` en curso: Módulo 1 (`raices-y-graficos-base`)** *(Etapa 3 cerrada mediante `APROBADO: plan modo-academico` + autorización de `d3-scale`, `@types/d3-scale` y `@xyflow/react`; `v0.1.0` en `main`)*
-- **Repositorio Git:** `main` sincronizada con `origin/main` en `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion` | Tag vigente: `v0.1.0` (`655e025`) | Producción: `https://nicolasbustossalazar.github.io/tecnologias-para-la-automatizacion/` (CI + despliegue estático GitHub Pages vía `.github/workflows/deploy-pages.yml` con Actions fijadas por commit SHA; `npm.cmd` obligatorio en Windows/PowerShell por `ExecutionPolicy`)
-- **Código de producto:** Feature `nucleo-ui-navegacion` aprobada e integrada en `main` (Módulos 0 a 5 + remediación `AUD-F1-01`..`AUD-F1-08`: `78/78` tests pasando en `13` suites; **100%** de cobertura por archivo en `src/core/math/**/*.ts`; `lint`, `typecheck`, `test:coverage`, `build` sin advertencia `> 500 kB`, `npm audit` = 0 vulnerabilidades, Gitleaks `v8.30.1` y E2E `vite preview` en `1280×720`/`768×1024` en verde)
+- **Etapa actual del ciclo de vida:** **Etapa 4 (Implementación por módulo) — Feature `modo-academico`: Módulo 1 (`raices-y-graficos-base`) EN PAUSA esperando aprobación explícita (`APROBADO: raices-y-graficos-base`)** *(rama `feature/modo-academico-raices-y-graficos-base`; `v0.1.0` en `main`)*
+- **Repositorio Git:** `main` sincronizada con `origin/main` en `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion` (`6244d02`) | Tag vigente: `v0.1.0` (`655e025`) | Rama activa del módulo: `feature/modo-academico-raices-y-graficos-base`
+- **Código de producto:** `nucleo-ui-navegacion` (`v0.1.0`) en `main` + Módulo 1 de `modo-academico` (`raices-y-graficos-base`) en rama de feature (`89/89` tests pasando en `16` suites; **100%** de cobertura `perFile` en los **10/10** archivos de `src/core/math/**/*.ts`; `lint`, `typecheck`, `test:coverage`, `build` sin advertencia `> 500 kB`, `npm audit` = 0 vulnerabilidades)
 
 ---
 
@@ -23,6 +23,7 @@
 | Plan `nucleo-ui-navegacion` | `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` | `1.0.0` | **Aprobado** (`@fontsource/inter` confirmado; SVG propios sin librería externa de íconos) | `APROBADO: plan nucleo-ui-navegacion` (Cerrada) |
 | Matriz de pruebas | `docs/pruebas/matriz-trazabilidad.md` | — | **Actualizada** (`RF-01`..`RF-05`, `RF-31` pasando con `78/78` tests; `RF-06`..`RF-25` mapeados a `TC-MA01-01`..`TC-MA12-03` en estado `Planificado`) | Actualizar por módulo |
 | Plan `modo-academico` | `docs/planes/2026-12-29-plan-modo-academico.md` | `1.0.0` | **Aprobado** (`RF-06`..`RF-25`, 12 entregas modulares + DoD; `d3-scale` `4.0.3`, `@types/d3-scale` `4.0.9` y `@xyflow/react` `13.1.0` autorizadas) | `APROBADO: plan modo-academico` (Cerrada) |
+| Reporte Mód. 1 (`modo-academico`) | `docs/reportes/2026-12-29-modo-academico-raices-y-graficos-base.md` | — | **Pendiente de aprobación** (`89/89` tests, 100% en `10/10` archivos de `src/core/math/**`, `d3-scale@4.0.3`, `npm audit` 0 vuln) | Pendiente `APROBADO: raices-y-graficos-base` |
 | Reporte Módulo 0 | `docs/reportes/2026-12-28-nucleo-ui-navegacion-andamiaje-ci.md` | — | **Aprobado e integrado en `main`** | `APROBADO: andamiaje-ci` (Cerrada) |
 | Reporte Módulo 1 | `docs/reportes/2026-12-28-nucleo-ui-navegacion-landing-shell.md` | — | **Aprobado e integrado en `main`** | `APROBADO: landing-shell` (Cerrada) |
 | Reporte Módulo 2 | `docs/reportes/2026-12-28-nucleo-ui-navegacion-nucleo-matematico-base.md` | — | **Aprobado e integrado en `main`** (`49/49` tests, 100% cobertura en `src/core/math/**`, CI `#52321179118`) | `APROBADO: nucleo-matematico-base` (Cerrada) |
@@ -45,7 +46,7 @@
    - **Módulo 4 `ingreso-directo-radiografia`** — **Hecho** (aprobado e integrado en `main`, `2026-12-29`; `SemanticTooltipFormula`, `DirectInputPanel`, `SystemRadiographyPanel`, integración `ModeWorkspaceShell` con bloqueos `SUP-03`, `TC-04-01`..`TC-04-03`; CI `#52625328033` en verde).
    - **Módulo 5 `ayuda-contextual-leyendas`** — **Hecho** (aprobado e integrado en `main`, `2026-12-29`; `helpContent.ts`, `HelpDrawer`, `HelpTrigger`, `ChartLegendBar`, integración en `App` y `ModeWorkspaceShell`, `TC-05-01`..`TC-05-04`; CI `#52637093318` en verde).
 2. **Feature `modo-academico` (`docs/planes/2026-12-29-plan-modo-academico.md` `v1.0.0` — Aprobado):**
-   - **Módulo 1 `raices-y-graficos-base`** (Transversal `ADR-001`/`ADR-002`) — `En curso`
+   - **Módulo 1 `raices-y-graficos-base`** (Transversal `ADR-001`/`ADR-002`) — **Implementado, en pausa esperando `APROBADO: raices-y-graficos-base`** (`roots.ts`, `transform.ts`, `SPlaneChart.tsx`, `TimeResponseChart.tsx`, `TC-MA01-01`..`TC-MA01-04`, 100% cobertura en `src/core/math/**/*.ts`)
    - **Módulo 2 `algebra-bloques-motor`** (`RF-06`..`RF-08`) — `Planificado`
    - **Módulo 3 `algebra-bloques-ui`** (`RF-06`..`RF-08`) — `Planificado`
    - **Módulo 4 `residuos-til-motor`** (`RF-09`..`RF-11`) — `Planificado`
@@ -65,7 +66,7 @@
 
 - **Estado de puertas:**
   - `nucleo-ui-navegacion`: Etapas 1 a 6 **CERRADAS** (`v0.1.0` publicada y verificada con prueba de humo `7/7` PASS en GitHub Pages).
-  - `modo-academico`: **Etapa 3 (`/planificar-feature`) CERRADA** (`APROBADO: plan modo-academico` + autorización de `d3-scale`, `@types/d3-scale` y `@xyflow/react`). Iniciando **Módulo 1 (`raices-y-graficos-base`)**.
+  - `modo-academico`: Etapa 3 **CERRADA** (`APROBADO: plan modo-academico`); **Módulo 1 (`raices-y-graficos-base`) detenido en reporte de pausa** esperando `APROBADO: raices-y-graficos-base` antes de mergear a `main` o iniciar el Módulo 2 (`algebra-bloques-motor`).
 - **Hallazgos de auditoría Etapa 5 (`nucleo-ui-navegacion`):** **Todos cerrados (`0` abiertos)** — `AUD-F1-01`..`AUD-F1-08`.
 - **Pendiente no bloqueante (`VACÍO-04`):** Faltan entradas 12 y 13 de la tabla completa de Laplace (citadas por TP4); en `src/data/helpContent.ts` están incluidas las entradas 1 a 11 verificadas con nota explícita `VACÍO-04` hasta recibir el anexo oficial de cátedra.
 
@@ -73,4 +74,5 @@
 
 ## 4. Próximo Paso Exacto
 
-1. Ejecutar **Módulo 1 (`raices-y-graficos-base`)** en `feature/modo-academico-raices-y-graficos-base` (instalar `d3-scale` + `@types/d3-scale`, implementar `roots.ts`, `transform.ts`, `SPlaneChart.tsx`, `TimeResponseChart.tsx` con TDD y 100% cobertura en `src/core/math/**/*.ts`), cerrar con `/cerrar-modulo` y pausar esperando `APROBADO: raices-y-graficos-base`.
+1. Esperar verificación y aprobación explícita del usuario: **`APROBADO: raices-y-graficos-base`**.
+2. Tras aprobación (y con CI en verde), integrar `feature/modo-academico-raices-y-graficos-base` en `main` e iniciar el **Módulo 2 (`algebra-bloques-motor`)** en `feature/modo-academico-algebra-bloques-motor`.

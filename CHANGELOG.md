@@ -6,6 +6,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Added
+- Feature `modo-academico` — Plan aprobado `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0`, `RF-06`..`RF-25`, 12 entregas modulares).
+- Feature `modo-academico` — Módulo 1 (`raices-y-graficos-base`, rama `feature/modo-academico-raices-y-graficos-base`):
+  - Dependencias autorizadas fijadas en `package.json`: `d3-scale@4.0.3` (ISC) y `@types/d3-scale@4.0.9` (MIT), con chunk `d3-vendor` configurado en `vite.config.ts` (`ADR-002`, `AUD-F1-05`).
+  - Extensión de contratos de dominio de `modo-academico` en `src/core/math/types.ts` conforme a `docs/diseno/modelo-de-datos-y-contratos-internos.md` (`v1.0.0`, Secciones 4.1–4.5).
+  - Solver polinómico puro en `src/core/math/polynomial/roots.ts` (`ADR-001`, `RNF-02`, `RNF-06`, 100% cobertura `perFile`): aritmética compleja y ángulo en $[0^\circ, 360^\circ)$, $\gcd$ mónico con tolerancia relativa calibrada (`1e-11`), descomposición libre de cuadrados (Yun) para detección exacta de multiplicidades (`CT-11` $(s+3)^2$, `CT-07` `8c` polos dobles en $\pm j$), fórmulas cerradas para grados 1–2, algoritmo de Aberth-Ehrlich para grados 3–8 y factorización con completado de cuadrados $[(s+\sigma)^2+\omega^2]$ y pares $(-\sigma;\pm j\omega)$ (`RF-09`).
+  - Transformaciones y evaluación compleja en `src/core/math/polynomial/transform.ts` (`RF-10`, `RF-15`, `RF-18`, `RF-19`, `CT-05`, 100% cobertura `perFile`): sustitución binomial exacta $s = r - \sigma$, evaluación de funciones racionales y de lazo abierto en plano complejo, y geometría vectorial en $[0^\circ, 360^\circ)$.
+  - Componentes gráficos SVG reutilizables `SPlaneChart` (`src/components/charts/SPlaneChart.tsx`) y `TimeResponseChart` (`src/components/charts/TimeResponseChart.tsx`) basados en `d3-scale`, con símbolos oficiales `SRS Sec. 2.2`, `ChartLegendBar` integrado (`RF-05`), `data-export-chart="true"` (`RF-02`), IDs `<clipPath>` únicos vía `useId()`, interacción clic en plano $s$ y animación con `requestAnimationFrame` + controles reproducir/pausar/reiniciar (`RF-11`).
+  - Suites TDD `TC-MA01-01`..`TC-MA01-04` (`tests/core/math/roots.test.ts`, `tests/components/s-plane-chart.test.tsx`, `tests/components/time-response-chart.test.tsx`).
+
 ## [0.1.0] - 2026-12-29
 
 ### Added
