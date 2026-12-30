@@ -1,24 +1,29 @@
 # Manual de Usuario — Tecnologías para la Automatización (ex Teoría de Control)
 
-- **Versión cubierta:** `v0.1.0` (Feature `nucleo-ui-navegacion`: `RF-01`..`RF-05`, `RF-31`)
-- **Última actualización:** 2026-12-29
+- **Versión cubierta:** `v0.1.0` + Feature `modo-academico` (`RF-01`..`RF-25`, `RF-31` — candidata `v0.2.0`)
+- **Última actualización:** 2026-12-30
 - **URL pública:** `https://nicolasbustossalazar.github.io/tecnologias-para-la-automatizacion/`
 
 ---
 
-## 1. Alcance de la versión `v0.1.0`
+## 1. Alcance Actual de la Plataforma
 
-Esta versión publica el núcleo interactivo, el motor algebraico/paramétrico y el entorno de navegación común de la plataforma:
+Esta versión integra el núcleo interactivo (`nucleo-ui-navegacion`, `v0.1.0`) y los **6 módulos completos del Modo Académico** (`modo-academico`, `RF-06`..`RF-25`):
 
-- **Disponible en `v0.1.0`:**
+- **Disponible actualmente (`RF-01`..`RF-25`, `RF-31`):**
   - Pantalla de inicio institucional y conmutación entre **Modo Académico** y **Modo Simulación** sin recargar la página ni perder el sistema cargado (`RF-01`).
-  - Catálogo precargado de los **12 ejercicios oficiales de cátedra** (`TP3-Ej5` a `TP8-Ej2`), edición del nombre de proyecto, guardado automático en navegador (`localStorage`), exportación/importación `.ctrlproj` y utilidades de exportación SVG/PNG/impresión PDF (`RF-02`).
+  - Catálogo precargado de los **12 ejercicios oficiales de cátedra** (`TP3-Ej5` a `TP8-Ej2`), edición del nombre de proyecto, guardado automático en navegador (`localStorage`), exportación/importación `.ctrlproj` y utilidades de exportación SVG/PNG multi-gráfico e impresión PDF (`RF-02`).
   - Control de vista **Paso a paso** vs. **Ver todo desarrollado** (`RF-03`).
   - **Ingreso directo** de expresiones algebraicas en 4 modos (`G(s)` y `H(s)`, `G(s)H(s)`, `P(s)` y `q(s) = 0`) con señal de entrada seleccionable (`1(t)` o `δ(t)`) y bloqueo informativo de módulos no aplicables (`RF-31`, `SUP-03`).
   - Panel transversal **Radiografía del Sistema** con ganancia `K` reactiva, código de colores semántico oficial y tooltips técnicos (`RF-04`).
   - **Ayuda contextual** (`HelpDrawer` con guía del módulo, formulario oficial de cátedra, mapa conceptual y alertas obligatorias), disparadores `?` y **Leyenda de símbolos** (`ChartLegendBar`) (`RF-05`).
-- **Previsto en próximas versiones (placeholders informativos en `v0.1.0`):**
-  - Resolución completa de los 6 módulos del **Modo Académico** (`algebra-bloques` interactivo, `residuos-til`, `estabilidad-routh`, `lugar-raices`, `respuesta-transitoria` y `modo-integrador`, `RF-06`..`RF-25`).
+  - **01 Álgebra de Bloques y EDO (`RF-06`..`RF-08`):** Editor visual nodal (`@xyflow/react`), perturbación `N(s)` con superposición, reducción canónica paso a paso y entrada por EDO lineal (prima y Leibniz) con Transformada de Laplace paso a paso.
+  - **02 Residuos y TIL (`RF-09`..`RF-11`):** Factorización con completado de cuadrados, residuos por método gráfico y analítico `A_ir` para polos múltiples, expresión `y(t)`, verificación del Teorema del Valor Final y curva animada.
+  - **03 Estabilidad Routh-Hurwitz (`RF-12`..`RF-15`):** Checklist de 3 condiciones necesarias, tabla numérica y paramétrica interactiva, Casos Especiales 1 (`ε → 0⁺`) y 2 (carteles permanentes de fila nula y `dA(s)/ds`), semirrectas de `K` analítico vs. físico (`K > 0`) y desplazamiento de eje `s = r - σ`.
+  - **04 Lugar de las Raíces (`RF-16`..`RF-20`):** Las 7 Reglas en layout de 2 columnas con capas reversibles, prueba libre o sugerida de `s₁` con bloqueo de `K` fuera del LGR, verificación geométrica por distancias y deslizador `K` sincronizado con `y(t)`.
+  - **05 Respuesta Transitoria y Diseño Inverso (`RF-21`..`RF-24`):** Doble método paralelo (gráfico y forma estándar), alerta de polos desplazados, tabla de 5 regímenes de `ζ`, métricas referidas a `y(∞)` con banda configurable `t_sx%` y alertas de inviabilidad, política de orden superior (`SUP-01`/`SUP-02`) y 4 modalidades de Diseño Inverso con aplicación al sistema activo.
+  - **06 Modo Integrador TP8 (`RF-25`):** Flujo continuo de 6 etapas (Bloques, Radiografía, Routh + desplazamiento, LGR, Parámetros/Diseño Inverso y Respuesta temporal + TIL) con cabecera ejecutiva imprimible PDF y exportación `.ctrlproj`.
+- **Previsto en próximas versiones (placeholder informativo):**
   - Simuladores dinámicos del **Modo Simulación** (`estrategias-control` y `escenarios-fisicos`, `RF-26`..`RF-30`).
 
 ---
@@ -53,11 +58,11 @@ Esta versión publica el núcleo interactivo, el motor algebraico/paramétrico y
 Abra **Ejemplos de cátedra** en la barra superior y seleccione cualquiera de los 12 ejercicios (`TP3-Ej5`, `TP3-Ej8`, `TP3-Ej9`, `TP4-Ej5`, `TP5-Ej7`, `TP6-Ej2a`, `TP6-Ej4`, `TP6-Ej6`, `TP6-Ej8a`, `TP6-Ej8c`, `TP7-Ej1b`, `TP8-Ej2`). El sistema, el diagrama inicial cuando corresponde (`TP3-Ej8`) y la Radiografía se actualizan de inmediato.
 
 ### 4.2 Por ingreso directo de expresiones algebraicas
-En **Ingreso directo**, elija el modo según los datos de partida:
-- **Modo a — `G(s)` y `H(s)`:** Habilita todos los módulos del flujo académico.
-- **Modo b — Lazo abierto `G(s)H(s)`:** Habilita Routh-Hurwitz, LGR y Modo Integrador; bloquea con explicación los módulos que requieren `G(s)` y `H(s)` por separado (`SUP-03`).
-- **Modo c — Lazo cerrado `P(s)`:** Habilita Residuos/TIL, Routh-Hurwitz, Respuesta Transitoria y Modo Integrador.
-- **Modo d — Ecuación característica `q(s) = 0`:** Habilita Routh-Hurwitz y Modo Integrador (admite el signo `=`, ej. `s^3 + 6s^2 + 11s + 6 + K = 0`).
+En **Ingreso directo**, elija el modo según los datos de partida (`RF-31`, `SUP-03`):
+- **Modo a — `G(s)` y `H(s)`:** Habilita los 6 módulos del flujo académico, incluido **Modo Integrador (TP8)**.
+- **Modo b — Lazo abierto `G(s)H(s)`:** Habilita **Estabilidad (Routh-Hurwitz)** y **Lugar de las Raíces**; bloquea con explicación los módulos que requieren `G(s)` y `H(s)` por separado o `P(s)` (`Álgebra de Bloques`, `Residuos y TIL`, `Respuesta Transitoria` y `Modo Integrador`).
+- **Modo c — Lazo cerrado `P(s)`:** Habilita **Residuos y TIL**, **Estabilidad (Routh-Hurwitz)** y **Respuesta Transitoria**; bloquea con explicación los módulos que requieren bloques `G(s)`/`H(s)` o `G(s)H(s)` (`Álgebra de Bloques`, `Lugar de las Raíces` y `Modo Integrador`).
+- **Modo d — Ecuación característica `q(s) = 0`:** Habilita exclusivamente **Estabilidad (Routh-Hurwitz)** (admite el signo `=`, ej. `s^3 + 6s^2 + 11s + 6 + K = 0`); bloquea con explicación el resto de los módulos, incluido `Modo Integrador`.
 
 **Sintaxis y límites de seguridad (`SEC-01`, `SEC-04`):**
 - Admite coma `,` o punto `.` decimal, multiplicación implícita (`2s`, `K(s+1)`), potencias (`s^2`, `(s+1)^2`) y constantes (`H = 1`, `H = 1/3`, `0,1`).
