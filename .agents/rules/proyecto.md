@@ -8,7 +8,7 @@ Estas reglas complementan las Reglas Globales de Ingeniería de Software y nunca
 - **Precedencia documental del proyecto:** `docs/SRS.md` prevalece sobre cualquier documento de Visión o apunte previo. Ante discrepancia entre diapositivas de cátedra y matemática exacta verificada, prevalece el resultado matemático correcto y la diferencia queda registrada en `docs/SRS.md` Sección 7.
 
 ## 2. Stack técnico (`Aceptado` — `ADR-001`, `ADR-002`)
-> Estado: Aprobado mediante `APROBADO: diseño` (`2026-12-27`). Versiones base verificadas y fijadas en `package.json` durante el Módulo 0 (`2026-12-28`): React `19.3.1`, TypeScript `6.0.3`, Vite `8.4.6`, Tailwind CSS `4.3.5`, KaTeX `0.19.4`, `@fontsource/inter` `6.0.1`, Zustand `5.1.1`, ESLint `10.17.0`, Vitest `5.1.2`. Versiones de `@xyflow/react` y `d3-scale` permanecen **No verificadas** hasta las features de `modo-academico`.
+> Estado: Aprobado mediante `APROBADO: diseño` (`2026-12-27`). Versiones verificadas y fijadas en `package.json`: React `19.3.1`, TypeScript `6.0.3`, Vite `8.4.6`, Tailwind CSS `4.3.5`, KaTeX `0.19.4`, `@fontsource/inter` `6.0.1`, Zustand `5.1.1`, `d3-scale` `4.0.3` (`@types/d3-scale` `4.0.9`, Mód. 1 MA), `@xyflow/react` `13.1.0` (Mód. 3 MA), ESLint `10.17.0`, Vitest `5.1.2`.
 
 - **Frontend:** React + TypeScript (modo `strict`) + Vite (SPA estática, sin backend productivo ni servicios pagos, `docs/SRS.md` Sección 1.4).
 - **Motor matemático:** TypeScript puro en `src/core/math/`, sin dependencias de React ni DOM, precisión `IEEE-754` (`float64`, tolerancia relativa <= 1e-6 según `RNF-02`).

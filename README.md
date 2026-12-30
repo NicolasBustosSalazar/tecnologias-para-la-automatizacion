@@ -4,22 +4,21 @@ Aplicación web educativa y de simulación dinámica para los contenidos teóric
 
 ## Estado actual del proyecto
 
-- **Etapa:** **Release `v0.1.0` publicado y verificado (`nucleo-ui-navegacion`, Etapa 6 `/release` cerrada)** — Módulos 0 a 5 + remediación `AUD-F1-01`..`AUD-F1-08` integrados en `main`, etiquetados en `v0.1.0` (`655e025`) y verificados con prueba de humo en GitHub Pages.
+- **Etapa:** **Etapa 4 (`modo-academico`) en progreso** sobre base estable `v0.1.0` (`nucleo-ui-navegacion`, publicada y verificada en GitHub Pages).
 - **Sitio público (GitHub Pages):** https://nicolasbustossalazar.github.io/tecnologias-para-la-automatizacion/
-- **Capacidades implementadas en `nucleo-ui-navegacion` (`RF-01`..`RF-05`, `RF-31`):**
-  - Landing Page institucional y Header persistente con conmutación entre Modo Académico y Modo Simulación sin recarga (`RF-01`).
-  - Motor matemático puro en `src/core/math/` con aritmética polinómica/paramétrica `float64`, parser seguro sin `eval`/`Function` y cobertura unitaria del 100% por archivo (`RNF-02`, `RNF-05`, `RNF-06`).
-  - Estado global Zustand persistido en `localStorage`, catálogo oficial de los 12 ejercicios de cátedra (`TP3-Ej5` a `TP8-Ej2`), exportación/importación `.ctrlproj` validada por lista blanca (`SEC-03`/`SEC-04`) y utilidades SVG/PNG/PDF imprimible (`RF-02`).
-  - Control transversal paso a paso vs. vista completa `"Ver todo desarrollado"` (`RF-03`), ingreso directo algebraico en 4 modos con política `SUP-03` (`RF-31`) y panel reactivo **Radiografía del Sistema** con colores semánticos y tooltips técnicos (`RF-04`).
-  - Sistema de ayuda contextual diferido (`HelpDrawer`, `HelpTrigger`, `ChartLegendBar`) con formulario oficial, tabla de Laplace (entradas 1–11 + nota `VACÍO-04`), mapa conceptual y alertas obligatorias (`RF-05`).
-- **Próximo hito:** Iniciar Etapa 3 (`/planificar-feature`) para la feature `modo-academico` (`RF-06`..`RF-25`).
-- **Estado vivo y documentación:** Consultar [docs/STATUS.md](docs/STATUS.md), [docs/operacion/manual-de-usuario.md](docs/operacion/manual-de-usuario.md), [docs/operacion/runbook-despliegue-y-rollback.md](docs/operacion/runbook-despliegue-y-rollback.md), [docs/reportes/2026-12-29-release-v0.1.0.md](docs/reportes/2026-12-29-release-v0.1.0.md) y [docs/reportes/2026-12-29-auditoria-nucleo-ui-navegacion.md](docs/reportes/2026-12-29-auditoria-nucleo-ui-navegacion.md).
+- **Capacidades implementadas (`RF-01`..`RF-11`, `RF-31` — 12/31 RF completos):**
+  - **Feature `nucleo-ui-navegacion` (`v0.1.0`):** Landing Page institucional, Header persistente sin recarga (`RF-01`), store Zustand con `localStorage`, catálogo oficial de 12 ejercicios (`TP3-Ej5` a `TP8-Ej2`), exportación/importación `.ctrlproj` validada (`SEC-03`/`SEC-04`), descarga SVG/PNG por gráfico y resumen imprimible PDF (`RF-02`), paso a paso / `"Ver todo desarrollado"` (`RF-03`), **Radiografía del Sistema** reactiva con tooltips semánticos (`RF-04`), ingreso directo algebraico en 4 modos con política `SUP-03` (`RF-31`) y ayuda contextual diferida con leyendas fijas (`RF-05`).
+  - **Feature `modo-academico` — Módulos 1 a 5 (`raices-y-graficos-base`, `algebra-bloques-motor`, `algebra-bloques-ui`, `residuos-til-motor`, `residuos-til-ui`):**
+    - Motor matemático puro en `src/core/math/` con cobertura unitaria del **100% por archivo** (`18/18` archivos en `float64`, `RNF-02`/`RNF-06`): raíces hasta grado 8 con multiplicidades, completado de cuadrados, sustitución binomial, reducción canónica de diagramas con superposición de perturbaciones $N(s)$, parser seguro de EDO (prima y Leibniz), residuos gráficos/analíticos (`CT-01`..`CT-03`, `CT-11`..`CT-13`), TIL y Teorema del Valor Final.
+    - Gráficos SVG reactivos reutilizables (`SPlaneChart` y `TimeResponseChart` con `d3-scale`), editor visual nodal `@xyflow/react` + pestaña EDO (`RF-06`..`RF-08`) y vista paso a paso de Residuos Gráficos, polos múltiples y TIL animada (`RF-09`..`RF-11`, Módulo 5 en rama `feature/modo-academico-residuos-til-ui`).
+- **Próximo hito:** Cerrar aprobación del Módulo 5 (`residuos-til-ui`) e iniciar el **Módulo 6 (`estabilidad-routh-motor`, `RF-12`..`RF-15`)** conforme a [docs/planes/2026-12-29-plan-modo-academico.md](docs/planes/2026-12-29-plan-modo-academico.md).
+- **Estado vivo y documentación:** Consultar [docs/STATUS.md](docs/STATUS.md), [docs/pruebas/matriz-trazabilidad.md](docs/pruebas/matriz-trazabilidad.md), [docs/operacion/manual-de-usuario.md](docs/operacion/manual-de-usuario.md), [docs/operacion/runbook-despliegue-y-rollback.md](docs/operacion/runbook-despliegue-y-rollback.md) y los reportes en [docs/reportes/](docs/reportes/).
 
 ## Stack aprobado (`ADR-001`, `ADR-002` — Aceptados)
 
 - **Aplicación:** SPA 100% frontend en React `19.3.1` + TypeScript `6.0.3` (`strict`) + Vite `8.4.6` (sin backend productivo, sin telemetría ni CDN externos, según `docs/SRS.md` Sección 1.4).
 - **Motor matemático (`src/core/math/`):** TypeScript puro, desacoplado del DOM, precisión `float64` (`RNF-02`), parser seguro sin `eval`/`Function` (`RNF-05`), integrador RK4 (planificado en `modo-simulacion-control`).
-- **Gráficos y UI:** SVG reactivo en React + `d3-scale` y editor nodal `@xyflow/react` (planificados en `modo-academico`), renderizado matemático `KaTeX` `0.19.4` (`trust: false`, `strict: "warn"`), tipografía local `@fontsource/inter` `6.0.1` (`latin`/`latin-ext`), Tailwind CSS `4.3.5` con tokens Material Design 3 (`RNF-03`).
+- **Gráficos y UI:** SVG reactivo en React + `d3-scale` `4.0.3` y editor nodal `@xyflow/react` `13.1.0` (cargado de forma diferida), renderizado matemático `KaTeX` `0.19.4` (`trust: false`, `strict: "warn"`), tipografía local `@fontsource/inter` `6.0.1` (`latin`/`latin-ext`), Tailwind CSS `4.3.5` con tokens Material Design 3 (`RNF-03`).
 - **Estado y persistencia:** Zustand `5.1.1` + `localStorage` + exportación/importación `.ctrlproj` (JSON validado `<= 256 KB`).
 - **Testing y calidad:** ESLint `10.17.0` (`no-eval`, `no-implied-eval`, `no-new-func`), Vitest `5.1.2` con umbral del 100% por archivo en `src/core/math/**/*.ts` (`RNF-06`), `npm audit` y Gitleaks `v8.30.1` en GitHub Actions.
 
