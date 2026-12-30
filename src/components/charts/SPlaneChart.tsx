@@ -1,5 +1,6 @@
-import { useId, useMemo, type MouseEvent } from 'react';
+import { useId, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { scaleLinear } from 'd3-scale';
+import { exportChartAsPng, exportChartAsSvg } from '../../core/export/chartExport';
 import type { Complex, PoleOrZero } from '../../core/math/types';
 import { ChartLegendBar, type SPlaneLegendKey } from './ChartLegendBar';
 
@@ -223,6 +224,24 @@ export function SPlaneChart(props: SPlaneChartProps) {
 
   const rawId = useId();
   const clipId = `splane-clip-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const [exportStatus, setExportStatus] = useState<{ kind: 'ok' | 'err'; text: string } | null>(
+    null
+  );
+
+  const handleExportSvg = () => {
+    const res = exportChartAsSvg(svgRef.current, title);
+    setExportStatus(
+      res.ok ? { kind: 'ok', text: `Exportado: ${res.filename}` } : { kind: 'err', text: res.error }
+    );
+  };
+
+  const handleExportPng = async () => {
+    const res = await exportChartAsPng(svgRef.current, title);
+    setExportStatus(
+      res.ok ? { kind: 'ok', text: `Exportado: ${res.filename}` } : { kind: 'err', text: res.error }
+    );
+  };
 
   const { xDomain, yDomain } = useMemo(
     () =>
@@ -295,7 +314,39 @@ export function SPlaneChart(props: SPlaneChartProps) {
   return (
     <div className={`space-y-2.5 ${className ?? ''}`}>
       <div className="overflow-hidden rounded-xl border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--surface-outline-subtle)] bg-[var(--surface-canvas)] px-3 py-1.5 print:hidden">
+          <span className="text-xs font-medium text-[var(--on-surface-muted)]">{title}</span>
+          <div className="flex items-center gap-1.5">
+            {exportStatus && (
+              <span
+                role={exportStatus.kind === 'err' ? 'alert' : 'status'}
+                className={`text-[11px] font-medium ${
+                  exportStatus.kind === 'err' ? 'text-red-700' : 'text-emerald-700'
+                }`}
+              >
+                {exportStatus.text}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={handleExportSvg}
+              aria-label={`Descargar ${title} en SVG`}
+              className="rounded border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] px-2 py-0.5 text-[11px] font-medium text-[var(--on-surface)] transition-colors hover:bg-[var(--surface-subtle)]"
+            >
+              SVG
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleExportPng()}
+              aria-label={`Descargar ${title} en PNG`}
+              className="rounded border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] px-2 py-0.5 text-[11px] font-medium text-[var(--on-surface)] transition-colors hover:bg-[var(--surface-subtle)]"
+            >
+              PNG
+            </button>
+          </div>
+        </div>
         <svg
+          ref={svgRef}
           data-export-chart="true"
           role="img"
           aria-label={title}
@@ -514,9 +565,14 @@ export function SPlaneChart(props: SPlaneChartProps) {
                   />
                   {vec.label && (
                     <text
+                      className="ctrl-chart-label-halo"
                       x={midX + 4}
                       y={midY - 4}
                       fill="var(--ctrl-vector)"
+                      stroke="var(--surface-card)"
+                      strokeWidth={3.5}
+                      strokeLinejoin="round"
+                      style={{ paintOrder: 'stroke fill' }}
                       fontSize="11"
                       fontWeight="600"
                     >
@@ -546,9 +602,14 @@ export function SPlaneChart(props: SPlaneChartProps) {
                   />
                   {arc.label && (
                     <text
+                      className="ctrl-chart-label-halo"
                       x={cx + (r + 10) * Math.cos(midRad)}
                       y={cy - (r + 10) * Math.sin(midRad)}
                       fill="var(--ctrl-geometric)"
+                      stroke="var(--surface-card)"
+                      strokeWidth={3.5}
+                      strokeLinejoin="round"
+                      style={{ paintOrder: 'stroke fill' }}
                       fontSize="11"
                       fontWeight="700"
                       textAnchor="middle"

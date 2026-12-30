@@ -48,14 +48,14 @@ export default defineConfig(({ mode }) => {
           codeSplitting: {
             groups: [
               {
+                name: 'react-vendor',
+                test: /node_modules[\\/](react|react-dom|scheduler|zustand|use-sync-external-store)[\\/]/,
+                priority: 25,
+              },
+              {
                 name: 'katex-vendor',
                 test: /node_modules[\\/]katex[\\/]/,
                 priority: 20,
-              },
-              {
-                name: 'xyflow-vendor',
-                test: /node_modules[\\/]@xyflow[\\/]/,
-                priority: 19,
               },
               {
                 name: 'd3-vendor',
@@ -63,8 +63,8 @@ export default defineConfig(({ mode }) => {
                 priority: 18,
               },
               {
-                name: 'react-vendor',
-                test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                name: 'xyflow-vendor',
+                test: /node_modules[\\/]@xyflow[\\/]/,
                 priority: 15,
               },
             ],

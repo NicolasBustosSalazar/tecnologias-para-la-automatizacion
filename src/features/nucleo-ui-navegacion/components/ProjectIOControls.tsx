@@ -3,6 +3,7 @@ import {
   exportChartAsPng,
   exportChartAsSvg,
   findActiveChartSvg,
+  findAllChartSvgs,
   sanitizeFilenameSlug,
   triggerBlobDownload,
   triggerPrintableSummary,
@@ -23,6 +24,10 @@ interface FeedbackMessage {
  */
 export function ProjectIOControls() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [availableCharts, setAvailableCharts] = useState<Array<{ index: number; label: string }>>(
+    []
+  );
+  const [selectedChartIndex, setSelectedChartIndex] = useState<number>(0);
   const [feedback, setFeedback] = useState<FeedbackMessage | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -114,9 +119,37 @@ export function ProjectIOControls() {
     }
   };
 
+  const resolveSelectedChartSvg = (): { svg: SVGSVGElement | null; slugBase: string } => {
+    const all = findAllChartSvgs();
+    if (all.length > 1) {
+      const target = all[selectedChartIndex] ?? findActiveChartSvg();
+      const chartLabel = target?.getAttribute('aria-label')?.trim();
+      return {
+        svg: target,
+        slugBase: chartLabel ? `${projectName}-${chartLabel}` : projectName,
+      };
+    }
+    return { svg: findActiveChartSvg(), slugBase: projectName };
+  };
+
+  const handleToggleMenu = () => {
+    setMenuOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        const charts = findAllChartSvgs().map((svg, index) => ({
+          index,
+          label: svg.getAttribute('aria-label')?.trim() || `Gráfico ${index + 1}`,
+        }));
+        setAvailableCharts(charts);
+        setSelectedChartIndex((curr) => (curr < charts.length ? curr : 0));
+      }
+      return next;
+    });
+  };
+
   const handleExportSvg = () => {
-    const svg = findActiveChartSvg();
-    const res = exportChartAsSvg(svg, projectName);
+    const { svg, slugBase } = resolveSelectedChartSvg();
+    const res = exportChartAsSvg(svg, slugBase);
     if (res.ok) {
       setFeedback({ kind: 'success', text: `Gráfico exportado como ${res.filename}.` });
     } else {
@@ -127,8 +160,8 @@ export function ProjectIOControls() {
 
   const handleExportPng = async () => {
     setMenuOpen(false);
-    const svg = findActiveChartSvg();
-    const res = await exportChartAsPng(svg, projectName);
+    const { svg, slugBase } = resolveSelectedChartSvg();
+    const res = await exportChartAsPng(svg, slugBase);
     if (res.ok) {
       setFeedback({ kind: 'success', text: `Gráfico exportado como ${res.filename}.` });
     } else {
@@ -201,7 +234,7 @@ export function ProjectIOControls() {
         <div ref={menuRef} className="relative">
           <button
             type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
+            onClick={handleToggleMenu}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             aria-label="Proyecto y exportación"
@@ -247,6 +280,28 @@ export function ProjectIOControls() {
                 Importar proyecto (.ctrlproj)
               </button>
               <div className="my-1 border-t border-[var(--surface-outline-subtle)]" />
+              {availableCharts.length > 1 && (
+                <div className="px-2.5 py-1.5">
+                  <label
+                    htmlFor="header-export-chart-select"
+                    className="block text-[10px] font-semibold uppercase tracking-wide text-[var(--on-surface-muted)]"
+                  >
+                    Gráfico activo ({availableCharts.length})
+                  </label>
+                  <select
+                    id="header-export-chart-select"
+                    value={selectedChartIndex}
+                    onChange={(event) => setSelectedChartIndex(Number(event.target.value))}
+                    className="mt-1 w-full rounded-md border border-[var(--surface-outline)] bg-[var(--surface-canvas)] px-2 py-1 text-[11px] text-[var(--on-surface)] focus:border-[var(--color-brand-primary)] focus:outline-none"
+                  >
+                    {availableCharts.map((chart) => (
+                      <option key={`chart-opt-${chart.index}`} value={chart.index}>
+                        {chart.index + 1}. {chart.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <button
                 type="button"
                 role="menuitem"

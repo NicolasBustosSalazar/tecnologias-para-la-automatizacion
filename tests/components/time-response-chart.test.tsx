@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { TimeResponseChart } from '../../src/components/charts/TimeResponseChart';
 import { serializeSvgElement } from '../../src/core/export/chartExport';
 
@@ -77,5 +77,64 @@ describe('TimeResponseChart (TC-MA01-04, ADR-002, RF-02, RF-05, RF-11, RF-22)', 
     const dAttr = path?.getAttribute('d') ?? '';
     expect(dAttr).not.toContain('NaN');
     expect(dAttr).not.toContain('Infinity');
+  });
+
+  it('AUD-MA5-06 / AUD-MA5-04: mantiene estable el bucle requestAnimationFrame entre frames y permite exportar SVG directo', () => {
+    const callbacks: FrameRequestCallback[] = [];
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      callbacks.push(cb);
+      return callbacks.length;
+    });
+    const cafSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+    const nowSpy = vi.spyOn(performance, 'now').mockReturnValue(1000);
+
+    const { unmount } = render(
+      <TimeResponseChart
+        title="Curva de prueba rAF"
+        samples={SAMPLE_CURVE}
+        animatable
+        animationDurationMs={1000}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /^Reproducir$/i }));
+    expect(rafSpy).toHaveBeenCalledTimes(1);
+
+    // Ejecutar 3 frames intermedios: no debe cancelarse ni reiniciarse el efecto entre frames
+    act(() => {
+      callbacks[0]?.(1200);
+    });
+    act(() => {
+      callbacks[1]?.(1500);
+    });
+    act(() => {
+      callbacks[2]?.(1800);
+    });
+    expect(cafSpy).toHaveBeenCalledTimes(0);
+    expect(screen.getByText(/Avance:\s*80%/i)).toBeInTheDocument();
+
+    // Finalizar animación
+    act(() => {
+      callbacks[3]?.(2050);
+    });
+    expect(screen.getByRole('button', { name: /^Reproducir$/i })).toBeInTheDocument();
+    expect(screen.getByText(/Avance:\s*100%/i)).toBeInTheDocument();
+
+    // Botón directo SVG (AUD-MA5-04)
+    const createUrlSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-time-svg');
+    const revokeUrlSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => {});
+    fireEvent.click(screen.getByRole('button', { name: /Descargar Curva de prueba rAF en SVG/i }));
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+
+    unmount();
+    rafSpy.mockRestore();
+    cafSpy.mockRestore();
+    nowSpy.mockRestore();
+    createUrlSpy.mockRestore();
+    revokeUrlSpy.mockRestore();
+    clickSpy.mockRestore();
   });
 });

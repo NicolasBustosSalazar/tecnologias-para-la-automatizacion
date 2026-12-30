@@ -1,5 +1,6 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { scaleLinear } from 'd3-scale';
+import { exportChartAsPng, exportChartAsSvg } from '../../core/export/chartExport';
 import { ChartLegendBar, type TimeResponseLegendKey } from './ChartLegendBar';
 
 export interface TimeSample {
@@ -84,6 +85,10 @@ export function TimeResponseChart({
 }: TimeResponseChartProps) {
   const rawId = useId();
   const clipId = `timeresp-clip-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const [exportStatus, setExportStatus] = useState<{ kind: 'ok' | 'err'; text: string } | null>(
+    null
+  );
 
   const validSamples = useMemo(
     () => samples.filter((pt) => Number.isFinite(pt.t) && Number.isFinite(pt.y)),
@@ -92,6 +97,7 @@ export function TimeResponseChart({
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(1);
+  const progressRef = useRef(1);
 
   useEffect(() => {
     if (!isPlaying || validSamples.length < 2) {
@@ -100,11 +106,12 @@ export function TimeResponseChart({
 
     let rafId = 0;
     const duration = Math.max(200, animationDurationMs);
-    const startProgress = progress >= 1 ? 0 : progress;
+    const startProgress = progressRef.current >= 1 ? 0 : progressRef.current;
     const startTime = performance.now() - startProgress * duration;
 
     const tick = (now: number) => {
       const next = Math.min(1, (now - startTime) / duration);
+      progressRef.current = next;
       setProgress(next);
       if (next < 1) {
         rafId = window.requestAnimationFrame(tick);
@@ -117,7 +124,7 @@ export function TimeResponseChart({
     return () => {
       window.cancelAnimationFrame(rafId);
     };
-  }, [isPlaying, animationDurationMs, validSamples.length, progress]);
+  }, [isPlaying, animationDurationMs, validSamples.length]);
 
   const finiteYFinal = yFinal !== undefined && Number.isFinite(yFinal) ? yFinal : undefined;
   const finiteReference =
@@ -183,7 +190,8 @@ export function TimeResponseChart({
       setIsPlaying(false);
       return;
     }
-    if (progress >= 1) {
+    if (progressRef.current >= 1) {
+      progressRef.current = 0;
       setProgress(0);
     }
     setIsPlaying(true);
@@ -191,7 +199,22 @@ export function TimeResponseChart({
 
   const handleReset = () => {
     setIsPlaying(false);
+    progressRef.current = 1;
     setProgress(1);
+  };
+
+  const handleExportSvg = () => {
+    const res = exportChartAsSvg(svgRef.current, title);
+    setExportStatus(
+      res.ok ? { kind: 'ok', text: `Exportado: ${res.filename}` } : { kind: 'err', text: res.error }
+    );
+  };
+
+  const handleExportPng = async () => {
+    const res = await exportChartAsPng(svgRef.current, title);
+    setExportStatus(
+      res.ok ? { kind: 'ok', text: `Exportado: ${res.filename}` } : { kind: 'err', text: res.error }
+    );
   };
 
   if (validSamples.length === 0) {
@@ -235,7 +258,39 @@ export function TimeResponseChart({
       )}
 
       <div className="overflow-hidden rounded-xl border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--surface-outline-subtle)] bg-[var(--surface-canvas)] px-3 py-1.5 print:hidden">
+          <span className="text-xs font-medium text-[var(--on-surface-muted)]">{title}</span>
+          <div className="flex items-center gap-1.5">
+            {exportStatus && (
+              <span
+                role={exportStatus.kind === 'err' ? 'alert' : 'status'}
+                className={`text-[11px] font-medium ${
+                  exportStatus.kind === 'err' ? 'text-red-700' : 'text-emerald-700'
+                }`}
+              >
+                {exportStatus.text}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={handleExportSvg}
+              aria-label={`Descargar ${title} en SVG`}
+              className="rounded border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] px-2 py-0.5 text-[11px] font-medium text-[var(--on-surface)] transition-colors hover:bg-[var(--surface-subtle)]"
+            >
+              SVG
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleExportPng()}
+              aria-label={`Descargar ${title} en PNG`}
+              className="rounded border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] px-2 py-0.5 text-[11px] font-medium text-[var(--on-surface)] transition-colors hover:bg-[var(--surface-subtle)]"
+            >
+              PNG
+            </button>
+          </div>
+        </div>
         <svg
+          ref={svgRef}
           data-export-chart="true"
           role="img"
           aria-label={title}

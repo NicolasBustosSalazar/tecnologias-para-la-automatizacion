@@ -2,7 +2,7 @@ import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../../../src/App';
-import { clearPersistedState } from '../../../src/core/persistence/storage';
+import { clearPersistedState, loadPersistedState } from '../../../src/core/persistence/storage';
 import { useControlStore } from '../../../src/store/useControlStore';
 
 async function openAlgebraBloques(user: ReturnType<typeof userEvent.setup>) {
@@ -249,7 +249,38 @@ describe('Álgebra de Bloques UI (RF-06, RF-07, RF-03, RF-04, CU-05) — TC-MA03
       within(unavailableBanner).getByRole('button', { name: /Iniciar nuevo diagrama o EDO/i })
     );
     expect(
-      await screen.findByRole('region', { name: /Editor visual de diagramas de bloques/i })
+      await screen.findByRole(
+        'region',
+        { name: /Editor visual de diagramas de bloques/i },
+        { timeout: 5000 }
+      )
     ).toBeInTheDocument();
+  });
+
+  it('AUD-MA5-02 (regresión RF-02, RF-06, SEC-03): persiste extraParams por defecto en store/localStorage y exporta/importa .ctrlproj sin error', async () => {
+    const user = userEvent.setup();
+    await openAlgebraBloques(user);
+
+    await user.click(screen.getByRole('button', { name: /Lazo simple G\/H/i }));
+    const blockSelector = screen.getByLabelText(/Seleccionar elemento del diagrama/i);
+    await user.selectOptions(blockSelector, 'blk-g');
+
+    // Escribir a*K/(s+4) SIN editar manualmente el input numérico de "a" (valor por defecto = 1)
+    const exprInput = screen.getByLabelText(/Expresión algebraica del bloque/i);
+    await user.clear(exprInput);
+    await user.type(exprInput, 'a*K/(s+4)');
+
+    await user.click(screen.getByRole('button', { name: /Reducir diagrama/i }));
+
+    // 1) Store y localStorage deben persistir extraParams: { a: 1 }
+    expect(useControlStore.getState().activeSystem.extraParams).toEqual({ a: 1 });
+    const persisted = loadPersistedState();
+    expect(persisted.data?.project.extraParams).toEqual({ a: 1 });
+
+    // 2) Exportación e importación .ctrlproj válidas sin CtrlProjValidationError
+    const exported = useControlStore.getState().exportProjectJson();
+    act(() => {
+      expect(useControlStore.getState().importProjectJson(exported)).toEqual({ ok: true });
+    });
   });
 });

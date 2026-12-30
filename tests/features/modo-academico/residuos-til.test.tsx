@@ -1,8 +1,12 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../../src/App';
-import { findActiveChartSvg, serializeSvgElement } from '../../../src/core/export/chartExport';
+import {
+  findActiveChartSvg,
+  findAllChartSvgs,
+  serializeSvgElement,
+} from '../../../src/core/export/chartExport';
 import { linear } from '../../../src/core/math/polynomial/parametric';
 import { clearPersistedState } from '../../../src/core/persistence/storage';
 import { useControlStore } from '../../../src/store/useControlStore';
@@ -313,5 +317,78 @@ describe('Residuos Gráficos y TIL UI (RF-09, RF-10, RF-11, RF-05, CU-07) — TC
     expect(
       screen.getByRole('region', { name: /Módulo no disponible para el modo actual/i })
     ).toBeInTheDocument();
+  });
+
+  it('AUD-MA5-03 / AUD-MA5-04: muestra todas las filas i=1..r y fases φ en polos complejos múltiples y permite exportar cualquier gráfico en "Ver todo desarrollado"', async () => {
+    const user = userEvent.setup();
+    await openResiduosTil(user);
+
+    const stepsSection = screen.getByRole('region', {
+      name: /Desarrollo paso a paso de Residuos y TIL/i,
+    });
+    await user.click(within(stepsSection).getByRole('button', { name: /Ver todo desarrollado/i }));
+
+    // 1) AUD-MA5-03: P(s) = 1 / (s^2 + 1)^2 = 1 / (s^4 + 2s^2 + 1) con impulso -> polos complejos múltiples r=2 en ±j
+    act(() => {
+      useControlStore.getState().setActiveSystem({
+        projectId: 'test-complex-multiple',
+        projectName: 'Polos complejos múltiples ±j',
+        inputOrigin: 'direct',
+        directInputMode: 'P_closed_loop',
+        P: {
+          num: [linear(1)],
+          den: [linear(1), linear(0), linear(2), linear(0), linear(1)],
+          hasSymbolicK: false,
+        },
+        gainK: 1,
+        inputSignal: 'impulse',
+      });
+    });
+
+    const vectorPanel = screen.getByRole('region', {
+      name: /Panel de residuos y vectores en el plano s/i,
+    });
+    expect(vectorPanel).toHaveTextContent(/Método analítico.*polos múltiples/i);
+    const multTable = within(vectorPanel).getByRole('table');
+    const bodyRows = within(multTable).getAllByRole('row').slice(1);
+    expect(bodyRows).toHaveLength(2);
+    expect(bodyRows[0]).toHaveTextContent(/i = 1/);
+    expect(bodyRows[0]).toHaveTextContent(/R_PC,1/);
+    expect(bodyRows[0]).toHaveTextContent(/φ =/);
+    expect(bodyRows[1]).toHaveTextContent(/i = 2/);
+    expect(bodyRows[1]).toHaveTextContent(/R_PC,2/);
+    expect(bodyRows[1]).toHaveTextContent(/φ =/);
+    expect(vectorPanel.querySelectorAll('.katex-error')).toHaveLength(0);
+
+    // 2) AUD-MA5-04: Con TP3-Ej9 en "Ver todo desarrollado" hay 3 SVG exportables seleccionables por botón local o menú Header
+    await user.click(screen.getByRole('button', { name: /Ejemplos/i }));
+    await user.click(screen.getByRole('menuitem', { name: /TP3-Ej9/i }));
+    expect(findAllChartSvgs(document)).toHaveLength(3);
+
+    const createUrlSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-chart');
+    const revokeUrlSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const anchorClickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => {});
+
+    // Exportación directa desde botón SVG de TimeResponseChart (gráfico 3)
+    const tilExportBtn = screen.getByRole('button', {
+      name: /Descargar Respuesta temporal y\(t\).*en SVG/i,
+    });
+    await user.click(tilExportBtn);
+    expect(anchorClickSpy).toHaveBeenCalledTimes(1);
+
+    // Exportación seleccionando el gráfico 3 desde el menú "Proyecto" del Header
+    await user.click(screen.getByRole('button', { name: /Proyecto y exportación/i }));
+    const chartSelect = screen.getByLabelText(/Gráfico activo \(3\)/i);
+    await user.selectOptions(chartSelect, '2');
+    await user.click(screen.getByRole('menuitem', { name: /Descargar gráfico SVG/i }));
+    expect(anchorClickSpy).toHaveBeenCalledTimes(2);
+    const header = screen.getByRole('banner');
+    expect(within(header).getByRole('status')).toHaveTextContent(/respuesta-temporal/i);
+
+    createUrlSpy.mockRestore();
+    revokeUrlSpy.mockRestore();
+    anchorClickSpy.mockRestore();
   });
 });

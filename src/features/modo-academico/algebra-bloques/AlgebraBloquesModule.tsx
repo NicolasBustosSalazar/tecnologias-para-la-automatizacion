@@ -270,6 +270,29 @@ function deriveInitialDiagramFromSystem(project: ActiveSystemProject): BlockDiag
   return createCanonicalFeedbackDiagram('K/(s+1)', '1');
 }
 
+function resolveDiagramExtraParams(
+  diagram: BlockDiagramState,
+  currentExtraParams: Partial<Record<ExtraParamName, number>>
+): Partial<Record<ExtraParamName, number>> {
+  const resolved: Partial<Record<ExtraParamName, number>> = { ...currentExtraParams };
+  for (const node of diagram.nodes) {
+    const expr = node.data.expression?.trim() ?? '';
+    if (expr.length === 0) {
+      continue;
+    }
+    try {
+      for (const token of tokenizeAlgebraic(expr, { allowExtraParams: true })) {
+        if (token.type === 'param' && token.paramName && resolved[token.paramName] === undefined) {
+          resolved[token.paramName] = 1;
+        }
+      }
+    } catch {
+      // El validador topológico informará el error léxico/sintáctico exacto
+    }
+  }
+  return resolved;
+}
+
 function buildExternalSystemSignature(project: ActiveSystemProject): string {
   return JSON.stringify({
     projectId: project.projectId,
@@ -329,7 +352,11 @@ export function AlgebraBloquesModule() {
   }
 
   const syncReductionToStore = useCallback(
-    (result: BlockReductionResult<BlockDiagramState>, cleanDiagram: BlockDiagramState) => {
+    (
+      result: BlockReductionResult<BlockDiagramState>,
+      cleanDiagram: BlockDiagramState,
+      resolvedExtraParams?: Partial<Record<ExtraParamName, number>>
+    ) => {
       if (!result.valid || !result.pr) {
         return;
       }
@@ -343,8 +370,10 @@ export function AlgebraBloquesModule() {
         return;
       }
 
+      const effectiveParams =
+        resolvedExtraParams ?? resolveDiagramExtraParams(cleanDiagram, extraParams);
       const persistedExtraParams =
-        Object.keys(extraParams).length > 0 ? { ...extraParams } : undefined;
+        Object.keys(effectiveParams).length > 0 ? { ...effectiveParams } : undefined;
       const baseProjectId =
         activeSystem.projectId.startsWith('preset-') ||
         activeSystem.projectId.startsWith('direct-') ||
@@ -412,6 +441,9 @@ export function AlgebraBloquesModule() {
 
         const nextSig = buildExternalSystemSignature(nextProject);
         setSyncedExternalSig(nextSig);
+        if (persistedExtraParams) {
+          setExtraParams(persistedExtraParams);
+        }
         setActiveSystem(nextProject);
         setRadiographyStatus({
           state: 'applied',
@@ -444,22 +476,7 @@ export function AlgebraBloquesModule() {
 
   const handleReduceDiagram = useCallback(() => {
     const cleanDiagram = sanitizeDiagramForPersistence(draftDiagram);
-    const resolvedExtraParams: Partial<Record<ExtraParamName, number>> = { ...extraParams };
-    for (const node of cleanDiagram.nodes) {
-      const expr = node.data.expression?.trim() ?? '';
-      if (expr.length === 0) {
-        continue;
-      }
-      try {
-        for (const token of tokenizeAlgebraic(expr, { allowExtraParams: true })) {
-          if (token.type === 'param' && token.paramName && resolvedExtraParams[token.paramName] === undefined) {
-            resolvedExtraParams[token.paramName] = 1;
-          }
-        }
-      } catch {
-        // El validador topológico informará el error léxico/sintáctico exacto
-      }
-    }
+    const resolvedExtraParams = resolveDiagramExtraParams(cleanDiagram, extraParams);
 
     const result = reduceBlockDiagram(cleanDiagram, {
       extraParams: resolvedExtraParams,
@@ -476,7 +493,7 @@ export function AlgebraBloquesModule() {
 
     setValidationIssues([]);
     setReductionResult(result);
-    syncReductionToStore(result, cleanDiagram);
+    syncReductionToStore(result, cleanDiagram, resolvedExtraParams);
   }, [draftDiagram, extraParams, displayDecimals, syncReductionToStore]);
 
   const handleApplyTemplate = useCallback((templateId: DiagramTemplateId) => {
@@ -600,11 +617,14 @@ export function AlgebraBloquesModule() {
             radiographyStatus={radiographyStatus}
             onApplyToRadiography={
               reductionResult?.valid
-                ? () =>
+                ? () => {
+                    const cleanDiagram = sanitizeDiagramForPersistence(draftDiagram);
                     syncReductionToStore(
                       reductionResult,
-                      sanitizeDiagramForPersistence(draftDiagram)
-                    )
+                      cleanDiagram,
+                      resolveDiagramExtraParams(cleanDiagram, extraParams)
+                    );
+                  }
                 : undefined
             }
           />

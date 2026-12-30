@@ -57,12 +57,30 @@ describe('SPlaneChart (TC-MA01-03, ADR-002, RF-02, RF-05, SRS Sec. 2.2)', () => 
     // Leyenda fija obligatoria RF-05
     expect(screen.getByRole('region', { name: /leyenda de símbolos del plano s/i })).toBeInTheDocument();
 
-    // Compatible con exportación SVG de RF-02
+    // Compatible con exportación SVG de RF-02 y halo de legibilidad en etiquetas (AUD-MA5-07)
+    const vectorLabel = container.querySelector('[data-splane-element="vector"] text');
+    expect(vectorLabel).not.toBeNull();
+    expect(vectorLabel).toHaveClass('ctrl-chart-label-halo');
+    expect(vectorLabel?.getAttribute('stroke')).toBe('var(--surface-card)');
+
     const exported = serializeSvgElement(svg);
     expect(exported.ok).toBe(true);
     if (exported.ok) {
       expect(exported.svgMarkup).toContain('xmlns="http://www.w3.org/2000/svg"');
+      expect(exported.svgMarkup).toContain('.ctrl-chart-label-halo');
     }
+
+    // Exportación directa por botón SVG en cabecera del gráfico (AUD-MA5-04)
+    const createUrlSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-splane');
+    const revokeUrlSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => {});
+    fireEvent.click(screen.getByRole('button', { name: /Descargar Plano s de prueba en SVG/i }));
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    createUrlSpy.mockRestore();
+    revokeUrlSpy.mockRestore();
+    clickSpy.mockRestore();
   });
 
   it('TC-MA01-03b: emite coordenada compleja al hacer clic y maneja estado vacío de forma segura', () => {

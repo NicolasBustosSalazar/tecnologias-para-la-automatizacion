@@ -27,6 +27,12 @@ svg {
   font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
   background-color: #ffffff;
 }
+.ctrl-chart-label-halo {
+  paint-order: stroke fill;
+  stroke: #ffffff;
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
 `.trim();
 
 export type SvgSerializeResult =
@@ -48,15 +54,37 @@ export function sanitizeFilenameSlug(raw: string, fallback = 'grafico-control'):
 }
 
 /**
- * Localiza el gráfico SVG exportable activo en la vista actual.
+ * Lista todos los gráficos SVG exportables presentes en el contenedor indicado (RF-02, AUD-MA5-04).
  * Excluye explícitamente íconos decorativos de interfaz (aria-hidden="true").
  */
+export function findAllChartSvgs(root: ParentNode = document): SVGSVGElement[] {
+  return Array.from(root.querySelectorAll<SVGSVGElement>('svg[data-export-chart="true"]'));
+}
+
+/**
+ * Localiza el gráfico SVG exportable activo en la vista actual.
+ * Cuando conviven múltiples gráficos (ej. "Ver todo desarrollado"), prioriza el primero visible
+ * dentro del viewport y conserva el primero del DOM como fallback determinista (jsdom/SSR).
+ */
 export function findActiveChartSvg(root: ParentNode = document): SVGSVGElement | null {
-  const explicit = root.querySelector<SVGSVGElement>('svg[data-export-chart="true"]');
-  if (explicit) {
-    return explicit;
+  const all = findAllChartSvgs(root);
+  if (all.length === 0) {
+    return null;
   }
-  return null;
+  if (all.length === 1 || typeof window === 'undefined') {
+    return all[0]!;
+  }
+  const vh = window.innerHeight || 0;
+  if (vh > 0) {
+    const visible = all.find((svg) => {
+      const rect = svg.getBoundingClientRect();
+      return rect.height > 0 && rect.bottom > 80 && rect.top < vh - 40;
+    });
+    if (visible) {
+      return visible;
+    }
+  }
+  return all[0]!;
 }
 
 /**

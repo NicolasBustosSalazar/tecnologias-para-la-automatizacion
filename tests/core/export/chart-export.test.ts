@@ -3,6 +3,7 @@ import {
   exportChartAsPng,
   exportChartAsSvg,
   findActiveChartSvg,
+  findAllChartSvgs,
   serializeSvgElement,
   triggerPrintableSummary,
 } from '../../../src/core/export/chartExport';
@@ -33,6 +34,7 @@ describe('Exportación de gráficos SVG/PNG e impresión PDF (TC-03-05, RF-02, A
       expect(serialized.svgMarkup).toContain('xmlns="http://www.w3.org/2000/svg"');
       expect(serialized.svgMarkup).toContain('<style');
       expect(serialized.svgMarkup).toContain('--ctrl-pole');
+      expect(serialized.svgMarkup).toContain('.ctrl-chart-label-halo');
       expect(serialized.blob.type).toContain('image/svg+xml');
     }
 
@@ -91,5 +93,43 @@ describe('Exportación de gráficos SVG/PNG e impresión PDF (TC-03-05, RF-02, A
     if (!pngRes.ok) {
       expect(pngRes.error).toMatch(/contexto 2D/i);
     }
+  });
+
+  it('AUD-MA5-04: lista múltiples gráficos con findAllChartSvgs y prioriza el visible en viewport', () => {
+    const svg1 = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg1.setAttribute('data-export-chart', 'true');
+    svg1.setAttribute('aria-label', 'Gráfico 1');
+    const svg2 = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg2.setAttribute('data-export-chart', 'true');
+    svg2.setAttribute('aria-label', 'Gráfico 2');
+    document.body.append(svg1, svg2);
+
+    expect(findAllChartSvgs(document)).toEqual([svg1, svg2]);
+
+    // svg1 desplazado fuera del viewport arriba, svg2 visible en pantalla
+    vi.spyOn(svg1, 'getBoundingClientRect').mockReturnValue({
+      x: 0,
+      y: -500,
+      top: -500,
+      bottom: -100,
+      left: 0,
+      right: 600,
+      width: 600,
+      height: 400,
+      toJSON: () => ({}),
+    });
+    vi.spyOn(svg2, 'getBoundingClientRect').mockReturnValue({
+      x: 0,
+      y: 120,
+      top: 120,
+      bottom: 460,
+      left: 0,
+      right: 600,
+      width: 600,
+      height: 340,
+      toJSON: () => ({}),
+    });
+
+    expect(findActiveChartSvg(document)).toBe(svg2);
   });
 });

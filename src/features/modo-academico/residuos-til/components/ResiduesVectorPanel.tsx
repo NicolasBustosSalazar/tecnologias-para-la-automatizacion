@@ -159,7 +159,7 @@ export function ResiduesVectorPanel({
       result.terms.filter(
         (term) =>
           term.kind === 'real-multiple' ||
-          (term.kind === 'complex-conjugate' && (term.multiplicity ?? 1) > 1)
+          (term.kind === 'complex-conjugate' && (!term.vectors || term.vectors.length === 0))
       ),
     [result.terms]
   );
@@ -441,7 +441,7 @@ export function ResiduesVectorPanel({
                     Orden término (i)
                   </th>
                   <th scope="col" className="px-3 py-2 font-semibold">
-                    Coeficiente Aᵢᵣ
+                    Coeficiente Aᵢᵣ / R_PC,i
                   </th>
                   <th scope="col" className="px-3 py-2 font-semibold">
                     Término TIL
@@ -449,22 +449,36 @@ export function ResiduesVectorPanel({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--surface-outline-subtle)]">
-                {multipleTerms.map((term, idx) => (
-                  <tr key={`mult-row-${idx}`}>
-                    <td className="px-3 py-2 font-mono text-[var(--ctrl-pole)]">
-                      s = {formatComplexEs(term.pole!, displayDecimals)}
-                    </td>
-                    <td className="px-3 py-2 font-mono text-[var(--on-surface)]">
-                      i = {term.multiplicity ?? 1}
-                    </td>
-                    <td className="px-3 py-2 font-mono font-semibold text-[var(--on-surface)]">
-                      {formatNumberEs(term.magnitude, displayDecimals)}
-                    </td>
-                    <td className="px-3 py-2">
-                      <KatexFormula expression={term.timeDomainLatex} />
-                    </td>
-                  </tr>
-                ))}
+                {multipleTerms.map((term, idx) => {
+                  const isComplexMultiple = term.kind === 'complex-conjugate';
+                  const poleLabel = isComplexMultiple
+                    ? `s₁,₂ = ${formatComplexEs(term.pole!, displayDecimals).replace(' + j', ' ± j')}`
+                    : `s = ${formatComplexEs(term.pole!, displayDecimals)}`;
+                  return (
+                    <tr key={`mult-row-${idx}`}>
+                      <td
+                        className={`px-3 py-2 font-mono ${
+                          isComplexMultiple
+                            ? 'text-[var(--ctrl-pole-complex-label)]'
+                            : 'text-[var(--ctrl-pole)]'
+                        }`}
+                      >
+                        {poleLabel}
+                      </td>
+                      <td className="px-3 py-2 font-mono text-[var(--on-surface)]">
+                        i = {term.multiplicity ?? 1}
+                      </td>
+                      <td className="px-3 py-2 font-mono font-semibold text-[var(--on-surface)]">
+                        {isComplexMultiple
+                          ? `R_PC,${term.multiplicity ?? 1} = ${formatNumberEs(term.magnitude, displayDecimals)} · φ = ${formatNumberEs(term.phaseDeg ?? 0, displayDecimals)}°`
+                          : formatNumberEs(term.magnitude, displayDecimals)}
+                      </td>
+                      <td className="px-3 py-2">
+                        <KatexFormula expression={term.timeDomainLatex} />
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
