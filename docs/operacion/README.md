@@ -1,10 +1,7 @@
 # Documentación de Operación (`docs/operacion/`)
 
-Esta carpeta aloja la documentación operativa del sistema (Reglas Globales Secciones 4 y 12):
+Esta carpeta aloja la documentación operativa del sistema (Reglas Globales Secciones 4 y 12), vigente desde el release `v0.1.0`:
 
-- **Manual de usuario:** Guía operativa del Modo Académico, Modo Simulación, exportación/importación `.ctrlproj` y atajos (previsto al cerrar las features MVP).
-- **Runbook de despliegue y rollback:** Procedimiento de build estático, verificación de humo y reversión de versión (previsto para Etapa 6 `/release`).
-- **Respaldo y recuperación:** Al no existir base de datos remota (`docs/SRS.md` Sección 1.4), el respaldo del usuario se realiza mediante exportación de archivos `.ctrlproj` (`RF-02`).
-
-## Estado actual
-- Pendiente de implementación y release; sin artefactos operativos aún.
+- **Manual de usuario:** [manual-de-usuario.md](manual-de-usuario.md) — Guía operativa del núcleo implementado en `v0.1.0` (`RF-01`..`RF-05`, `RF-31`), catálogo de 12 presets, ingreso directo, Radiografía del Sistema, ayuda contextual y exportación/importación `.ctrlproj`.
+- **Runbook de despliegue, humo y rollback:** [runbook-despliegue-y-rollback.md](runbook-despliegue-y-rollback.md) — Entornos (local, staging subpath y producción GitHub Pages), checklist de release, prueba de humo obligatoria, rollback seguro sin reescritura de historial y procedimiento de hotfix.
+- **Respaldo y recuperación:** Al no existir base de datos remota (`docs/SRS.md` Sección 1.4), el respaldo del usuario se realiza mediante exportación de archivos `.ctrlproj` (`RF-02`) y el respaldo de código mediante `origin/main` y tags anotados `vX.Y.Z`.

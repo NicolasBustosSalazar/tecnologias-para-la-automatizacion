@@ -6,7 +6,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-29
+
 ### Added
+- Documentación operativa de release `v0.1.0` en `docs/operacion/`: [manual-de-usuario.md](docs/operacion/manual-de-usuario.md), [runbook-despliegue-y-rollback.md](docs/operacion/runbook-despliegue-y-rollback.md) y actualización de [docs/operacion/README.md](docs/operacion/README.md).
 - Módulo 5 (`ayuda-contextual-leyendas`, rama `feature/nucleo-ui-navegacion-ayuda-contextual-leyendas`):
   - Base cerrada de ayuda pedagógica (`src/data/helpContent.ts`, `RF-05`, `CU-04`, `SRS Sec. 2.1/2.2/2.3/6.1/7`): guías contextuales para Landing y los 8 módulos (6 académicos + 2 de simulación), Formulario oficial de cátedra (definición corregida de respuesta transitoria que tiende a cero y estacionaria que permanece según `SRS Sec. 7`, tabla de Transformadas de Laplace entradas 1 a 11 con nota explícita `VACÍO-04` para 12–13, Routh-Hurwitz, 7 Reglas del LGR, Respuesta Transitoria y tabla de regímenes de $\zeta$, Diseño Inverso y Estrategias de Control), Mapa conceptual de 7 nodos conectados, 4 alertas pedagógicas obligatorias (`SRS Sec. 2.3`), 3 correcciones al material de cátedra (`SRS Sec. 7`) y diccionario `HELP_TOPICS` compatible con `CalculationStep.helpTopicId`.
   - Panel lateral y botón flotante `HelpDrawer` (`src/features/nucleo-ui-navegacion/components/HelpDrawer.tsx`, `RF-05`, `RNF-03`, `RNF-04`, `SEC-02`): botón fijo en esquina inferior derecha con drawer de 4 pestañas accesibles por teclado (`ArrowLeft`/`ArrowRight`/`Escape`), cierre por botón y backdrop (sin bloquear controles en tablet `768 px`) e inmutabilidad estricta del estado matemático activo.
@@ -68,3 +71,6 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Restauración de 5 encabezados perdidos (`RF-11`, `RF-13`, `RF-18`, `RF-20`, `RF-27`) al consolidar `docs/SRS.md` (`v0.5.1-draft`).
 - Restauración de 4 encabezados perdidos (`CU-07`, `CU-09`, `CU-13` y sección de matriz de trazabilidad) al consolidar `docs/casos-de-uso/casos-de-uso-v1.md` (`v0.1.1-draft`).
 - Normalización de rutas y secciones obligatorias en `docs/adr/ADR-001-arquitectura-y-motor-matematico.md` y `docs/adr/ADR-002-graficos-animados-editor-bloques-ui.md`.
+
+[Unreleased]: https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/releases/tag/v0.1.0
