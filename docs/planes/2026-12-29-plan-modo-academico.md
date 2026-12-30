@@ -1,8 +1,8 @@
 # Plan de Implementación — Feature `modo-academico`
 
-- **Versión:** 0.1.0-draft
+- **Versión:** 1.0.0 *(aprobado: `APROBADO: plan modo-academico` + autorización de `d3-scale`, `@types/d3-scale` y `@xyflow/react`)*
 - **Fecha:** 2026-12-29
-- **Estado:** Borrador pendiente de aprobación explícita (`APROBADO: plan modo-academico`)
+- **Estado:** Aprobado (`APROBADO: plan modo-academico` — Etapa 3 cerrada; Etapa 4 en curso: Módulo 1 `raices-y-graficos-base`)
 - **Feature:** `modo-academico`
 - **Requisitos cubiertos:** `RF-06`..`RF-25`, `RNF-01`..`RNF-06`, `SEC-01`..`SEC-05`, `SUP-01`..`SUP-03`, `CT-01`..`CT-13`, `CU-05`..`CU-12`
 - **Referencias normativas:** `docs/SRS.md` (`v1.0.0`), `docs/casos-de-uso/casos-de-uso-v1.md` (`v1.0.0`), `docs/adr/ADR-001-arquitectura-y-motor-matematico.md` (`Aceptado`), `docs/adr/ADR-002-graficos-animados-editor-bloques-ui.md` (`Aceptado`), `docs/diseno/modelo-de-datos-y-contratos-internos.md` (`v1.0.0`), `docs/diseno/seguridad-y-amenazas.md` (`v1.0.0`), `.agents/rules/proyecto.md`
@@ -483,5 +483,4 @@ Conforme a `ADR-002` (`Aceptado`), se requieren únicamente **dos librerías de 
 
 ## 4. Puerta de Aprobación (Etapa 3)
 
-No se instalarán dependencias ni se escribirá código de producto hasta recibir aprobación explícita en el chat con:
-- **`APROBADO: plan modo-academico`** (y confirmación explícita de las dependencias propuestas `d3-scale`, `@types/d3-scale` y `@xyflow/react` de la Sección 3.1).
+- **Estado:** **Cerrada** (`2026-12-29`) mediante aprobación explícita `APROBADO: plan modo-academico` y autorización expresa de las dependencias `d3-scale` (`4.0.3`), `@types/d3-scale` (`4.0.9`) y `@xyflow/react` (`13.1.0`).
