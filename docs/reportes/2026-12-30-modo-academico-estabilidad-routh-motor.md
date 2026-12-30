@@ -35,7 +35,7 @@
   - `npm.cmd run build`: exit `0` (`855ms`), `0` chunks `> 500 kB` (`katex-vendor` `260.96 kB`, `react-vendor` `218.82 kB`, `xyflow-vendor` `189.77 kB`, `index` `153.38 kB`, `AlgebraBloquesModule` `78.03 kB`, `ResiduosTilModule` `64.88 kB`, `d3-vendor` `63.99 kB`, `HelpDrawerPanel` `51.98 kB`).
   - `npm.cmd audit --audit-level=moderate`: exit `0` (`found 0 vulnerabilities`).
   - Autorrevisión de seguridad en `src/core/math/routh/*.ts`: 0 ocurrencias de `console.*`, `eval(`, `new Function`, `dangerouslySetInnerHTML`, `: any` / `as any`, `TODO`/`FIXME`, `@ts-` o secretos.
-  - CI GitHub Actions en rama `feature/modo-academico-estabilidad-routh-motor`: pendiente de verificación inmediata tras push (se registrará Run ID verificado en verde antes de cerrar la pausa).
+  - CI GitHub Actions en rama `feature/modo-academico-estabilidad-routh-motor`: Run `#52764466821` (`success` — `Escaneo de secretos (SEC-05)` con Gitleaks `v8.30.1` en `5s` + `Lint, Typecheck, Tests, Build y Audit` en `32s`, `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52764466821`).
 - **No verificado:**
   - Interfaz visual React de Estabilidad Routh-Hurwitz (`RouthTableView`, `RouthSpecialCaseBannerCard`, `KHalfLinesChart`, `AxisShiftPanel`, `EstabilidadRouthModule`, integración en `ModeWorkspaceShell.tsx` y QA visual `vite preview`): corresponden al **Módulo 7 (`estabilidad-routh-ui`)**, explícitamente fuera del alcance de este módulo puro.
 - **Riesgos o deuda técnica:**
