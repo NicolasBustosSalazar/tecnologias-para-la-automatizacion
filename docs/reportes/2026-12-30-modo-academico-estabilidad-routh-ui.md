@@ -39,7 +39,7 @@
   - `npm.cmd audit --audit-level=moderate`: exit `0` (`found 0 vulnerabilities`).
   - Autorrevisión estática en `src/features/modo-academico/estabilidad-routh/`: `0` ocurrencias de `console.*`, `eval(`, `new Function`, `dangerouslySetInnerHTML`, `: any` / `as any`, `TODO`/`FIXME`, `@ts-` o secretos.
   - **QA visual E2E en `vite preview` (`http://127.0.0.1:4174/`):** **8/8 puntos PASS** (`TP6-Ej8c` paso a paso y vista completa, `TP6-Ej6`, `TP6-Ej2a`, `TP6-Ej8a`, `TP6-Ej4` desplazamiento `-1` e inválido `+2`, y responsividad `1280×720` + `768×1024`), con `0` errores de consola, `0` errores de página, `0` violaciones CSP, `0` `.katex-error` y `0` desbordamiento horizontal. Se aplicaron los 2 pulidos visuales detectados (halo `.ctrl-chart-label-halo` en etiquetas SVG de `KHalfLinesChart` y conservación de `ε` minúscula en el badge de Caso Especial 1) y se re-verificó toda la suite técnica en verde.
-  - CI GitHub Actions en rama `feature/modo-academico-estabilidad-routh-ui`: pendiente de verificación inmediata tras push (se registrará Run ID verificado en verde antes de cerrar la pausa).
+  - CI GitHub Actions en rama `feature/modo-academico-estabilidad-routh-ui`: Run `#52770351981` (`success` — `Escaneo de secretos (SEC-05)` con Gitleaks `v8.30.1` en `5s` + `Lint, Typecheck, Tests, Build y Audit` en `50s`, `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52770351981`).
 - **No verificado:**
   - Lugar de las Raíces (`RF-16`..`RF-20`, puente Regla 5 con Routh): corresponde a los Módulos 8 (`lugar-raices-motor`) y 9 (`lugar-raices-ui`), fuera del alcance de este módulo.
 - **Riesgos o deuda técnica:**
