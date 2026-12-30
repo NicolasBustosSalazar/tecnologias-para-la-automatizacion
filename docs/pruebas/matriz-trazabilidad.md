@@ -6,7 +6,7 @@
 - **Planes registrados:**
   - `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` (`v1.0.0` — Aprobado y liberado en `v0.1.0`; `RF-01`..`RF-05`, `RF-31`)
   - `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0` — Aprobado `APROBADO: plan modo-academico`; `RF-06`..`RF-25`, casos `TC-MA01-01`..`TC-MA12-03`)
-- **Estado de cobertura actual:** **9/31 RF completos (`RF-01`..`RF-08`, `RF-31`)** + **Módulo 1 (`raices-y-graficos-base`: `TC-MA01-01`..`TC-MA01-04`), Módulo 2 (`algebra-bloques-motor`: `TC-MA02-01`..`TC-MA02-05`), Módulo 3 (`algebra-bloques-ui`: `TC-MA03-01`..`TC-MA03-04`) y Módulo 4 (`residuos-til-motor`: `TC-MA04-01`..`TC-MA04-05`, en pausa de aprobación) de `modo-academico` pasando** (`112/112` tests en `22` suites; **100%** de cobertura `perFile` en los **18/18** archivos de `src/core/math/**/*.ts`).
+- **Estado de cobertura actual:** **9/31 RF completos (`RF-01`..`RF-08`, `RF-31`)** + **Módulo 1 (`raices-y-graficos-base`: `TC-MA01-01`..`TC-MA01-04`), Módulo 2 (`algebra-bloques-motor`: `TC-MA02-01`..`TC-MA02-05`), Módulo 3 (`algebra-bloques-ui`: `TC-MA03-01`..`TC-MA03-04`) y Módulo 4 (`residuos-til-motor`: `TC-MA04-01`..`TC-MA04-05`, aprobado e integrado en `main`) de `modo-academico` pasando** (`112/112` tests en `22` suites; **100%** de cobertura `perFile` en los **18/18** archivos de `src/core/math/**/*.ts`).
 
 ---
 
@@ -72,8 +72,8 @@
 
 ---
 
-## 4. Resumen de Cobertura (Estado al `2026-12-30`, Módulo 4 `residuos-til-motor` de `modo-academico` en pausa de aprobación)
+## 4. Resumen de Cobertura (Estado al `2026-12-30`, Módulo 4 `residuos-til-motor` de `modo-academico` aprobado e integrado en `main`)
 
-- **Implementados y pasando:** **9/31 RF completos (`RF-01`..`RF-08`, `RF-31`)** — `nucleo-ui-navegacion` (`v0.1.0`) + **Módulo 1 (`raices-y-graficos-base`: `TC-MA01-01`..`TC-MA01-04`)** + **Módulo 2 (`algebra-bloques-motor`: `TC-MA02-01`..`TC-MA02-05`)** + **Módulo 3 (`algebra-bloques-ui`: `TC-MA03-01`..`TC-MA03-04`)** + **Módulo 4 (`residuos-til-motor`: `TC-MA04-01`..`TC-MA04-05`, `CT-02`, `CT-03`, `CT-11`, `RF-09`..`RF-11` motor puro, en rama `feature/modo-academico-residuos-til-motor`)**, **18/18** archivos de `src/core/math/**/*.ts` al **100%** `perFile` (`RNF-06`), `112/112` tests pasando en `22` suites.
+- **Implementados y pasando:** **9/31 RF completos (`RF-01`..`RF-08`, `RF-31`)** — `nucleo-ui-navegacion` (`v0.1.0`) + **Módulo 1 (`raices-y-graficos-base`: `TC-MA01-01`..`TC-MA01-04`)** + **Módulo 2 (`algebra-bloques-motor`: `TC-MA02-01`..`TC-MA02-05`)** + **Módulo 3 (`algebra-bloques-ui`: `TC-MA03-01`..`TC-MA03-04`)** + **Módulo 4 (`residuos-til-motor`: `TC-MA04-01`..`TC-MA04-05`, `CT-02`, `CT-03`, `CT-11`, `RF-09`..`RF-11` motor puro)**, **18/18** archivos de `src/core/math/**/*.ts` al **100%** `perFile` (`RNF-06`), `112/112` tests pasando en `22` suites.
 - **Planificados restantes en `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0`):** Módulos 5 a 12 de `modo-academico` (`RF-09`..`RF-25`, casos `TC-MA05-01`..`TC-MA12-03`).
 - **Pendientes de planificar (feature futura):** **5/31 RF** (`RF-26`..`RF-30` — `modo-simulacion-control`).

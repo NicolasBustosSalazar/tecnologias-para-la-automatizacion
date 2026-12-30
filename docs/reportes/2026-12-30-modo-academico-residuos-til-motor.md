@@ -32,9 +32,10 @@
   - `npm.cmd audit --audit-level=moderate`: exit `0` (`found 0 vulnerabilities`).
   - Autorrevisión de seguridad en `src/core/math/residues/`: 0 ocurrencias de `console.*`, `eval(`, `new Function`, `dangerouslySetInnerHTML`, `TODO`/`FIXME` o secretos.
   - CI GitHub Actions en rama `feature/modo-academico-residuos-til-motor`: Run `#52679045091` (`success` — `Escaneo de secretos (SEC-05)` con Gitleaks `v8.30.1` en `6s` + `Lint, Typecheck, Tests, Build y Audit` en `32s`, `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52679045091`).
+  - Puerta de aprobación: **`APROBADO: residuos-til-motor`** (`2026-12-30`) — integrado en `main` mediante `--ff-only`.
 - **No verificado:**
   - Interfaz visual React de `residuos-til` (`ResiduesVectorPanel`, `TilTimeResponsePanel`, `ResiduosTilModule`, integración en `ModeWorkspaceShell.tsx` y QA visual `vite preview`): corresponden al Módulo 5 (`residuos-til-ui`), fuera de alcance de este módulo puro.
 - **Riesgos o deuda técnica:**
   - Ninguno detectado dentro del alcance del motor (`RNF-02` y `RNF-06` cubiertos al 100%). La visualización gráfica de vectores celestes y animación de $y(t)$ se completa en el Módulo 5 (`residuos-til-ui`).
 - **Próximo paso propuesto:**
-  - Tras recibir verificación manual y aprobación explícita **`APROBADO: residuos-til-motor`** (con CI en verde), integrar `feature/modo-academico-residuos-til-motor` en `main` (`--ff-only`) e iniciar el **Módulo 5 (`residuos-til-ui`)** en la rama `feature/modo-academico-residuos-til-ui`.
+  - Detenido tras la integración en `main` esperando instrucción explícita del usuario para iniciar el **Módulo 5 (`residuos-til-ui`)** en la rama `feature/modo-academico-residuos-til-ui`.
