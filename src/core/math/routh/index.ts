@@ -336,6 +336,7 @@ export function evaluateRouth(
     specialCaseBanners: paramTable.specialCaseBanners,
     stabilityVerdict: 'parametric',
     kStabilityRange: kAnalysis.kStabilityRange,
+    regionHalfLines: kAnalysis.regionHalfLines,
     ...(kAnalysis.minInstabilityRange ? { minInstabilityRange: kAnalysis.minInstabilityRange } : {}),
     steps: [necessaryStep, tableStep, verdictStep],
   };

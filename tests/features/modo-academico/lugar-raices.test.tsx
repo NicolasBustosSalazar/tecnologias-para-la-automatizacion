@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../../src/App';
@@ -288,5 +288,40 @@ describe('Lugar Geométrico de las Raíces UI (RF-16..RF-20, CU-09, CT-08, CT-10
       const serialized = serializeSvgElement(svg);
       expect(serialized.ok).toBe(true);
     }
+  });
+
+  it('regresión AUD-MA-04 (RF-18, RF-19): despliega multiplicidad ×2 y factor k_mónico en Reglas 6 y 7 para G(s)H(s) = 2K/(s+2)^2', async () => {
+    const user = userEvent.setup();
+    await openLugarRaices(user);
+
+    act(() => {
+      useControlStore.getState().setActiveSystem({
+        projectId: 'test-aud-ma-04',
+        projectName: 'Polo doble escalado',
+        inputOrigin: 'direct',
+        directInputMode: 'GH_open_loop',
+        G: { num: [1], den: [1, 4, 4], hasSymbolicK: true, kMultiplier: 2 },
+        gainK: 1,
+        inputSignal: 'step',
+      });
+    });
+
+    const stepsRegion = screen.getByRole('region', {
+      name: /Desarrollo paso a paso de las 7 Reglas del LGR/i,
+    });
+    await user.click(within(stepsRegion).getByRole('button', { name: /Ver todo desarrollado/i }));
+
+    const rule6Controls = within(stepsRegion).getByRole('region', {
+      name: /Controles de punto de prueba s1 \(Regla 6\)/i,
+    });
+    expect(rule6Controls).toHaveTextContent(/×2/);
+
+    const rule7Region = within(stepsRegion).getByRole('region', {
+      name: /Verificación geométrica de distancias \(Regla 7\)/i,
+    });
+    expect(rule7Region).toHaveTextContent(/×2/);
+    expect(rule7Region).toHaveTextContent(/0,5/);
+    expect(rule7Region).toHaveTextContent(/mónico/i);
+    expect(stepsRegion.querySelectorAll('.katex-error')).toHaveLength(0);
   });
 });

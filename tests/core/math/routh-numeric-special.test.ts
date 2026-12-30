@@ -271,4 +271,18 @@ describe('Motor Routh-Hurwitz numérico, condiciones necesarias, casos especiale
       evaluateRouth([linear(1), linear(6), linear(12), linear(0, 1)], { axisShiftSigma: 1 })
     ).toThrow(MathParserError);
   });
+
+  it('regresión AUD-MA-02 / AUD-MA-01: expone firstColLimitSign en TP6-Ej8a (Caso 1 ε→0⁺) y regionHalfLines en modo paramétrico', () => {
+    const ej8a = evaluateRouth([1, 1, 3, 3, 10], { decimals: 3 });
+    expect(ej8a.signChanges).toBe(2);
+    expect(ej8a.rows.map((r) => r.firstColLimitSign)).toEqual([1, 1, 1, -1, 1]);
+    expect(ej8a.rows[3]?.power).toBe(1);
+    expect(ej8a.rows[3]?.numericFirstCol).toBeUndefined();
+    expect(ej8a.rows[3]?.firstColLimitSign).toBe(-1);
+
+    // CT-04 paramétrico expone regionHalfLines directamente desde evaluateRouth sin recomputar
+    const ct04 = evaluateRouth([linear(1), linear(6), linear(12), linear(0, 1)], { decimals: 2 });
+    expect(ct04.regionHalfLines).toBeDefined();
+    expect(ct04.regionHalfLines!.length).toBeGreaterThanOrEqual(2);
+  });
 });

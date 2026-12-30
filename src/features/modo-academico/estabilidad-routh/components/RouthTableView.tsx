@@ -18,6 +18,9 @@ interface SelectedCellCoord {
 }
 
 function getNumericSign(row: RouthRow): -1 | 0 | 1 {
+  if (row.firstColLimitSign !== undefined && row.firstColLimitSign !== 0) {
+    return row.firstColLimitSign;
+  }
   if (row.replacedWithEpsilon) {
     return 1;
   }
@@ -186,16 +189,23 @@ export function RouthTableView({
                     <td className="border-r border-[var(--surface-outline-subtle)] px-2.5 py-2 text-center">
                       <div className="flex flex-col items-center gap-0.5">
                         {signInfo.sign !== 0 ? (
-                          <span
-                            className={`inline-flex h-5 w-5 items-center justify-center rounded-full font-mono text-xs font-bold ${
-                              signInfo.sign > 0
-                                ? 'bg-emerald-100 text-emerald-900'
-                                : 'bg-red-100 text-red-900'
-                            }`}
-                            aria-label={signInfo.sign > 0 ? 'Signo positivo' : 'Signo negativo'}
-                          >
-                            {signInfo.sign > 0 ? '+' : '−'}
-                          </span>
+                          <>
+                            <span
+                              className={`inline-flex h-5 w-5 items-center justify-center rounded-full font-mono text-xs font-bold ${
+                                signInfo.sign > 0
+                                  ? 'bg-emerald-100 text-emerald-900'
+                                  : 'bg-red-100 text-red-900'
+                              }`}
+                              aria-label={signInfo.sign > 0 ? 'Signo positivo' : 'Signo negativo'}
+                            >
+                              {signInfo.sign > 0 ? '+' : '−'}
+                            </span>
+                            {row.numericFirstCol === undefined && !row.replacedWithEpsilon && (
+                              <span className="font-mono text-[10px] text-[var(--on-surface-muted)]">
+                                ε→0⁺
+                              </span>
+                            )}
+                          </>
                         ) : (
                           <span className="font-mono text-[11px] text-[var(--on-surface-muted)]">
                             ε→0⁺

@@ -32,6 +32,8 @@ export interface GainSliderSyncPanelProps {
   closedLoopPoles: readonly Complex[];
   decimals: 2 | 3;
   testPointK?: number;
+  /** Resultado TIL precalculado por el padre (ej. ModoIntegradorModule) para evitar doble cómputo (RNF-01) */
+  precomputedTil?: ResiduesResult | null;
   onChangeGainK: (nextK: number) => void;
 }
 
@@ -193,6 +195,7 @@ export function GainSliderSyncPanel({
   closedLoopPoles,
   decimals,
   testPointK,
+  precomputedTil,
   onChangeGainK,
 }: GainSliderSyncPanelProps) {
   const { max: sliderMax, step: sliderStep } = useMemo(
@@ -251,10 +254,13 @@ export function GainSliderSyncPanel({
     }
 
     try {
-      const til = computeResiduesAndTil(numericP, inputSignal, {
-        decimals,
-        semanticColors: false,
-      });
+      const til =
+        !assumedUnityH && precomputedTil
+          ? precomputedTil
+          : computeResiduesAndTil(numericP, inputSignal, {
+              decimals,
+              semanticColors: false,
+            });
       const horizon = computeSyncHorizon(closedLoopPoles);
       const samples: TimeSample[] = [];
       for (let i = 0; i <= SAMPLE_COUNT; i += 1) {
@@ -274,7 +280,16 @@ export function GainSliderSyncPanel({
             : 'No se pudo evaluar la respuesta temporal y(t) para el valor actual de K.',
       };
     }
-  }, [closedLoopPEvaluated, directInputMode, openLoopGH, gainK, inputSignal, decimals, closedLoopPoles]);
+  }, [
+    closedLoopPEvaluated,
+    directInputMode,
+    openLoopGH,
+    gainK,
+    inputSignal,
+    decimals,
+    closedLoopPoles,
+    precomputedTil,
+  ]);
 
   const quickJumpTargets = useMemo(() => {
     const items: Array<{ label: string; k: number }> = [{ label: 'K = 0', k: 0 }];

@@ -13,13 +13,10 @@ import {
   hasSymbolicKInPolynomial,
 } from '../../../core/math/polynomial/parametric';
 import { findPolynomialRoots } from '../../../core/math/polynomial/roots';
-import {
-  analyzeParametricKIntervals,
-  buildParametricRouthTable,
-  evaluateRouth,
-} from '../../../core/math/routh';
+import { evaluateRouth } from '../../../core/math/routh';
 import type {
   HalfLineInterval,
+  ParametricPolynomial,
   PoleOrZero,
   RealPolynomial,
   RouthResult,
@@ -125,74 +122,54 @@ export function EstabilidadRouthModule() {
   const showAllSteps = useControlStore((state) => state.ui.showAllSteps);
   const toggleShowAllSteps = useControlStore((state) => state.toggleShowAllSteps);
 
-  const systemKey = useMemo(() => {
-    if (!characteristicPoly) {
-      return `${projectId}:empty`;
-    }
-    const sig = characteristicPoly.map((c) => `${c.constant}:${c.kCoeff}`).join('|');
-    return `${projectId}:${sig}:K=${gainK}`;
-  }, [projectId, characteristicPoly, gainK]);
+  // Clave estructural estable del polinomio característico: mover K no recomputa Routh ni reinicia AxisShiftPanel (RNF-01, RF-15)
+  const charPolyKey = characteristicPoly
+    ? characteristicPoly.map((c) => `${c.constant}:${c.kCoeff}`).join('|')
+    : '';
 
-  const computeState = useMemo<RouthComputeState>(() => {
-    if (!characteristicPoly || characteristicPoly.length < 2) {
+  const stableCharacteristicPoly = useMemo<ParametricPolynomial | undefined>(() => {
+    if (!charPolyKey) {
+      return undefined;
+    }
+    return charPolyKey.split('|').map((entry) => {
+      const [constantStr, kCoeffStr] = entry.split(':');
+      return { constant: Number(constantStr), kCoeff: Number(kCoeffStr) };
+    });
+  }, [charPolyKey]);
+
+  const systemKey = charPolyKey ? `${projectId}:${charPolyKey}` : `${projectId}:empty`;
+
+  const routhCore = useMemo<
+    | { status: 'missing-q' }
+    | { status: 'error'; message: string }
+    | {
+        status: 'ready';
+        result: RouthResult;
+        hasSymbolicK: boolean;
+        regionHalfLines: HalfLineInterval[];
+        qLatex: string;
+      }
+  >(() => {
+    if (!stableCharacteristicPoly || stableCharacteristicPoly.length < 2) {
       return { status: 'missing-q' };
     }
     try {
-      const hasSymbolicK = hasSymbolicKInPolynomial(characteristicPoly);
-      const result = evaluateRouth(characteristicPoly, {
+      const hasSymbolicK = hasSymbolicKInPolynomial(stableCharacteristicPoly);
+      const result = evaluateRouth(stableCharacteristicPoly, {
         decimals: displayDecimals,
         semanticColors: true,
       });
-      const qLatex = `q(s) = ${formatParametricPolynomialLatex(characteristicPoly, {
+      const qLatex = `q(s) = ${formatParametricPolynomialLatex(stableCharacteristicPoly, {
         decimals: displayDecimals,
         semanticColors: true,
       })} = 0`;
-
-      let numericPoly: RealPolynomial | undefined;
-      try {
-        const evaluated = hasSymbolicK
-          ? evaluateParametricPolynomial(characteristicPoly, gainK)
-          : normalizePolynomial(characteristicPoly.map((c) => c.constant));
-        if (evaluated.length >= 2) {
-          numericPoly = evaluated;
-        }
-      } catch {
-        numericPoly = undefined;
-      }
-
-      let poles: PoleOrZero[] = [];
-      if (numericPoly) {
-        try {
-          poles = findPolynomialRoots(numericPoly, { kind: 'pole' });
-        } catch {
-          poles = [];
-        }
-      }
-
-      let regionHalfLines: HalfLineInterval[] = [];
-      if (hasSymbolicK) {
-        if (result.minInstabilityRange?.halfLines) {
-          regionHalfLines = result.minInstabilityRange.halfLines;
-        } else {
-          const paramTable = buildParametricRouthTable(characteristicPoly, {
-            decimals: displayDecimals,
-            semanticColors: true,
-          });
-          regionHalfLines = analyzeParametricKIntervals(
-            characteristicPoly,
-            paramTable.firstColumnRationals,
-            paramTable.hasStructuralSpecialCase,
-            { decimals: displayDecimals }
-          ).regionHalfLines;
-        }
-      }
-
+      const regionHalfLines = hasSymbolicK
+        ? (result.regionHalfLines ?? result.minInstabilityRange?.halfLines ?? [])
+        : [];
       return {
         status: 'ready',
         result,
         hasSymbolicK,
-        numericPoly,
-        poles,
         regionHalfLines,
         qLatex,
       };
@@ -205,7 +182,47 @@ export function EstabilidadRouthModule() {
             : 'No se pudo evaluar el criterio de Routh-Hurwitz para el polinomio característico activo.',
       };
     }
-  }, [characteristicPoly, gainK, displayDecimals]);
+  }, [stableCharacteristicPoly, displayDecimals]);
+
+  const effectiveGainK = routhCore.status === 'ready' && routhCore.hasSymbolicK ? gainK : 0;
+
+  const evaluatedAtK = useMemo<{ numericPoly?: RealPolynomial; poles: PoleOrZero[] }>(() => {
+    if (routhCore.status !== 'ready' || !stableCharacteristicPoly) {
+      return { poles: [] };
+    }
+    let numericPoly: RealPolynomial | undefined;
+    try {
+      const evaluated = routhCore.hasSymbolicK
+        ? evaluateParametricPolynomial(stableCharacteristicPoly, effectiveGainK)
+        : normalizePolynomial(stableCharacteristicPoly.map((c) => c.constant));
+      if (evaluated.length >= 2) {
+        numericPoly = evaluated;
+      }
+    } catch {
+      numericPoly = undefined;
+    }
+
+    let poles: PoleOrZero[] = [];
+    if (numericPoly) {
+      try {
+        poles = findPolynomialRoots(numericPoly, { kind: 'pole' });
+      } catch {
+        poles = [];
+      }
+    }
+    return { numericPoly, poles };
+  }, [routhCore, stableCharacteristicPoly, effectiveGainK]);
+
+  const computeState = useMemo<RouthComputeState>(() => {
+    if (routhCore.status !== 'ready') {
+      return routhCore;
+    }
+    return {
+      ...routhCore,
+      numericPoly: evaluatedAtK.numericPoly,
+      poles: evaluatedAtK.poles,
+    };
+  }, [routhCore, evaluatedAtK]);
 
   const stepItems = useMemo<StepViewItem[]>(() => {
     if (computeState.status !== 'ready') {

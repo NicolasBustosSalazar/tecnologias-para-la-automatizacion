@@ -361,17 +361,29 @@ export function computeRootLocus(
   let step7Summary: string;
   if (testPointEvaluation?.belongsToLocus) {
     const kDistLatex = formatLatexNumber(testPointEvaluation.kByDistances!, decimals);
+    const formatDistTerm = (length: number, multiplicity: number): string => {
+      const base = formatLatexNumber(length, decimals);
+      return multiplicity > 1 ? `${base}^{${multiplicity}}` : base;
+    };
     const poleLens = testPointEvaluation.vectors
       .filter((v) => !v.isZero)
-      .map((v) => formatLatexNumber(v.length, decimals));
+      .map((v) => formatDistTerm(v.length, v.multiplicity!));
     const zeroLens = testPointEvaluation.vectors
       .filter((v) => v.isZero)
-      .map((v) => formatLatexNumber(v.length, decimals));
+      .map((v) => formatDistTerm(v.length, v.multiplicity!));
     const numDistLatex = poleLens.join(' \\cdot ');
     const denDistLatex = zeroLens.length > 0 ? zeroLens.join(' \\cdot ') : '1';
-    step7LatexBlocks.push(
-      `K = \\frac{\\prod d_{\\text{polos}}}{\\prod d_{\\text{ceros}}} \\implies K_{\\text{distancias}} = ${kDistLatex} \\quad \\left(d_p: ${numDistLatex};\\; d_z: ${denDistLatex}\\right)`
-    );
+    const hasNonUnitMonic = Math.abs(normalized.monicGainFactor - 1) > 1e-9;
+    if (hasNonUnitMonic) {
+      const monicLatex = formatLatexNumber(normalized.monicGainFactor, decimals);
+      step7LatexBlocks.push(
+        `K = \\frac{\\prod d_{\\text{polos}}}{k_{\\text{mónico}} \\cdot \\prod d_{\\text{ceros}}} \\implies K_{\\text{distancias}} = ${kDistLatex} \\quad \\left(d_p: ${numDistLatex};\\; d_z: ${denDistLatex};\\; k_{\\text{mónico}} = ${monicLatex}\\right)`
+      );
+    } else {
+      step7LatexBlocks.push(
+        `K = \\frac{\\prod d_{\\text{polos}}}{\\prod d_{\\text{ceros}}} \\implies K_{\\text{distancias}} = ${kDistLatex} \\quad \\left(d_p: ${numDistLatex};\\; d_z: ${denDistLatex}\\right)`
+      );
+    }
     step7Summary = `La verificación geométrica por producto de distancias corrobora K = ${formatNumberPlainEs(
       testPointEvaluation.kByDistances!,
       decimals

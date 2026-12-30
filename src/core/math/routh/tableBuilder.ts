@@ -357,8 +357,9 @@ export function buildNumericRouthTable(
   // Contar cambios de signo en la primera columna tomando el límite exacto ε -> 0+
   let signChanges = 0;
   let prevSign: -1 | 0 | 1 = 0;
-  for (const rowValues of matrix) {
-    const currentSign = signNearZeroPositive(rowValues[0]!);
+  for (let i = 0; i < matrix.length; i += 1) {
+    const currentSign = signNearZeroPositive(matrix[i]![0]!);
+    rows[i]!.firstColLimitSign = currentSign;
     if (prevSign !== 0 && currentSign !== prevSign) {
       signChanges += 1;
     }

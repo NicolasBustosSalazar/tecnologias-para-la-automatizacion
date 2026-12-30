@@ -348,6 +348,27 @@ describe('Lugar de las Raíces — Reglas 1 a 7 y validaciones (RF-16..RF-19, CT
     };
     const resOrd3NoCross = computeRootLocus(ghOrder3NoCross);
     expect(resOrd3NoCross.jwCrossings.applicable).toBe(false);
+
+    // 7) Regresión AUD-MA-04: polo múltiple r = 2 y factor monicGainFactor != 1 reflejados en Reglas 6 y 7
+    const ghDoublePoleScaled: RationalFunction = {
+      num: [1],
+      den: [1, 4, 4], // (s+2)^2
+      hasSymbolicK: true,
+      kMultiplier: 2, // k_mónico = 2
+    };
+    const resDoubleScaled = computeRootLocus(ghDoublePoleScaled, {
+      decimals: 2,
+      testPoint: { re: -2, im: 1 },
+    });
+    expect(resDoubleScaled.testPointEvaluation?.belongsToLocus).toBe(true);
+    expect(resDoubleScaled.testPointEvaluation?.monicGainFactor).toBeCloseTo(2, 6);
+    expect(resDoubleScaled.testPointEvaluation?.vectors[0]?.multiplicity).toBe(2);
+    expect(resDoubleScaled.testPointEvaluation?.kByMagnitude).toBeCloseTo(0.5, 6);
+    expect(resDoubleScaled.testPointEvaluation?.kByDistances).toBeCloseTo(0.5, 6);
+    const step7ScaledLatex = resDoubleScaled.steps[6]!.latexBlocks[0]!;
+    expect(step7ScaledLatex).toContain('^{2}');
+    expect(step7ScaledLatex).toContain('k_{\\text{mónico}} = 2');
+    assertValidKatexStrict(step7ScaledLatex);
     expect(resOrd3NoCross.jwCrossings.points).toHaveLength(0);
 
     // 7) Sistema puramente par (todo sobre jω): K/(s^2 + 4) -> E(u) === 0

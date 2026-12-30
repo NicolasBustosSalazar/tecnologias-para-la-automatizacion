@@ -37,11 +37,7 @@ import {
   validateOpenLoopForRootLocus,
   type NormalizedRootLocusInput,
 } from '../../../core/math/root-locus';
-import {
-  analyzeParametricKIntervals,
-  buildParametricRouthTable,
-  evaluateRouth,
-} from '../../../core/math/routh';
+import { evaluateRouth } from '../../../core/math/routh';
 import { formatNumberPlainEs } from '../../../core/math/routh/tableBuilder';
 import {
   analyzeTransientResponse,
@@ -53,6 +49,7 @@ import {
   type BlockReductionResult,
   type Complex,
   type HalfLineInterval,
+  type ParametricPolynomial,
   type RationalFunction,
   type RealPolynomial,
   type ResiduesResult,
@@ -445,6 +442,43 @@ export function ModoIntegradorModule() {
   const closedLoopPEvaluated = radiography.closedLoopPEvaluated;
   const characteristicPoly = radiography.characteristicPoly;
 
+  // Claves estructurales estables para Routh y LGR: mover el slider K no recomputa Routh ni LGR (RNF-01)
+  const charPolyKey = characteristicPoly
+    ? characteristicPoly.map((c) => `${c.constant}:${c.kCoeff}`).join('|')
+    : '';
+
+  const stableCharacteristicPoly = useMemo<ParametricPolynomial | undefined>(() => {
+    if (!charPolyKey) {
+      return undefined;
+    }
+    return charPolyKey.split('|').map((entry) => {
+      const [constantStr, kCoeffStr] = entry.split(':');
+      return { constant: Number(constantStr), kCoeff: Number(kCoeffStr) };
+    });
+  }, [charPolyKey]);
+
+  const openLoopKey = openLoopGH
+    ? JSON.stringify([
+        openLoopGH.num,
+        openLoopGH.den,
+        openLoopGH.hasSymbolicK,
+        openLoopGH.kMultiplier,
+      ])
+    : '';
+
+  const stableOpenLoopGH = useMemo<RationalFunction | undefined>(() => {
+    if (!openLoopKey) {
+      return undefined;
+    }
+    const [num, den, hasSymbolicK, kMultiplier] = JSON.parse(openLoopKey) as [
+      number[],
+      number[],
+      boolean,
+      number,
+    ];
+    return { num, den, hasSymbolicK, kMultiplier };
+  }, [openLoopKey]);
+
   // Clave estructural estable (no muta al arrastrar el slider de K -> RNF-01)
   const structuralKey = useMemo(
     () =>
@@ -509,7 +543,7 @@ export function ModoIntegradorModule() {
     return { diagram, hasCustomDiagram, reduction, gLatex, hLatex };
   }, [openLoopG, openLoopH, blockDiagram, extraParams, displayDecimals]);
 
-  // --- ETAPA 3: Routh-Hurwitz (memoizado por polinomio característico estructural) ---
+  // --- ETAPA 3: Routh-Hurwitz (memoizado por polinomio característico estructural estable -> RNF-01) ---
   const routhData = useMemo<{
     status: 'ready';
     result: RouthResult;
@@ -517,36 +551,22 @@ export function ModoIntegradorModule() {
     regionHalfLines: HalfLineInterval[];
     qLatex: string;
   } | { status: 'error'; message: string } | null>(() => {
-    if (!characteristicPoly || characteristicPoly.length < 2) {
+    if (!stableCharacteristicPoly || stableCharacteristicPoly.length < 2) {
       return null;
     }
     try {
-      const hasSymbolicK = hasSymbolicKInPolynomial(characteristicPoly);
-      const result = evaluateRouth(characteristicPoly, {
+      const hasSymbolicK = hasSymbolicKInPolynomial(stableCharacteristicPoly);
+      const result = evaluateRouth(stableCharacteristicPoly, {
         decimals: displayDecimals,
         semanticColors: true,
       });
-      const qLatex = `q(s) = ${formatParametricPolynomialLatex(characteristicPoly, {
+      const qLatex = `q(s) = ${formatParametricPolynomialLatex(stableCharacteristicPoly, {
         decimals: displayDecimals,
         semanticColors: true,
       })} = 0`;
-      let regionHalfLines: HalfLineInterval[] = [];
-      if (hasSymbolicK) {
-        if (result.minInstabilityRange?.halfLines) {
-          regionHalfLines = result.minInstabilityRange.halfLines;
-        } else {
-          const paramTable = buildParametricRouthTable(characteristicPoly, {
-            decimals: displayDecimals,
-            semanticColors: true,
-          });
-          regionHalfLines = analyzeParametricKIntervals(
-            characteristicPoly,
-            paramTable.firstColumnRationals,
-            paramTable.hasStructuralSpecialCase,
-            { decimals: displayDecimals }
-          ).regionHalfLines;
-        }
-      }
+      const regionHalfLines = hasSymbolicK
+        ? (result.regionHalfLines ?? result.minInstabilityRange?.halfLines ?? [])
+        : [];
       return { status: 'ready', result, hasSymbolicK, regionHalfLines, qLatex };
     } catch (err) {
       return {
@@ -557,24 +577,24 @@ export function ModoIntegradorModule() {
             : 'No se pudo evaluar el criterio de Routh-Hurwitz para el sistema activo.',
       };
     }
-  }, [characteristicPoly, displayDecimals]);
+  }, [stableCharacteristicPoly, displayDecimals]);
 
   // Polinomio numérico evaluado en K activo (para Desplazamiento de Eje RF-15)
   const numericPolyAtK = useMemo<RealPolynomial | undefined>(() => {
-    if (!characteristicPoly || characteristicPoly.length < 2) {
+    if (!stableCharacteristicPoly || stableCharacteristicPoly.length < 2) {
       return undefined;
     }
     try {
-      const evaluated = hasSymbolicKInPolynomial(characteristicPoly)
-        ? evaluateParametricPolynomial(characteristicPoly, gainK)
-        : normalizePolynomial(characteristicPoly.map((c) => c.constant));
+      const evaluated = hasSymbolicKInPolynomial(stableCharacteristicPoly)
+        ? evaluateParametricPolynomial(stableCharacteristicPoly, gainK)
+        : normalizePolynomial(stableCharacteristicPoly.map((c) => c.constant));
       return evaluated.length >= 2 ? evaluated : undefined;
     } catch {
       return undefined;
     }
-  }, [characteristicPoly, gainK]);
+  }, [stableCharacteristicPoly, gainK]);
 
-  // --- ETAPA 4: Lugar Geométrico de las Raíces (7 Reglas, memoizado por G(s)H(s)) ---
+  // --- ETAPA 4: Lugar Geométrico de las Raíces (7 Reglas, memoizado por G(s)H(s) estable -> RNF-01) ---
   const lgrData = useMemo<
     | {
         status: 'ready';
@@ -585,12 +605,12 @@ export function ModoIntegradorModule() {
     | { status: 'unavailable'; message: string }
     | null
   >(() => {
-    if (!openLoopGH) {
+    if (!stableOpenLoopGH) {
       return null;
     }
     try {
-      const normalized = validateOpenLoopForRootLocus(openLoopGH);
-      const result = computeRootLocus(openLoopGH, {
+      const normalized = validateOpenLoopForRootLocus(stableOpenLoopGH);
+      const result = computeRootLocus(stableOpenLoopGH, {
         decimals: displayDecimals,
         semanticColors: true,
         autoSuggestTestPoint: true,
@@ -605,7 +625,7 @@ export function ModoIntegradorModule() {
             : 'El Lugar Geométrico de las Raíces requiere ganancia simbólica K positiva en G(s)H(s).',
       };
     }
-  }, [openLoopGH, displayDecimals]);
+  }, [stableOpenLoopGH, displayDecimals]);
 
   const activeTestPointEvaluation = useMemo<TestPointEvaluation | undefined>(() => {
     if (lgrData?.status !== 'ready') {
@@ -652,8 +672,8 @@ export function ModoIntegradorModule() {
       const result = analyzeTransientResponse(
         {
           closedLoopP: closedLoopPEvaluated,
-          openLoopGH,
-          characteristicPoly,
+          openLoopGH: stableOpenLoopGH,
+          characteristicPoly: stableCharacteristicPoly,
           gainK,
         },
         {
@@ -672,7 +692,14 @@ export function ModoIntegradorModule() {
             : 'No se pudo analizar la respuesta transitoria del sistema activo.',
       };
     }
-  }, [closedLoopPEvaluated, openLoopGH, characteristicPoly, gainK, customBandPercent, displayDecimals]);
+  }, [
+    closedLoopPEvaluated,
+    stableOpenLoopGH,
+    stableCharacteristicPoly,
+    gainK,
+    customBandPercent,
+    displayDecimals,
+  ]);
 
   const tilData = useMemo<ResiduesResult | null>(() => {
     if (!closedLoopPEvaluated) {
@@ -765,13 +792,15 @@ export function ModoIntegradorModule() {
       if (!openLoopG) {
         return;
       }
-      const { radiography: _omitted, ...projectBase } = activeSystem;
-      void _omitted;
       setActiveSystem({
-        ...projectBase,
+        projectId: activeSystem.projectId,
+        projectName: activeSystem.projectName,
+        inputOrigin: 'direct',
         directInputMode: 'G_and_H',
         G: openLoopG,
         H: { num: [nextH], den: [1], hasSymbolicK: false, kMultiplier: 1 },
+        gainK: activeSystem.gainK,
+        inputSignal: activeSystem.inputSignal,
       });
     },
     [activeSystem, openLoopG, setActiveSystem]
@@ -872,22 +901,102 @@ export function ModoIntegradorModule() {
     return ALL_LGR_RULES.filter((r) => r <= selectedLgrRule);
   }, [showAllSteps, selectedLgrRule]);
 
-  const routhSystemKey = `${structuralKey}:K=${gainK}`;
-
-  // --- Construcción de las 6 etapas encadenadas del flujo TP8 (RF-25, CU-12) ---
-  const stepItems = useMemo<StepViewItem[]>(() => {
-    if (!blocksData || !openLoopG || !openLoopH) {
-      return [];
+  // Bloque estático de Etapa 3 (independiente de gainK -> evita re-render KaTeX/tabla en slider K, RNF-01)
+  const routhStaticSection = useMemo(() => {
+    if (routhData?.status !== 'ready') {
+      return null;
     }
+    return (
+      <>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0 flex-1 overflow-x-auto rounded-lg border border-amber-200/80 bg-amber-50/45 px-3.5 py-2">
+            <KatexFormula displayMode expression={routhData.qLatex} />
+          </div>
+          <HelpTrigger topicId="routh-hurwitz" align="right" />
+        </div>
 
-    const hasSymbolicK = Boolean(
-      openLoopGH?.hasSymbolicK ||
-        closedLoopP?.hasSymbolicK ||
-        (characteristicPoly && hasSymbolicKInPolynomial(characteristicPoly))
+        {/* Checklist de condiciones necesarias (RF-12) */}
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          {[
+            {
+              label: 'Coeficientes reales',
+              ok: routhData.result.necessaryConditions.allReal,
+            },
+            {
+              label: 'Mismo signo',
+              ok: routhData.result.necessaryConditions.sameSign,
+            },
+            {
+              label: 'Polinomio completo',
+              ok: routhData.result.necessaryConditions.complete,
+            },
+          ].map((item) => (
+            <div
+              key={item.label}
+              className={`flex items-center justify-between rounded-lg border px-3 py-2 text-xs ${
+                item.ok
+                  ? 'border-emerald-200 bg-emerald-50/60 text-emerald-950'
+                  : 'border-red-300 bg-red-50/75 text-red-950'
+              }`}
+            >
+              <span className="font-semibold">{item.label}</span>
+              <span
+                className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                  item.ok ? 'bg-emerald-200 text-emerald-950' : 'bg-red-200 text-red-950'
+                }`}
+              >
+                {item.ok ? 'Cumple' : 'No cumple'}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* Carteles obligatorios de Casos Especiales (RF-14) */}
+        {routhData.result.specialCaseBanners.length > 0 && (
+          <div className="space-y-3">
+            {routhData.result.specialCaseBanners.map((banner, idx) => {
+              const allZeroTotal = routhData.result.specialCaseBanners.filter(
+                (b) => b.type === 'all-zero-row'
+              ).length;
+              const occurrenceIndex =
+                banner.type === 'all-zero-row'
+                  ? routhData.result.specialCaseBanners
+                      .slice(0, idx + 1)
+                      .filter((b) => b.type === 'all-zero-row').length
+                  : undefined;
+              return (
+                <RouthSpecialCaseBannerCard
+                  key={`int-routh-banner-${banner.type}-${banner.rowPower}-${idx}`}
+                  banner={banner}
+                  variable="s"
+                  decimals={displayDecimals}
+                  occurrenceIndex={occurrenceIndex}
+                  totalOccurrences={banner.type === 'all-zero-row' ? allZeroTotal : undefined}
+                />
+              );
+            })}
+          </div>
+        )}
+
+        {/* Tabla interactiva de Routh-Hurwitz (RF-13) */}
+        <RouthTableView
+          rows={routhData.result.rows}
+          signChanges={routhData.result.signChanges}
+          variable="s"
+          isParametric={routhData.hasSymbolicK}
+          title="Tabla de Routh-Hurwitz"
+          helpTopicId="routh-hurwitz"
+        />
+      </>
     );
+  }, [routhData, displayDecimals]);
 
-    // ETAPA 1: Bloques y Reducción Canónica
-    const stage1Content = (
+  // Bloque estático de Etapa 1 (independiente de gainK -> evita re-render al mover slider K, RNF-01)
+  const stage1Content = useMemo(() => {
+    if (!blocksData) {
+      return null;
+    }
+    return (
       <div data-integrator-stage="blocks" className="space-y-4">
         <CanonicalFeedbackSchematic
           gLatex={blocksData.gLatex}
@@ -972,6 +1081,91 @@ export function ModoIntegradorModule() {
         )}
       </div>
     );
+  }, [blocksData, setActiveModule]);
+
+  // Columna de pasos LGR (independiente de gainK -> evita re-render KaTeX de las 7 reglas al mover K, RNF-01)
+  const lgrStepsColumn = useMemo(() => {
+    if (lgrData?.status !== 'ready') {
+      return null;
+    }
+    return (
+      <div className="min-w-0 space-y-3">
+        {lgrData.result.steps
+          .filter((_, idx) => visibleLgrRules.includes((idx + 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7))
+          .map((step) => {
+            if (step.id === 'lgr-rule-6') {
+              return (
+                <div key={step.id} className="space-y-2">
+                  <h4 className="text-xs font-bold text-[var(--on-surface)]">{step.title}</h4>
+                  <TestPointControls
+                    viewMode="rule-6"
+                    evaluation={activeTestPointEvaluation}
+                    decimals={displayDecimals}
+                    onEvaluateFreePoint={handleEvaluateFreePoint}
+                    onSuggestValidPoint={handleSuggestValidPoint}
+                    onApplyGainK={setGainK}
+                  />
+                </div>
+              );
+            }
+            if (step.id === 'lgr-rule-7') {
+              return (
+                <div key={step.id} className="space-y-2">
+                  <h4 className="text-xs font-bold text-[var(--on-surface)]">{step.title}</h4>
+                  <TestPointControls
+                    viewMode="rule-7"
+                    evaluation={activeTestPointEvaluation}
+                    decimals={displayDecimals}
+                    onEvaluateFreePoint={handleEvaluateFreePoint}
+                    onSuggestValidPoint={handleSuggestValidPoint}
+                    onApplyGainK={setGainK}
+                  />
+                </div>
+              );
+            }
+            return (
+              <div
+                key={step.id}
+                className="integrator-print-card rounded-lg border border-[var(--surface-outline-subtle)] bg-[var(--surface-canvas)] p-3"
+              >
+                <h4 className="text-xs font-bold text-[var(--on-surface)]">{step.title}</h4>
+                <p className="mt-0.5 text-xs text-[var(--on-surface-muted)]">{step.summary}</p>
+                <div className="mt-2 space-y-1.5">
+                  {step.latexBlocks.map((expr, bIdx) => (
+                    <div
+                      key={`${step.id}-eq-${bIdx}`}
+                      className="overflow-x-auto rounded-md border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5"
+                    >
+                      <KatexFormula displayMode expression={expr} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+      </div>
+    );
+  }, [
+    lgrData,
+    visibleLgrRules,
+    activeTestPointEvaluation,
+    displayDecimals,
+    handleEvaluateFreePoint,
+    handleSuggestValidPoint,
+    setGainK,
+  ]);
+
+  // --- Construcción de las 6 etapas encadenadas del flujo TP8 (RF-25, CU-12) ---
+  const stepItems = useMemo<StepViewItem[]>(() => {
+    if (!blocksData || !stage1Content || !openLoopG || !openLoopH) {
+      return [];
+    }
+
+    const hasSymbolicK = Boolean(
+      openLoopGH?.hasSymbolicK ||
+        closedLoopP?.hasSymbolicK ||
+        (characteristicPoly && hasSymbolicKInPolynomial(characteristicPoly))
+    );
 
     // ETAPA 2: Radiografía del Sistema
     const stage2Content = (
@@ -992,85 +1186,7 @@ export function ModoIntegradorModule() {
       <div data-integrator-stage="routh" className="space-y-4">
         {routhData?.status === 'ready' ? (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="min-w-0 flex-1 overflow-x-auto rounded-lg border border-amber-200/80 bg-amber-50/45 px-3.5 py-2">
-                <KatexFormula displayMode expression={routhData.qLatex} />
-              </div>
-              <HelpTrigger topicId="routh-hurwitz" align="right" />
-            </div>
-
-            {/* Checklist de condiciones necesarias (RF-12) */}
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              {[
-                {
-                  label: 'Coeficientes reales',
-                  ok: routhData.result.necessaryConditions.allReal,
-                },
-                {
-                  label: 'Mismo signo',
-                  ok: routhData.result.necessaryConditions.sameSign,
-                },
-                {
-                  label: 'Polinomio completo',
-                  ok: routhData.result.necessaryConditions.complete,
-                },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className={`flex items-center justify-between rounded-lg border px-3 py-2 text-xs ${
-                    item.ok
-                      ? 'border-emerald-200 bg-emerald-50/60 text-emerald-950'
-                      : 'border-red-300 bg-red-50/75 text-red-950'
-                  }`}
-                >
-                  <span className="font-semibold">{item.label}</span>
-                  <span
-                    className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
-                      item.ok ? 'bg-emerald-200 text-emerald-950' : 'bg-red-200 text-red-950'
-                    }`}
-                  >
-                    {item.ok ? 'Cumple' : 'No cumple'}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            {/* Carteles obligatorios de Casos Especiales (RF-14) */}
-            {routhData.result.specialCaseBanners.length > 0 && (
-              <div className="space-y-3">
-                {routhData.result.specialCaseBanners.map((banner, idx) => {
-                  const allZeroTotal = routhData.result.specialCaseBanners.filter(
-                    (b) => b.type === 'all-zero-row'
-                  ).length;
-                  const occurrenceIndex =
-                    banner.type === 'all-zero-row'
-                      ? routhData.result.specialCaseBanners
-                          .slice(0, idx + 1)
-                          .filter((b) => b.type === 'all-zero-row').length
-                      : undefined;
-                  return (
-                    <RouthSpecialCaseBannerCard
-                      key={`int-routh-banner-${banner.type}-${banner.rowPower}-${idx}`}
-                      banner={banner}
-                      variable="s"
-                      decimals={displayDecimals}
-                      occurrenceIndex={occurrenceIndex}
-                      totalOccurrences={banner.type === 'all-zero-row' ? allZeroTotal : undefined}
-                    />
-                  );
-                })}
-              </div>
-            )}
-
-            {/* Tabla interactiva de Routh-Hurwitz (RF-13) */}
-            <RouthTableView
-              rows={routhData.result.rows}
-              signChanges={routhData.result.signChanges}
-              variable="s"
-              isParametric={routhData.hasSymbolicK}
-              title="Tabla de Routh-Hurwitz"
-              helpTopicId="routh-hurwitz"
-            />
+            {routhStaticSection}
 
             {/* Intervalos en K y semirrectas (RF-13, SRS Sec. 2.3) */}
             {routhData.hasSymbolicK ? (
@@ -1106,7 +1222,7 @@ export function ModoIntegradorModule() {
               hasSymbolicK={routhData.hasSymbolicK}
               gainK={gainK}
               decimals={displayDecimals}
-              systemKey={routhSystemKey}
+              systemKey={structuralKey}
             />
           </>
         ) : (
@@ -1193,69 +1309,7 @@ export function ModoIntegradorModule() {
 
             <div className="@container">
               <div className="grid grid-cols-1 items-start gap-5 @[40rem]:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] print:block print:space-y-4">
-                <div className="min-w-0 space-y-3">
-                  {lgrData.result.steps
-                    .filter((_, idx) => visibleLgrRules.includes((idx + 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7))
-                    .map((step) => {
-                      if (step.id === 'lgr-rule-6') {
-                        return (
-                          <div key={step.id} className="space-y-2">
-                            <h4 className="text-xs font-bold text-[var(--on-surface)]">
-                              {step.title}
-                            </h4>
-                            <TestPointControls
-                              viewMode="rule-6"
-                              evaluation={activeTestPointEvaluation}
-                              decimals={displayDecimals}
-                              onEvaluateFreePoint={handleEvaluateFreePoint}
-                              onSuggestValidPoint={handleSuggestValidPoint}
-                              onApplyGainK={setGainK}
-                            />
-                          </div>
-                        );
-                      }
-                      if (step.id === 'lgr-rule-7') {
-                        return (
-                          <div key={step.id} className="space-y-2">
-                            <h4 className="text-xs font-bold text-[var(--on-surface)]">
-                              {step.title}
-                            </h4>
-                            <TestPointControls
-                              viewMode="rule-7"
-                              evaluation={activeTestPointEvaluation}
-                              decimals={displayDecimals}
-                              onEvaluateFreePoint={handleEvaluateFreePoint}
-                              onSuggestValidPoint={handleSuggestValidPoint}
-                              onApplyGainK={setGainK}
-                            />
-                          </div>
-                        );
-                      }
-                      return (
-                        <div
-                          key={step.id}
-                          className="integrator-print-card rounded-lg border border-[var(--surface-outline-subtle)] bg-[var(--surface-canvas)] p-3"
-                        >
-                          <h4 className="text-xs font-bold text-[var(--on-surface)]">
-                            {step.title}
-                          </h4>
-                          <p className="mt-0.5 text-xs text-[var(--on-surface-muted)]">
-                            {step.summary}
-                          </p>
-                          <div className="mt-2 space-y-1.5">
-                            {step.latexBlocks.map((expr, bIdx) => (
-                              <div
-                                key={`${step.id}-eq-${bIdx}`}
-                                className="overflow-x-auto rounded-md border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5"
-                              >
-                                <KatexFormula displayMode expression={expr} />
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })}
-                </div>
+                {lgrStepsColumn}
 
                 <div className="min-w-0 @[40rem]:sticky @[40rem]:top-28 print:static">
                   <RootLocusInteractiveCanvas
@@ -1286,6 +1340,7 @@ export function ModoIntegradorModule() {
                   ? activeTestPointEvaluation.kByMagnitude
                   : undefined
               }
+              precomputedTil={tilData}
               onChangeGainK={setGainK}
             />
           </>
@@ -1349,7 +1404,7 @@ export function ModoIntegradorModule() {
             <div className="border-t border-[var(--surface-outline-subtle)] pt-5">
               <InverseDesignPanel
                 modelKey={structuralKey}
-                characteristicPoly={characteristicPoly}
+                characteristicPoly={stableCharacteristicPoly}
                 openLoopG={openLoopG}
                 openLoopH={openLoopH}
                 closedLoopP={closedLoopP}
@@ -1516,16 +1571,19 @@ export function ModoIntegradorModule() {
     ];
   }, [
     blocksData,
+    stage1Content,
     openLoopG,
     openLoopH,
     openLoopGH,
     closedLoopP,
     closedLoopPEvaluated,
     characteristicPoly,
+    stableCharacteristicPoly,
     routhData,
+    routhStaticSection,
     numericPolyAtK,
-    routhSystemKey,
     lgrData,
+    lgrStepsColumn,
     visibleLgrRules,
     selectedLgrRule,
     activeTestPointEvaluation,
@@ -1540,10 +1598,8 @@ export function ModoIntegradorModule() {
     customBandInput,
     customBandError,
     activeSystem.directInputMode,
-    setActiveModule,
     setGainK,
     handleEvaluateFreePoint,
-    handleSuggestValidPoint,
     handleApplyFeedbackH,
     handleJumpToTimeStage,
     handleApplyCustomBand,

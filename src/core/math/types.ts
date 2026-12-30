@@ -332,6 +332,8 @@ export interface RouthRow {
   power: number;
   cells: RouthCell[];
   numericFirstCol?: number;
+  /** Signo exacto de la 1.ª columna en el límite ε → 0⁺ para tablas numéricas (RF-14, CT-07 8a) */
+  firstColLimitSign?: -1 | 0 | 1;
   replacedWithEpsilon?: boolean;
   replacedWithAuxDerivative?: boolean;
 }
@@ -370,6 +372,8 @@ export interface RouthResult {
   signChanges?: number;
   stabilityVerdict: 'stable' | 'marginally-stable' | 'unstable' | 'parametric';
   kStabilityRange?: { analytical: string; physicalPositiveK: string; kCritical?: number };
+  /** Semirrectas de K ordenadas por regiones para evitar recomputar la tabla paramétrica en UI (RF-13, RNF-01) */
+  regionHalfLines?: HalfLineInterval[];
   minInstabilityRange?: {
     analytical: string;
     physicalMinRhpPoles: number;
@@ -391,7 +395,16 @@ export interface TestPointEvaluation {
   belongsToLocus: boolean;
   kByMagnitude?: number;
   kByDistances?: number;
-  vectors: Array<{ from: Complex; to: Complex; length: number; angleDeg: number; isZero: boolean }>;
+  /** Factor de ganancia mónica k_mónico = kMultiplier * n_m / d_n (RF-19) */
+  monicGainFactor?: number;
+  vectors: Array<{
+    from: Complex;
+    to: Complex;
+    length: number;
+    angleDeg: number;
+    isZero: boolean;
+    multiplicity?: number;
+  }>;
 }
 
 export interface RootLocusResult {

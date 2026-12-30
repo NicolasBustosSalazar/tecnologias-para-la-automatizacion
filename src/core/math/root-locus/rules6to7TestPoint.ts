@@ -49,6 +49,7 @@ export function evaluateRootLocusTestPoint(
       length: vec.length,
       angleDeg: vec.angleDeg,
       isZero: true,
+      multiplicity: zero.multiplicity,
     });
     if (vec.length <= SINGULARITY_HIT_TOL) {
       hitsSingularity = true;
@@ -66,6 +67,7 @@ export function evaluateRootLocusTestPoint(
       length: vec.length,
       angleDeg: vec.angleDeg,
       isZero: false,
+      multiplicity: pole.multiplicity,
     });
     if (vec.length <= SINGULARITY_HIT_TOL) {
       hitsSingularity = true;
@@ -81,6 +83,7 @@ export function evaluateRootLocusTestPoint(
       mode,
       angleSumDeg: 0,
       belongsToLocus: false,
+      monicGainFactor: normalized.monicGainFactor,
       vectors,
     };
   }
@@ -95,6 +98,7 @@ export function evaluateRootLocusTestPoint(
       mode,
       angleSumDeg,
       belongsToLocus: false,
+      monicGainFactor: normalized.monicGainFactor,
       vectors,
     };
   }
@@ -116,6 +120,7 @@ export function evaluateRootLocusTestPoint(
     belongsToLocus: true,
     kByMagnitude,
     kByDistances,
+    monicGainFactor: normalized.monicGainFactor,
     vectors,
   };
 }

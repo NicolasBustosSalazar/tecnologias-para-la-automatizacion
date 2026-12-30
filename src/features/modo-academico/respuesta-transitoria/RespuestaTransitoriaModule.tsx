@@ -206,13 +206,15 @@ export function RespuestaTransitoriaModule() {
       if (!openLoopG) {
         return;
       }
-      const { radiography: _omitted, ...projectBase } = activeSystem;
-      void _omitted;
       setActiveSystem({
-        ...projectBase,
+        projectId: activeSystem.projectId,
+        projectName: activeSystem.projectName,
+        inputOrigin: 'direct',
         directInputMode: 'G_and_H',
         G: openLoopG,
         H: { num: [nextH], den: [1], hasSymbolicK: false, kMultiplier: 1 },
+        gainK: activeSystem.gainK,
+        inputSignal: activeSystem.inputSignal,
       });
     },
     [activeSystem, openLoopG, setActiveSystem]

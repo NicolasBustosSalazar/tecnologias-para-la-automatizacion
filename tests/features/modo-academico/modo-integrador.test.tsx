@@ -3,9 +3,16 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../../src/App';
 import { findAllChartSvgs, serializeSvgElement } from '../../../src/core/export/chartExport';
+import * as residuesTilModule from '../../../src/core/math/residues/til';
+import * as rootLocusModule from '../../../src/core/math/root-locus';
+import * as routhModule from '../../../src/core/math/routh';
 import { parseCtrlProjJson } from '../../../src/core/persistence/ctrlprojSchema';
 import { clearPersistedState } from '../../../src/core/persistence/storage';
 import { useControlStore } from '../../../src/store/useControlStore';
+
+vi.mock('../../../src/core/math/routh', { spy: true });
+vi.mock('../../../src/core/math/root-locus', { spy: true });
+vi.mock('../../../src/core/math/residues/til', { spy: true });
 
 async function openModoIntegrador(user: ReturnType<typeof userEvent.setup>) {
   render(<App />);
@@ -309,5 +316,82 @@ describe('Modo Integrador estilo TP8 (RF-25, RF-02, RF-03, RF-31, SUP-03, CU-12,
 
     await user.click(goRouthBtn);
     expect(useControlStore.getState().ui.activeModule).toBe('estabilidad-routh');
+  });
+
+  it('regresión AUD-MA-01 / AUD-MA-03 / AUD-MA-05 (RF-25, RF-24, RF-15, RNF-01): conserva desplazamiento de eje al variar K en TP8-Ej2 y sincroniza Etapa 1 tras aplicar H en TP3-Ej8', async () => {
+    const user = userEvent.setup();
+    await openModoIntegrador(user);
+    await selectPreset(user, /TP8-Ej2/i);
+
+    const stepsRegion = screen.getByRole('region', {
+      name: /Desarrollo encadenado del Modo Integrador/i,
+    });
+    await user.click(within(stepsRegion).getByRole('button', { name: /Ver todo desarrollado/i }));
+
+    // 1) AUD-MA-01: al variar K en TP8-Ej2 no se recomputan Routh ni LGR y TIL se calcula una sola vez (sin duplicación)
+    const routhStage = stepsRegion.querySelector('[data-integrator-stage="routh"]') as HTMLElement;
+    const routhTableElBefore = within(routhStage).getByRole('region', {
+      name: /Tabla de Routh-Hurwitz/i,
+    });
+
+    vi.mocked(routhModule.evaluateRouth).mockClear();
+    vi.mocked(rootLocusModule.computeRootLocus).mockClear();
+    vi.mocked(residuesTilModule.computeResiduesAndTil).mockClear();
+
+    act(() => {
+      useControlStore.getState().setGainK(25);
+    });
+
+    expect(routhModule.evaluateRouth).toHaveBeenCalledTimes(0);
+    expect(rootLocusModule.computeRootLocus).toHaveBeenCalledTimes(0);
+    // 1 en analyzeTransientResponse + 1 en tilData (0 duplicadas en GainSliderSyncPanel gracias a precomputedTil)
+    expect(residuesTilModule.computeResiduesAndTil).toHaveBeenCalledTimes(2);
+    expect(
+      within(routhStage).getByRole('region', { name: /Tabla de Routh-Hurwitz/i })
+    ).toBe(routhTableElBefore);
+
+    // 2) AUD-MA-05: aplicar desplazamiento -1 en Etapa 3 y variar K conserva y recalcula el desplazamiento
+    const shiftRegion = within(routhStage).getByRole('region', { name: /Desplazamiento de eje/i });
+    await user.click(within(shiftRegion).getByRole('button', { name: /Aplicar desplazamiento/i }));
+    expect(within(shiftRegion).getByTestId('axis-shift-between-count')).toBeInTheDocument();
+
+    act(() => {
+      useControlStore.getState().setGainK(30);
+    });
+    expect(within(shiftRegion).getByTestId('axis-shift-between-count')).toBeInTheDocument();
+    expect(shiftRegion.querySelector('[data-splane-element="shifted-axis"]')).not.toBeNull();
+
+    // 3) AUD-MA-03: cargar TP3-Ej8 (diagrama de 7 nodos), aplicar H = 0,9 en Etapa 5 y confirmar Etapa 1 sincronizada
+    act(() => {
+      useControlStore.getState().loadPreset('TP3-Ej8');
+    });
+    const blocksStageBefore = stepsRegion.querySelector(
+      '[data-integrator-stage="blocks"]'
+    ) as HTMLElement;
+    expect(blocksStageBefore).toHaveTextContent(/7 nodos/i);
+
+    const transientStage = stepsRegion.querySelector(
+      '[data-integrator-stage="transient-inverse"]'
+    ) as HTMLElement;
+    const inverseRegion = within(transientStage).getByRole('region', { name: /Diseño Inverso/i });
+    await user.click(
+      within(inverseRegion).getByRole('tab', { name: /Error estacionario nulo/i })
+    );
+    await user.click(
+      within(inverseRegion).getByRole('button', { name: /Despejar realimentación H/i })
+    );
+    await user.click(within(inverseRegion).getByRole('button', { name: /Calcular diseño inverso/i }));
+    await user.click(
+      within(inverseRegion).getByRole('button', { name: /Aplicar al sistema activo/i })
+    );
+
+    expect(useControlStore.getState().activeSystem.blockDiagram).toBeUndefined();
+    expect(useControlStore.getState().activeSystem.sourcePresetId).toBeUndefined();
+    const blocksStageAfter = stepsRegion.querySelector(
+      '[data-integrator-stage="blocks"]'
+    ) as HTMLElement;
+    expect(blocksStageAfter).not.toHaveTextContent(/7 nodos/i);
+    expect(blocksStageAfter).toHaveTextContent(/0,9/);
+    expect(stepsRegion.querySelectorAll('.katex-error')).toHaveLength(0);
   });
 });

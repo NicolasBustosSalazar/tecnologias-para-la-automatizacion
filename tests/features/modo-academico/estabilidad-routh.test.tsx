@@ -1,10 +1,13 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../../src/App';
 import { findAllChartSvgs, serializeSvgElement } from '../../../src/core/export/chartExport';
+import * as routhModule from '../../../src/core/math/routh';
 import { clearPersistedState } from '../../../src/core/persistence/storage';
 import { useControlStore } from '../../../src/store/useControlStore';
+
+vi.mock('../../../src/core/math/routh', { spy: true });
 
 async function openEstabilidadRouth(user: ReturnType<typeof userEvent.setup>) {
   render(<App />);
@@ -232,5 +235,50 @@ describe('Estabilidad Routh-Hurwitz UI (RF-12..RF-15, RF-03, RF-05, CU-08) — T
     await user.type(qInput, 's^3 + 4s + 2 = 0');
     await user.click(within(directPanel).getByRole('button', { name: /Aplicar sistema/i }));
     expect(stepsRegion).toHaveTextContent(/faltan uno o más términos|polinomio completo/i);
+  });
+
+  it('regresión AUD-MA-02 / AUD-MA-05 (RF-14, RF-15): muestra signo negativo y 2 badges "Cambio" en TP6-Ej8a y conserva desplazamiento de eje al variar K', async () => {
+    const user = userEvent.setup();
+    await openEstabilidadRouth(user);
+
+    // 1) AUD-MA-02: TP6-Ej8a (s^4 + s^3 + 3s^2 + 3s + 10 = 0, Caso 1 ε → 0⁺)
+    await selectPreset(user, /TP6-Ej8a/i);
+    const stepsRegion = screen.getByRole('region', {
+      name: /Desarrollo paso a paso de Routh-Hurwitz/i,
+    });
+    await user.click(within(stepsRegion).getByRole('button', { name: /Ver todo desarrollado/i }));
+
+    const tableRegion = within(stepsRegion).getByRole('region', {
+      name: /Tabla de Routh-Hurwitz/i,
+    });
+    expect(tableRegion).toHaveTextContent(/2 cambios de signo en 1\.ª columna/i);
+    const rowS1 = tableRegion.querySelector('tr[data-routh-power="1"]');
+    expect(rowS1).not.toBeNull();
+    expect(within(rowS1 as HTMLElement).getByLabelText(/Signo negativo/i)).toHaveTextContent('−');
+    expect(within(rowS1 as HTMLElement).getByText(/^Cambio$/i)).toBeInTheDocument();
+    expect(within(tableRegion).getAllByText(/^Cambio$/i)).toHaveLength(2);
+    expect(tableRegion.querySelectorAll('.katex-error')).toHaveLength(0);
+
+    // 2) AUD-MA-01 + AUD-MA-05: en TP6-Ej2a (paramétrico en K), variar K NO recomputa Routh y conserva desplazamiento -1
+    await selectPreset(user, /TP6-Ej2a/i);
+    vi.mocked(routhModule.evaluateRouth).mockClear();
+    act(() => {
+      useControlStore.getState().setGainK(10);
+    });
+    expect(routhModule.evaluateRouth).toHaveBeenCalledTimes(0);
+
+    const shiftRegion = within(stepsRegion).getByRole('region', {
+      name: /Desplazamiento de eje/i,
+    });
+    await user.click(within(shiftRegion).getByRole('button', { name: /Aplicar desplazamiento/i }));
+    expect(within(shiftRegion).getByTestId('axis-shift-between-count')).toBeInTheDocument();
+    expect(shiftRegion.querySelector('[data-splane-element="shifted-axis"]')).not.toBeNull();
+
+    // Cambiar K en el store: el desplazamiento aplicado NO se descarta sino que se recalcula
+    act(() => {
+      useControlStore.getState().setGainK(12);
+    });
+    expect(within(shiftRegion).getByTestId('axis-shift-between-count')).toBeInTheDocument();
+    expect(shiftRegion.querySelector('[data-splane-element="shifted-axis"]')).not.toBeNull();
   });
 });

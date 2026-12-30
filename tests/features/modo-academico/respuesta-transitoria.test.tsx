@@ -327,4 +327,37 @@ describe('Respuesta Transitoria y Diseño Inverso UI (RF-21..RF-24, CU-10, CU-11
     expect(inverseRegion).toHaveTextContent(/H = 1|0,999/);
     expect(inverseRegion.querySelectorAll('.katex-error')).toHaveLength(0);
   });
+
+  it('regresión AUD-MA-03 (RF-24, RF-02): aplicar realimentación H desde Diseño Inverso sobre TP3-Ej8 limpia blockDiagram y sourcePresetId obsoletos', async () => {
+    const user = userEvent.setup();
+    await openRespuestaTransitoria(user);
+    await selectPreset(user, /TP3-Ej8/i);
+
+    expect(useControlStore.getState().activeSystem.blockDiagram).toBeDefined();
+    expect(useControlStore.getState().activeSystem.sourcePresetId).toBe('TP3-Ej8');
+
+    const stepsRegion = screen.getByRole('region', {
+      name: /Desarrollo paso a paso de Respuesta Transitoria/i,
+    });
+    await user.click(within(stepsRegion).getByRole('button', { name: /Ver todo desarrollado/i }));
+
+    const inverseRegion = within(stepsRegion).getByRole('region', {
+      name: /Diseño Inverso/i,
+    });
+    await user.click(
+      within(inverseRegion).getByRole('tab', { name: /Error estacionario nulo/i })
+    );
+    await user.click(
+      within(inverseRegion).getByRole('button', { name: /Despejar realimentación H/i })
+    );
+    await user.click(within(inverseRegion).getByRole('button', { name: /Calcular diseño inverso/i }));
+    await user.click(
+      within(inverseRegion).getByRole('button', { name: /Aplicar al sistema activo/i })
+    );
+
+    const updated = useControlStore.getState().activeSystem;
+    expect(updated.blockDiagram).toBeUndefined();
+    expect(updated.sourcePresetId).toBeUndefined();
+    expect(updated.H?.num[0]).toBeCloseTo(0.9, 6);
+  });
 });

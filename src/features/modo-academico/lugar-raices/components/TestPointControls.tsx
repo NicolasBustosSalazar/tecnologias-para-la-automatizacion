@@ -143,15 +143,25 @@ export function TestPointControls({
       );
     }
 
+    const formatDistTerm = (length: number, multiplicity?: number): string => {
+      const base = formatLatexNumber(length, decimals);
+      return multiplicity && multiplicity > 1 ? `${base}^{${multiplicity}}` : base;
+    };
     const poleVectors = evaluation.vectors.filter((v) => !v.isZero);
     const zeroVectors = evaluation.vectors.filter((v) => v.isZero);
     const numLatex = poleVectors
-      .map((v) => formatLatexNumber(v.length, decimals))
+      .map((v) => formatDistTerm(v.length, v.multiplicity))
       .join(' \\cdot ');
     const denLatex =
       zeroVectors.length > 0
-        ? zeroVectors.map((v) => formatLatexNumber(v.length, decimals)).join(' \\cdot ')
+        ? zeroVectors.map((v) => formatDistTerm(v.length, v.multiplicity)).join(' \\cdot ')
         : '1';
+    const hasNonUnitMonic =
+      evaluation.monicGainFactor !== undefined &&
+      Math.abs(evaluation.monicGainFactor - 1) > 1e-9;
+    const monicLatex = hasNonUnitMonic
+      ? formatLatexNumber(evaluation.monicGainFactor!, decimals)
+      : '';
     const kDistLatex = formatLatexNumber(evaluation.kByDistances, decimals);
     const kModLatex = formatLatexNumber(evaluation.kByMagnitude ?? evaluation.kByDistances, decimals);
 
@@ -177,11 +187,19 @@ export function TestPointControls({
         <div className="space-y-1.5 overflow-x-auto rounded-lg border border-sky-200/80 bg-[var(--surface-card)] px-3.5 py-2.5">
           <KatexFormula
             displayMode
-            expression={`K_{\\text{distancias}} = \\frac{\\prod d_{\\text{polos}}}{\\prod d_{\\text{ceros}}} = ${kDistLatex}`}
+            expression={
+              hasNonUnitMonic
+                ? `K_{\\text{distancias}} = \\frac{\\prod d_{\\text{polos}}}{k_{\\text{mónico}} \\cdot \\prod d_{\\text{ceros}}} = ${kDistLatex}`
+                : `K_{\\text{distancias}} = \\frac{\\prod d_{\\text{polos}}}{\\prod d_{\\text{ceros}}} = ${kDistLatex}`
+            }
           />
           <KatexFormula
             displayMode
-            expression={`d_p: ${numLatex}; \\qquad d_z: ${denLatex}`}
+            expression={
+              hasNonUnitMonic
+                ? `d_p: ${numLatex}; \\qquad d_z: ${denLatex}; \\qquad k_{\\text{mónico}} = ${monicLatex}`
+                : `d_p: ${numLatex}; \\qquad d_z: ${denLatex}`
+            }
           />
         </div>
 
@@ -226,6 +244,11 @@ export function TestPointControls({
                     <span className={vec.isZero ? 'text-[var(--ctrl-zero)]' : 'text-[var(--ctrl-pole)]'}>
                       {vec.isZero ? 'Cero (○)' : 'Polo (△)'}
                     </span>
+                    {vec.multiplicity && vec.multiplicity > 1 && (
+                      <span className="ml-1 rounded bg-[var(--surface-subtle)] px-1 py-0.5 font-mono text-[10px] font-bold text-[var(--on-surface)]">
+                        ×{vec.multiplicity}
+                      </span>
+                    )}
                   </td>
                   <td className="px-2.5 py-1.5 font-mono text-[var(--on-surface-muted)]">
                     {formatComplexPlain(vec.from, decimals)}
@@ -349,6 +372,7 @@ export function TestPointControls({
                 {vec.isZero ? 'φ_z' : 'φ_p'}
                 {idx + 1} ({formatComplexPlain(vec.from, decimals)}) ={' '}
                 {formatNumberPlainEs(vec.angleDeg, decimals)}°
+                {vec.multiplicity && vec.multiplicity > 1 ? ` (×${vec.multiplicity})` : ''}
               </span>
             ))}
           </div>
