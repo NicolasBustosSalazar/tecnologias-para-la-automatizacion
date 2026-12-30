@@ -6,6 +6,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-30
+
 ### Fixed
 - Auditoría integral Etapa 5 de `modo-academico` (`docs/reportes/2026-12-30-auditoria-modo-academico.md`) y remediación Opción A (`AUD-MA-01`..`AUD-MA-06`, rama `fix/auditoria-modo-academico`):
   - **`AUD-MA-01` (`RNF-01`, `RF-13`, `RF-20`, `RF-25`):** Exposición de `regionHalfLines` directamente en `RouthResult` (`src/core/math/routh/index.ts`, eliminando la doble construcción paramétrica), estabilización por claves estructurales (`charPolyKey`/`openLoopKey`) en `EstabilidadRouthModule.tsx` y `ModoIntegradorModule.tsx`, memoización de Etapa 1, bloque estático de Routh y columna de 7 Reglas del LGR en `ModoIntegradorModule.tsx`, y prop `precomputedTil` en `GainSliderSyncPanel.tsx` para evitar recomputación duplicada de TIL (`0` llamadas a `evaluateRouth`/`computeRootLocus` al mover `K`, verificadas con spies deterministas).

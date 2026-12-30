@@ -1,6 +1,6 @@
 # Manual de Usuario — Tecnologías para la Automatización (ex Teoría de Control)
 
-- **Versión cubierta:** `v0.1.0` + Feature `modo-academico` (`RF-01`..`RF-25`, `RF-31` — candidata `v0.2.0`)
+- **Versión cubierta:** `v0.2.0` (Features `nucleo-ui-navegacion` + `modo-academico`: `RF-01`..`RF-25`, `RF-31`)
 - **Última actualización:** 2026-12-30
 - **URL pública:** `https://nicolasbustossalazar.github.io/tecnologias-para-la-automatizacion/`
 

@@ -1,8 +1,8 @@
 # Runbook de Despliegue, Prueba de Humo y Rollback
 
 - **Proyecto:** Plataforma Web Interactiva — Tecnologías para la Automatización (ex Teoría de Control)
-- **Versión del documento:** `1.0.0` (vigente desde `v0.1.0`)
-- **Última actualización:** 2026-12-29
+- **Versión del documento:** `1.1.0` (vigente desde `v0.2.0`)
+- **Última actualización:** 2026-12-30
 - **Referencias normativas:** `docs/SRS.md` Sección 1.4 (`v1.0.0`), `docs/adr/ADR-001-arquitectura-y-motor-matematico.md`, `docs/diseno/seguridad-y-amenazas.md` (`SEC-01`..`SEC-05`), Reglas Globales Secciones 9, 11 y 12.
 
 ---
@@ -101,12 +101,14 @@ Ejecutar sobre `https://nicolasbustossalazar.github.io/tecnologias-para-la-autom
 
 | # | Verificación | Criterio de aceptación |
 | :--- | :--- | :--- |
-| 1 | **Carga inicial y seguridad (Health Check)** | HTTP 200; título oficial visible; `<meta name="referrer" content="no-referrer">` y `<meta http-equiv="Content-Security-Policy">` presentes en el DOM; `0` errores de consola; `0` violaciones CSP; `0` peticiones a orígenes externos (`RNF-05`, `AUD-F1-03`). |
+| 1 | **Carga inicial y seguridad (Health Check)** | HTTP 200; título oficial visible; `<meta name="referrer" content="no-referrer">` y `<meta http-equiv="Content-Security-Policy">` presentes en el DOM; `xyflow-vendor` y `d3-vendor` **no** cargados en Landing (`AUD-MA5-05`); `0` errores de consola; `0` violaciones CSP; `0` peticiones a orígenes externos (`RNF-05`, `AUD-F1-03`). |
 | 2 | **Renderizado KaTeX y Landing (`RF-01`)** | Fórmula institucional $P(s)=\frac{G(s)}{1+G(s)H(s)}$ renderizada con `0` elementos `.katex-error` (`SEC-02`); navegación a Modo Académico y conmutación a Modo Simulación sin recarga de página. |
-| 3 | **Catálogo de 12 presets y Radiografía (`RF-02`, `RF-04`)** | Carga de al menos un ejercicio oficial (ej. `TP3-Ej8` o `TP6-Ej2a`), actualización reactiva de `G(s)H(s)`, `q(s)` y `P(s)` al variar `K`, tooltips técnicos visibles. |
-| 4 | **Ingreso directo y política `SUP-03` (`RF-31`)** | Selección de modo de ingreso (ej. `q_characteristic`), aplicación sin error y bloqueo informativo de módulos no aplicables. |
+| 3 | **Catálogo de 12 presets y Radiografía (`RF-02`, `RF-04`)** | Carga de al menos un ejercicio oficial (ej. `TP3-Ej8` o `TP8-Ej2`), actualización reactiva de `G(s)H(s)`, `q(s)` y `P(s)` al variar `K`, tooltips técnicos visibles. |
+| 4 | **Ingreso directo y política `SUP-03` (`RF-31`)** | Selección de modo de ingreso (ej. `q_characteristic`), aplicación sin error y bloqueo informativo de módulos no aplicables (incluido `Modo Integrador`). |
 | 5 | **Ayuda contextual diferida (`RF-05`, `AUD-F1-05`)** | Apertura de `HelpDrawer` cargando el chunk lazy sin errores ni violación CSP; cierre con `Escape`; barra `ChartLegendBar` visible. |
-| 6 | **Exportación `.ctrlproj` y responsividad (`RF-02`, `RNF-04`)** | Disparo de exportación `.ctrlproj` sin violación CSP ni error en consola; `0` desborde horizontal (`scrollWidth <= clientWidth`) en `1280×720` y `768×1024`; acceso visible a `Decimales UI` y sin solapamiento entre `Ayuda` y `Paso siguiente`. |
+| 6 | **Módulos académicos diferidos (`RF-06`..`RF-24`)** | Carga lazy de `Álgebra de Bloques` (`@xyflow/react`), `Estabilidad (Routh-Hurwitz)` (`TP6-Ej8a` con signo `−` y `2` badges `"Cambio"`, `TP6-Ej8c` con `2` carteles permanentes de fila nula) y `Lugar de las Raíces` (`TP7-Ej1b` con bloqueo de `K` en `s₁ = -1+j` y `K = 5` sugerido), con `0` `.katex-error`. |
+| 7 | **Modo Integrador TP8 (`RF-25`)** | Carga de `TP8-Ej2` en `06 Modo Integrador (TP8)` con `"Ver todo desarrollado"` desplegando las 6 etapas encadenadas (Bloques, Radiografía, Routh, LGR, Parámetros/Diseño Inverso y Respuesta temporal `y(∞) = 2,73`) sin `.katex-error` ni errores de consola. |
+| 8 | **Exportación `.ctrlproj` y responsividad (`RF-02`, `RNF-04`)** | Disparo de exportación `.ctrlproj` sin violación CSP ni error en consola; `0` desborde horizontal (`scrollWidth <= clientWidth`) en `1280×720` y `768×1024`; acceso visible a `Decimales UI` y sin solapamiento entre `Ayuda` y `Paso siguiente`. |
 
 ---
 
