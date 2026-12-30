@@ -94,9 +94,16 @@
 - **Corrección visual aplicada post-QA:** Se eliminó `text-transform: uppercase` en las etiquetas de tarjetas y títulos que contenían símbolos griegos o temporales (`ωₙ`, `ζ`, `φ`, `y(∞)`, `tᵣ`, `t_c`, `tₚ`, `t_s`) para preservar estrictamente la notación de `SRS Sec. 2.1`, y se compactaron las cajas KaTeX del doble método para reducir scroll interno en 2 columnas.
 
 ### 3. Validación CI en GitHub Actions
-- **Workflow `CI` — Run `#52821371315`** sobre `feature/modo-academico-respuesta-transitoria-ui` (`8a6d99c`): **`completed / success`**:
-  - `Lint, Typecheck, Tests, Build y Audit` (`50 s`): `success`.
-  - `Escaneo de secretos (SEC-05)` (Gitleaks `v8.30.1`, `8 s`): `success`.
+- **Workflow `CI` — Runs `#52821371315` (`8a6d99c`) y `#52821610222` (`c70ef9c`)** sobre `feature/modo-academico-respuesta-transitoria-ui`: **`completed / success`**:
+  - `Lint, Typecheck, Tests, Build y Audit`: `success`.
+  - `Escaneo de secretos (SEC-05)` (Gitleaks `v8.30.1`): `success`.
+
+---
+
+## Cierre de puerta de aprobación
+
+- **Decisión del usuario (`2026-12-30`):** `APROBADO: respuesta-transitoria-ui` (puerta cerrada).
+- **Integración:** Merge `--ff-only` a `main`, verificación de `CI` y `Deploy GitHub Pages` en `main` y limpieza de rama `feature/modo-academico-respuesta-transitoria-ui` (local y remota).
 
 ---
 

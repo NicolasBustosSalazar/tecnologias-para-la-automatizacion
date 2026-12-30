@@ -6,7 +6,7 @@
 - **Planes registrados:**
   - `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` (`v1.0.0` — Aprobado y liberado en `v0.1.0`; `RF-01`..`RF-05`, `RF-31`)
   - `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0` — Aprobado `APROBADO: plan modo-academico`; `RF-06`..`RF-25`, casos `TC-MA01-01`..`TC-MA12-03`)
-- **Estado de cobertura actual:** **25/31 RF completos (`RF-01`..`RF-24`, `RF-31`)** — `nucleo-ui-navegacion` (`v0.1.0`) + Módulos 1–10 de `modo-academico` aprobados e integrados en `main` + **Módulo 11 (`respuesta-transitoria-ui`) en pausa esperando aprobación explícita** (`TC-MA01-01`..`TC-MA11-03`, `CT-01`..`CT-13` completos dentro de `RNF-02`; `155/155` tests en `32` suites; **100%** de cobertura `perFile` en los **32/32** archivos de `src/core/math/**/*.ts`).
+- **Estado de cobertura actual:** **25/31 RF completos (`RF-01`..`RF-24`, `RF-31`)** — `nucleo-ui-navegacion` (`v0.1.0`) + Módulos 1–11 de `modo-academico` aprobados e integrados en `main` (`TC-MA01-01`..`TC-MA11-03`, `CT-01`..`CT-13` completos dentro de `RNF-02`; `155/155` tests en `32` suites; **100%** de cobertura `perFile` en los **32/32** archivos de `src/core/math/**/*.ts`).
 
 ---
 
@@ -72,8 +72,8 @@
 
 ---
 
-## 4. Resumen de Cobertura (Estado al `2026-12-30`, Módulos 1–10 en `main` + Módulo 11 en pausa)
+## 4. Resumen de Cobertura (Estado al `2026-12-30`, Módulos 1–11 de `modo-academico` aprobados e integrados en `main`)
 
-- **Implementados y pasando:** **25/31 RF completos (`RF-01`..`RF-24`, `RF-31`)** — Módulos 1–10 de `modo-academico` integrados en `main` + Módulo 11 (`respuesta-transitoria-ui`, `TC-MA11-01`..`TC-MA11-03`) en pausa esperando `APROBADO: respuesta-transitoria-ui`, **32/32** archivos de `src/core/math/**/*.ts` al **100%** `perFile` (`RNF-06`), `155/155` tests pasando en `32` suites.
+- **Implementados y pasando:** **25/31 RF completos (`RF-01`..`RF-24`, `RF-31`)** — Módulos 1–11 de `modo-academico` aprobados e integrados en `main` (`TC-MA01-01`..`TC-MA11-03`, `CT-01`..`CT-13` verificados dentro de `RNF-02`), **32/32** archivos de `src/core/math/**/*.ts` al **100%** `perFile` (`RNF-06`), `155/155` tests pasando en `32` suites.
 - **Planificados restantes en `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0`):** Módulo 12 (`modo-integrador`, `RF-25`, casos `TC-MA12-01`..`TC-MA12-03`).
 - **Pendientes de planificar (feature futura):** **5/31 RF** (`RF-26`..`RF-30` — `modo-simulacion-control`).
