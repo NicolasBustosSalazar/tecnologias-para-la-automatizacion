@@ -3,8 +3,8 @@
 - **Proyecto:** Plataforma Web Interactiva — Tecnologías para la Automatización (ex Teoría de Control)
 - **Última actualización:** 2026-12-29
 - **Clasificación del trabajo:** Nivel 3 (Sistema completo)
-- **Etapa actual del ciclo de vida:** **Etapa 5 (`/auditar-feature` sobre `nucleo-ui-navegacion`) CERRADA E INTEGRADA EN `main`** (`APROBADO: feature nucleo-ui-navegacion`; remediación Opción B `AUD-F1-01`..`AUD-F1-08` cerrada con `0` hallazgos abiertos) — Pendiente decisión entre Etapa 6 (`/release` tag `v0.1.0`) o Etapa 3 (`/planificar-feature`) para `modo-academico`
-- **Repositorio Git:** `main` sincronizada con `origin/main` en `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion` (CI + despliegue estático GitHub Pages vía `.github/workflows/deploy-pages.yml` en GitHub Actions con Actions fijadas por commit SHA; `npm.cmd` obligatorio en Windows/PowerShell por `ExecutionPolicy`)
+- **Etapa actual del ciclo de vida:** **Etapa 6 (`/release`) CERRADA — Release `v0.1.0` (`nucleo-ui-navegacion`) publicado en GitHub Pages, verificado con prueba de humo (`7/7` PASS) y etiquetado (`v0.1.0` -> `655e025`)** — Listo para iniciar Etapa 3 (`/planificar-feature`) sobre `modo-academico` (`RF-06`..`RF-25`)
+- **Repositorio Git:** `main` sincronizada con `origin/main` en `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion` | Tag vigente: `v0.1.0` (`655e025`) | Producción: `https://nicolasbustossalazar.github.io/tecnologias-para-la-automatizacion/` (CI + despliegue estático GitHub Pages vía `.github/workflows/deploy-pages.yml` con Actions fijadas por commit SHA; `npm.cmd` obligatorio en Windows/PowerShell por `ExecutionPolicy`)
 - **Código de producto:** Feature `nucleo-ui-navegacion` aprobada e integrada en `main` (Módulos 0 a 5 + remediación `AUD-F1-01`..`AUD-F1-08`: `78/78` tests pasando en `13` suites; **100%** de cobertura por archivo en `src/core/math/**/*.ts`; `lint`, `typecheck`, `test:coverage`, `build` sin advertencia `> 500 kB`, `npm audit` = 0 vulnerabilidades, Gitleaks `v8.30.1` y E2E `vite preview` en `1280×720`/`768×1024` en verde)
 
 ---
@@ -29,6 +29,8 @@
 | Reporte Módulo 4 | `docs/reportes/2026-12-29-nucleo-ui-navegacion-ingreso-directo-radiografia.md` | — | **Aprobado e integrado en `main`** (`62/62` tests, `RF-04` + `RF-31` + `SUP-03`, CI `#52625328033`) | `APROBADO: ingreso-directo-radiografia` (Cerrada) |
 | Reporte Módulo 5 | `docs/reportes/2026-12-29-nucleo-ui-navegacion-ayuda-contextual-leyendas.md` | — | **Aprobado e integrado en `main`** (`69/69` tests, `RF-05` + `SRS Sec. 2.2/2.3/7`, QA visual `1280×800`/`768×1024`, CI `#52637093318`) | `APROBADO: ayuda-contextual-leyendas` (Cerrada) |
 | Auditoría Etapa 5 | `docs/reportes/2026-12-29-auditoria-nucleo-ui-navegacion.md` | — | **Aprobada e integrada en `main`** (`AUD-F1-01`..`AUD-F1-08` cerrados; `78/78` tests, `100%` en `src/core/math/**`, `build` sin advertencia `> 500 kB`, E2E `vite preview` PASS, CI `#52643649442` en verde) | `APROBADO: feature nucleo-ui-navegacion` (Cerrada) |
+| Operación y Runbook | `docs/operacion/runbook-despliegue-y-rollback.md`, `docs/operacion/manual-de-usuario.md` | `1.0.0` | **Vigente (`v0.1.0`)** (entornos, checklist, humo, rollback `git revert`, hotfix y manual operativo `RF-01`..`RF-05`, `RF-31`) | `APROBADO: release v0.1.0` (Cerrada) |
+| Release `v0.1.0` (Etapa 6) | `docs/reportes/2026-12-29-release-v0.1.0.md` | `0.1.0` | **Cerrado y desplegado** (tag anotado `v0.1.0` en `655e025`, `CI` `#52647901803` y `Deploy GitHub Pages` `#52647901813` en `success`, prueba de humo producción `7/7` PASS en `https://nicolasbustossalazar.github.io/tecnologias-para-la-automatizacion/`) | `APROBADO: release v0.1.0` + humo PASS (Cerrada) |
 
 ---
 
@@ -48,7 +50,7 @@
 
 ## 3. Decisiones Abiertas, Deuda Técnica y Bloqueos
 
-- **Estado de puertas:** Puerta de **Etapa 5 (`/auditar-feature` sobre `nucleo-ui-navegacion`) cerrada** mediante `APROBADO: feature nucleo-ui-navegacion` e integrada en `main` (`0` hallazgos abiertos). Sin bloqueos técnicos activos.
+- **Estado de puertas:** Puertas de **Etapa 5 (`/auditar-feature`)** y **Etapa 6 (`/release` `v0.1.0`)** sobre `nucleo-ui-navegacion` **CERRADAS** (`APROBADO: feature nucleo-ui-navegacion`, `APROBADO: release v0.1.0`, tag `v0.1.0` publicado y prueba de humo en GitHub Pages `7/7` PASS). Sin bloqueos técnicos activos.
 - **Hallazgos de auditoría Etapa 5:** **Todos cerrados (`0` abiertos)** — `AUD-F1-01`..`AUD-F1-08` remediados, cubiertos por tests de regresión, build optimizado y verificación E2E en `1280×720` y `768×1024`.
 - **Pendiente no bloqueante (`VACÍO-04`):** Faltan entradas 12 y 13 de la tabla completa de Laplace (citadas por TP4); en el formulario de Módulo 5 (`src/data/helpContent.ts`) quedaron incluidas las entradas 1 a 11 verificadas con nota explícita `VACÍO-04` hasta recibir el anexo oficial de cátedra.
 
@@ -56,6 +58,4 @@
 
 ## 4. Próximo Paso Exacto
 
-1. Esperar instrucción explícita del usuario para definir el siguiente paso del ciclo de vida:
-   - **Etapa 6 (`/release`)** sobre `nucleo-ui-navegacion` (tag `v0.1.0`, checklist de release y prueba de humo sobre GitHub Pages), o
-   - **Etapa 3 (`/planificar-feature`)** para planificar la feature `modo-academico` (`RF-06`..`RF-25`).
+1. Esperar instrucción explícita del usuario para iniciar **Etapa 3 (`/planificar-feature`)** de la feature **`modo-academico`** (`RF-06`..`RF-25`: `algebra-bloques`, `residuos-til`, `estabilidad-routh`, `lugar-raices`, `respuesta-transitoria`, `modo-integrador`), incluyendo revisión de dependencias planificadas (`@xyflow/react` y `d3-scale`, sujetas a confirmación explícita según Regla Global 11).

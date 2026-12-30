@@ -4,7 +4,7 @@ Aplicación web educativa y de simulación dinámica para los contenidos teóric
 
 ## Estado actual del proyecto
 
-- **Etapa:** **Etapa 6 (`/release`) — Preparación de release `v0.1.0`** sobre la feature `nucleo-ui-navegacion` (`APROBADO: feature nucleo-ui-navegacion`; Módulos 0 a 5 + remediación `AUD-F1-01`..`AUD-F1-08` integrados en `main` con CI en GitHub Actions y despliegue estático en GitHub Pages).
+- **Etapa:** **Release `v0.1.0` publicado y verificado (`nucleo-ui-navegacion`, Etapa 6 `/release` cerrada)** — Módulos 0 a 5 + remediación `AUD-F1-01`..`AUD-F1-08` integrados en `main`, etiquetados en `v0.1.0` (`655e025`) y verificados con prueba de humo en GitHub Pages.
 - **Sitio público (GitHub Pages):** https://nicolasbustossalazar.github.io/tecnologias-para-la-automatizacion/
 - **Capacidades implementadas en `nucleo-ui-navegacion` (`RF-01`..`RF-05`, `RF-31`):**
   - Landing Page institucional y Header persistente con conmutación entre Modo Académico y Modo Simulación sin recarga (`RF-01`).
@@ -12,8 +12,8 @@ Aplicación web educativa y de simulación dinámica para los contenidos teóric
   - Estado global Zustand persistido en `localStorage`, catálogo oficial de los 12 ejercicios de cátedra (`TP3-Ej5` a `TP8-Ej2`), exportación/importación `.ctrlproj` validada por lista blanca (`SEC-03`/`SEC-04`) y utilidades SVG/PNG/PDF imprimible (`RF-02`).
   - Control transversal paso a paso vs. vista completa `"Ver todo desarrollado"` (`RF-03`), ingreso directo algebraico en 4 modos con política `SUP-03` (`RF-31`) y panel reactivo **Radiografía del Sistema** con colores semánticos y tooltips técnicos (`RF-04`).
   - Sistema de ayuda contextual diferido (`HelpDrawer`, `HelpTrigger`, `ChartLegendBar`) con formulario oficial, tabla de Laplace (entradas 1–11 + nota `VACÍO-04`), mapa conceptual y alertas obligatorias (`RF-05`).
-- **Próximo hito:** Cerrar release `v0.1.0` (prueba de humo sobre GitHub Pages y tag anotado) y planificar en Etapa 3 (`/planificar-feature`) la feature `modo-academico` (`RF-06`..`RF-25`).
-- **Estado vivo y documentación:** Consultar [docs/STATUS.md](docs/STATUS.md), [docs/operacion/manual-de-usuario.md](docs/operacion/manual-de-usuario.md), [docs/operacion/runbook-despliegue-y-rollback.md](docs/operacion/runbook-despliegue-y-rollback.md) y [docs/reportes/2026-12-29-auditoria-nucleo-ui-navegacion.md](docs/reportes/2026-12-29-auditoria-nucleo-ui-navegacion.md).
+- **Próximo hito:** Iniciar Etapa 3 (`/planificar-feature`) para la feature `modo-academico` (`RF-06`..`RF-25`).
+- **Estado vivo y documentación:** Consultar [docs/STATUS.md](docs/STATUS.md), [docs/operacion/manual-de-usuario.md](docs/operacion/manual-de-usuario.md), [docs/operacion/runbook-despliegue-y-rollback.md](docs/operacion/runbook-despliegue-y-rollback.md), [docs/reportes/2026-12-29-release-v0.1.0.md](docs/reportes/2026-12-29-release-v0.1.0.md) y [docs/reportes/2026-12-29-auditoria-nucleo-ui-navegacion.md](docs/reportes/2026-12-29-auditoria-nucleo-ui-navegacion.md).
 
 ## Stack aprobado (`ADR-001`, `ADR-002` — Aceptados)
 
