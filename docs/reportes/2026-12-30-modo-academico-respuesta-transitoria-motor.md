@@ -43,10 +43,11 @@
   - `npm.cmd run build`: exit `0` (`429ms`), `0` chunks `> 500 kB`.
   - `npm.cmd audit --audit-level=moderate`: exit `0` (`found 0 vulnerabilities`).
   - Autorrevisión estática de seguridad en `src/core/math/transient/*.ts`: `0` ocurrencias de `console.*`, `eval(`, `new Function`, `dangerouslySetInnerHTML`, `: any` / `as any`, `TODO`/`FIXME`, `@ts-` o secretos.
-  - CI GitHub Actions en rama `feature/modo-academico-respuesta-transitoria-motor`: Run `#52815429581` (commit `4f05e66`, `completed/success` — `Lint, Typecheck, Tests, Build y Audit`: `success` + `Escaneo de secretos (SEC-05)`: `success`, `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52815429581`).
+  - CI GitHub Actions en rama `feature/modo-academico-respuesta-transitoria-motor`: Runs `#52815429581` (commit `4f05e66`) y `#52815698727` (commit `5e19f2f`, `completed/success` — `Lint, Typecheck, Tests, Build y Audit`: `success` + `Escaneo de secretos (SEC-05)`: `success`, `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52815698727`).
+  - Puerta de aprobación: **`APROBADO: respuesta-transitoria-motor`** (`2026-12-30`) — integrado en `main` mediante `--ff-only`.
 - **No verificado:**
   - Interfaz visual React del módulo `respuesta-transitoria` (comparación visual paralela del doble método, tarjetas de métricas, input interactivo $t_{sx\%}$, aviso `RF-23`, panel de Diseño Inverso y botón "Aplicar al sistema activo" sobre `TimeResponseChart` / `SPlaneChart`): corresponde al **Módulo 11 (`respuesta-transitoria-ui`)**, explícitamente fuera del alcance de este módulo puro.
 - **Riesgos o deuda técnica:**
   - **Contención `jsdom` (deuda técnica menor previa ya registrada):** Vitest crea `31` entornos `jsdom` (`~42%` del tiempo total de tests) porque las suites puras en `tests/core/math/` heredan `environment: 'jsdom'`. Sigue siendo no bloqueante (`14.06s` total).
 - **Próximo paso propuesto:**
-  - Detenerse esperando la aprobación explícita **`APROBADO: respuesta-transitoria-motor`**; tras aprobar e integrar en `main`, avanzar al **Módulo 11 (`respuesta-transitoria-ui`, `RF-21`..`RF-24`, `CU-10`, `CU-11`)** en la rama `feature/modo-academico-respuesta-transitoria-ui`.
+  - Detenido tras la integración en `main` esperando instrucción explícita del usuario para iniciar el **Módulo 11 (`respuesta-transitoria-ui`, `RF-21`..`RF-24`, `CU-10`, `CU-11`)** en la rama `feature/modo-academico-respuesta-transitoria-ui`.
