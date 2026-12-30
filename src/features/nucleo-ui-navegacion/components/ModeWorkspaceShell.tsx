@@ -4,10 +4,6 @@ import {
   type ChartLegendVariant,
 } from '../../../components/charts/ChartLegendBar';
 import { HelpTrigger } from '../../../components/help/HelpTrigger';
-import {
-  StepViewContainer,
-  type StepViewItem,
-} from '../../../components/layout/StepViewContainer';
 import { KatexFormula } from '../../../components/math/KatexFormula';
 import {
   useControlStore,
@@ -32,6 +28,9 @@ const LazyLugarRaicesModule = lazy(
 const LazyRespuestaTransitoriaModule = lazy(
   () => import('../../modo-academico/respuesta-transitoria/RespuestaTransitoriaModule')
 );
+const LazyModoIntegradorModule = lazy(
+  () => import('../../modo-academico/modo-integrador/ModoIntegradorModule')
+);
 
 interface AcademicModuleMeta {
   id: AcademicModuleId;
@@ -39,9 +38,7 @@ interface AcademicModuleMeta {
   label: string;
   rfRef: string;
   description: string;
-  sampleLatex: string;
   helpTopicId: string;
-  legendVariant?: ChartLegendVariant;
 }
 
 interface SimulationModuleMeta {
@@ -63,7 +60,6 @@ const ACADEMIC_MODULES: readonly AcademicModuleMeta[] = [
     rfRef: 'RF-06 · RF-07 · RF-08',
     description:
       'Constructor nodal de bloques, reducción canónica paso a paso, superposición de perturbaciones N(s) y entrada por EDO.',
-    sampleLatex: String.raw`P(s) = \frac{\textcolor{#2563eb}{G(s)}}{1 + \textcolor{#2563eb}{G(s)}H(s)}`,
     helpTopicId: 'lazo-cerrado',
   },
   {
@@ -73,9 +69,7 @@ const ACADEMIC_MODULES: readonly AcademicModuleMeta[] = [
     rfRef: 'RF-09 · RF-10 · RF-11',
     description:
       'Factorización, completado de cuadrados, residuos geométricos, polos reales múltiples (TP4) y respuesta temporal y(t).',
-    sampleLatex: String.raw`Y(s) = P(s) \cdot \frac{1}{s} \;\Rightarrow\; y(t)`,
     helpTopicId: 'residuos-til',
-    legendVariant: 'both',
   },
   {
     id: 'estabilidad-routh',
@@ -84,9 +78,7 @@ const ACADEMIC_MODULES: readonly AcademicModuleMeta[] = [
     rfRef: 'RF-12 · RF-13 · RF-14 · RF-15',
     description:
       'Condiciones necesarias, tabla de Routh paramétrica en K, casos especiales (ε y fila de ceros) y desplazamiento de eje.',
-    sampleLatex: String.raw`\textcolor{#b45309}{q(s) = a_n s^n + \dots + a_0 = 0}`,
     helpTopicId: 'routh-hurwitz',
-    legendVariant: 's-plane',
   },
   {
     id: 'lugar-raices',
@@ -95,9 +87,7 @@ const ACADEMIC_MODULES: readonly AcademicModuleMeta[] = [
     rfRef: 'RF-16 · RF-17 · RF-18 · RF-19 · RF-20',
     description:
       'Trazado interactivo y reversible de las 7 reglas de cátedra para grado 2 y grado n ≥ 3 con deslizador sincronizado de K.',
-    sampleLatex: String.raw`\textcolor{#0e7490}{\sigma_a} = \frac{\sum \operatorname{Re}(p_i) - \sum \operatorname{Re}(z_j)}{n - m}`,
     helpTopicId: 'lgr-7-reglas',
-    legendVariant: 'both',
   },
   {
     id: 'respuesta-transitoria',
@@ -106,9 +96,7 @@ const ACADEMIC_MODULES: readonly AcademicModuleMeta[] = [
     rfRef: 'RF-21 · RF-22 · RF-23 · RF-24',
     description:
       'Parámetros de 2.º orden (Pitágoras e igualación), métricas referidas a y(∞), política de polos dominantes y diseño inverso.',
-    sampleLatex: String.raw`\textcolor{#0f766e}{S_p} = e^{-\frac{\zeta \pi}{\sqrt{1-\zeta^2}}}, \quad \textcolor{#0f766e}{t_r} = \frac{t_c}{2}`,
     helpTopicId: 'tiempos-transitorios',
-    legendVariant: 'time-response',
   },
   {
     id: 'modo-integrador',
@@ -117,9 +105,7 @@ const ACADEMIC_MODULES: readonly AcademicModuleMeta[] = [
     rfRef: 'RF-25',
     description:
       'Flujo continuo sobre un mismo ejercicio encadenando Bloques, Radiografía, Routh, LGR, Transitoria y Diseño Inverso.',
-    sampleLatex: String.raw`G(s) = \frac{\textcolor{#2563eb}{3K}}{s^2 + 8s + 2}, \quad H(s) = \frac{1}{3}`,
     helpTopicId: 'modo-integrador',
-    legendVariant: 'both',
   },
 ];
 
@@ -148,52 +134,16 @@ const SIMULATION_MODULES: readonly SimulationModuleMeta[] = [
   },
 ];
 
-function buildPreviewSteps(mod: AcademicModuleMeta): StepViewItem[] {
-  return [
-    {
-      id: `${mod.id}-step-1`,
-      title: 'Ingreso o carga de modelo del sistema',
-      summary:
-        'Utilizá el catálogo de 12 ejercicios en el encabezado o el panel de ingreso directo (RF-31) para definir el sistema activo.',
-      content: (
-        <div className="space-y-3">
-          <div className="flex items-start justify-between gap-2 rounded-lg bg-[var(--surface-subtle)] p-4">
-            <div className="min-w-0 flex-1 overflow-x-auto">
-              <KatexFormula displayMode expression={mod.sampleLatex} />
-            </div>
-            <HelpTrigger topicId={mod.helpTopicId} align="right" />
-          </div>
-          {mod.legendVariant && <ChartLegendBar variant={mod.legendVariant} />}
-        </div>
-      ),
-    },
-    {
-      id: `${mod.id}-step-2`,
-      title: 'Resolución paso a paso según reglas de cátedra',
-      summary: `Alcance normativo asignado: ${mod.rfRef}.`,
-      content: (
-        <div className="flex items-start justify-between gap-3">
-          <p className="text-sm text-[var(--on-surface-muted)]">
-            Este módulo renderizará cada transformación algebraica y gráfica de manera progresiva y
-            reversible respetando las convenciones de la Sección 2 del SRS.
-          </p>
-          <HelpTrigger topicId="ingreso-directo" align="right" />
-        </div>
-      ),
-    },
-  ];
-}
-
 /**
- * Contenedor principal de los modos Académico y Simulación (RF-01, RF-03, RF-04, RF-31, SUP-03, RNF-03, RNF-04).
+ * Contenedor principal de los modos Académico y Simulación (RF-01, RF-03, RF-04, RF-25, RF-31, SUP-03, RNF-03, RNF-04).
  * En Modo Académico integra el ingreso directo, la Radiografía del Sistema (fija al cierre de
- * algebra-bloques y colapsable en la cabecera de los demás módulos) y el bloqueo informativo de módulos incompatibles.
+ * algebra-bloques, integrada en el flujo de modo-integrador y colapsable en la cabecera de los demás módulos)
+ * y el bloqueo informativo de módulos incompatibles.
  */
 export function ModeWorkspaceShell() {
   const mode = useControlStore((state) => state.ui.mode);
   const activeModule = useControlStore((state) => state.ui.activeModule);
   const activeSimulationModule = useControlStore((state) => state.ui.activeSimulationModule);
-  const showAllSteps = useControlStore((state) => state.ui.showAllSteps);
   const sidebarCollapsed = useControlStore((state) => state.ui.sidebarCollapsed);
   const projectId = useControlStore((state) => state.activeSystem.projectId);
   const projectName = useControlStore((state) => state.activeSystem.projectName);
@@ -204,7 +154,6 @@ export function ModeWorkspaceShell() {
   const setActiveModule = useControlStore((state) => state.setActiveModule);
   const setActiveSimulationModule = useControlStore((state) => state.setActiveSimulationModule);
   const setSidebarCollapsed = useControlStore((state) => state.setSidebarCollapsed);
-  const toggleShowAllSteps = useControlStore((state) => state.toggleShowAllSteps);
   const [allowBlocksOverrideKey, setAllowBlocksOverrideKey] = useState<string | null>(null);
 
   useEffect(() => {
@@ -261,6 +210,7 @@ export function ModeWorkspaceShell() {
   const isRouthModule = currentAcademic.id === 'estabilidad-routh';
   const isLugarRaicesModule = currentAcademic.id === 'lugar-raices';
   const isTransitoriaModule = currentAcademic.id === 'respuesta-transitoria';
+  const isIntegradorModule = currentAcademic.id === 'modo-integrador';
   const blocksWorkspaceKey = `${projectId}:${inputOrigin}`;
   const shouldRenderBlocksWorkspace =
     isBlocksModule &&
@@ -376,22 +326,24 @@ export function ModeWorkspaceShell() {
         <div
           className={`mx-auto ${
             isAcademic &&
-            (isLugarRaicesModule || isTransitoriaModule) &&
+            (isLugarRaicesModule || isTransitoriaModule || isIntegradorModule) &&
             currentAvailability.enabled
               ? 'max-w-6xl'
               : 'max-w-4xl'
           } space-y-6`}
         >
-          <div className="hidden border-b border-slate-300 pb-3 print:block">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-              Tecnologías para la Automatización (ex Teoría de Control)
-            </p>
-            <p className="mt-0.5 text-base font-bold text-black">{projectName}</p>
-          </div>
+          {!(isAcademic && isIntegradorModule && currentAvailability.enabled) && (
+            <div className="hidden border-b border-slate-300 pb-3 print:block">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                Tecnologías para la Automatización (ex Teoría de Control)
+              </p>
+              <p className="mt-0.5 text-base font-bold text-black">{projectName}</p>
+            </div>
+          )}
           {isAcademic ? (
             <>
-              {/* RF-04: barra colapsable en cabecera de Routh, LGR, Transitoria y demás módulos */}
-              {!isBlocksModule && (
+              {/* RF-04: barra colapsable en cabecera de Routh, LGR, Transitoria y Residuos (en Integrador vive en Etapa 2) */}
+              {!isBlocksModule && !(isIntegradorModule && currentAvailability.enabled) && (
                 <SystemRadiographyPanel
                   key={`radio-header-${currentAcademic.id}`}
                   collapsible
@@ -495,13 +447,20 @@ export function ModeWorkspaceShell() {
                 >
                   <LazyRespuestaTransitoriaModule />
                 </Suspense>
-              ) : currentAvailability.enabled ? (
-                <StepViewContainer
-                  key={currentAcademic.id}
-                  steps={buildPreviewSteps(currentAcademic)}
-                  showAllSteps={showAllSteps}
-                  onToggleShowAllSteps={toggleShowAllSteps}
-                />
+              ) : isIntegradorModule && currentAvailability.enabled ? (
+                <Suspense
+                  fallback={
+                    <section
+                      role="status"
+                      aria-live="polite"
+                      className="rounded-xl border border-[var(--surface-outline-subtle)] bg-[var(--surface-card)] p-6 text-sm text-[var(--on-surface-muted)]"
+                    >
+                      Cargando Modo Integrador (flujo continuo TP8)…
+                    </section>
+                  }
+                >
+                  <LazyModoIntegradorModule />
+                </Suspense>
               ) : (
                 <section
                   aria-label="Módulo no disponible para el modo actual"

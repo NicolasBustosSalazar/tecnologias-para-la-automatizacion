@@ -97,4 +97,22 @@
   section {
     break-inside: avoid;
   }
+
+  /* Flujo continuo del Modo Integrador (RF-25, CU-12): permite saltos limpios entre etapas largas sin cortar tablas ni gráficos */
+  .integrator-print-flow section,
+  .integrator-print-flow article {
+    break-inside: auto;
+  }
+
+  .integrator-print-card,
+  .integrator-print-flow table,
+  .integrator-print-flow svg {
+    break-inside: avoid;
+  }
+
+  .integrator-print-flow h2,
+  .integrator-print-flow h3,
+  .integrator-print-flow h4 {
+    break-after: avoid;
+  }
 }

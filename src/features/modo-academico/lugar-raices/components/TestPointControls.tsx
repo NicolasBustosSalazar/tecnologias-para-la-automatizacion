@@ -164,7 +164,7 @@ export function TestPointControls({
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-[var(--ctrl-vector)]">
+            <p className="text-xs font-bold text-[var(--ctrl-vector)]">
               Vectores celestes y producto de distancias (s₁ = {formatComplexPlain(evaluation.s1, decimals)})
             </p>
             <p className="mt-0.5 text-xs text-[var(--on-surface-muted)]">
