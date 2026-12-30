@@ -35,7 +35,7 @@
   - Verificación visual en navegador real (`vite preview` en `http://127.0.0.1:4173/`):
     - `1280×720` (Desktop): `0` errores de consola, `0` violaciones CSP, `0` peticiones externas, `0` `.katex-error`, `0 px` de desplazamiento horizontal (`1264,8 px <= 1280 px`); `TP3-Ej9` pasos 2–4, `SPlaneChart`, `TimeResponseChart` con Reproducir/Pausar/Reiniciar, exportación PNG desde Header (`tp3-ej-9-polos-complejos.png` con mensaje de confirmación) y `TP4-Ej5` polos múltiples (`A12 = -1, A22 = -3`) verificados.
     - `768×1024` (Tablet): `0` errores de consola, `0` violaciones CSP, `0` `.katex-error`, `0 px` de desplazamiento horizontal (`752,8 px <= 768 px`), tablas contenidas y `ChartLegendBar` visible en todas las secciones.
-  - CI GitHub Actions en rama `feature/modo-academico-residuos-til-ui`: pendiente de registro tras push.
+  - CI GitHub Actions en rama `feature/modo-academico-residuos-til-ui`: Run `#52682942174` (`success` — `Escaneo de secretos (SEC-05)` en `4s` + `Lint, Typecheck, Tests, Build y Audit` en `47s`, `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52682942174`).
 - **No verificado:**
   - Descarga directa del archivo `.svg` en el navegador automatizado del sandbox (la política del navegador sandbox bloquea descargas MIME `image/svg+xml` tras iniciar la descarga; la serialización y descarga SVG completa queda verificada por los tests automatizados `TC-MA05-02` y `tests/core/export/chart-export.test.ts`, y la exportación PNG sí se completó con éxito en el navegador real).
 - **Riesgos o deuda técnica:**
