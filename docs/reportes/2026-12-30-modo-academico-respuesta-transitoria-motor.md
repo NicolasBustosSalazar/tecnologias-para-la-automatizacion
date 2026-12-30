@@ -43,7 +43,7 @@
   - `npm.cmd run build`: exit `0` (`429ms`), `0` chunks `> 500 kB`.
   - `npm.cmd audit --audit-level=moderate`: exit `0` (`found 0 vulnerabilities`).
   - Autorrevisión estática de seguridad en `src/core/math/transient/*.ts`: `0` ocurrencias de `console.*`, `eval(`, `new Function`, `dangerouslySetInnerHTML`, `: any` / `as any`, `TODO`/`FIXME`, `@ts-` o secretos.
-  - CI GitHub Actions en rama `feature/modo-academico-respuesta-transitoria-motor`: *(pendiente de registrar tras push)*.
+  - CI GitHub Actions en rama `feature/modo-academico-respuesta-transitoria-motor`: Run `#52815429581` (commit `4f05e66`, `completed/success` — `Lint, Typecheck, Tests, Build y Audit`: `success` + `Escaneo de secretos (SEC-05)`: `success`, `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52815429581`).
 - **No verificado:**
   - Interfaz visual React del módulo `respuesta-transitoria` (comparación visual paralela del doble método, tarjetas de métricas, input interactivo $t_{sx\%}$, aviso `RF-23`, panel de Diseño Inverso y botón "Aplicar al sistema activo" sobre `TimeResponseChart` / `SPlaneChart`): corresponde al **Módulo 11 (`respuesta-transitoria-ui`)**, explícitamente fuera del alcance de este módulo puro.
 - **Riesgos o deuda técnica:**
