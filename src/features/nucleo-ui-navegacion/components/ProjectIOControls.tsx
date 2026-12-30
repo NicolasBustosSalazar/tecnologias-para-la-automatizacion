@@ -7,6 +7,7 @@ import {
   triggerBlobDownload,
   triggerPrintableSummary,
 } from '../../../core/export/chartExport';
+import { MAX_CTRLPROJ_BYTES } from '../../../core/persistence/ctrlprojSchema';
 import { useControlStore } from '../../../store/useControlStore';
 
 interface FeedbackMessage {
@@ -85,6 +86,13 @@ export function ProjectIOControls() {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) {
+      return;
+    }
+    if (file.size > MAX_CTRLPROJ_BYTES) {
+      setFeedback({
+        kind: 'error',
+        text: `El archivo supera el tamaño máximo permitido de 256 KB (${Math.ceil(file.size / 1024)} KB).`,
+      });
       return;
     }
     try {

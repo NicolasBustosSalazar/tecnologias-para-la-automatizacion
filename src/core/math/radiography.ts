@@ -14,6 +14,7 @@ import type {
 import { cleanFloat } from './polynomial/operations';
 import {
   addParametricPolynomials,
+  evaluateParametricPolynomial,
   evaluateParametricRational,
   isZeroParametricPolynomial,
   multiplyOpenLoopRationals,
@@ -53,9 +54,24 @@ export type RadiographyInput =
   | {
       mode: 'q_characteristic';
       q: ParametricPolynomial;
+      gainK?: number;
       decimals?: 2 | 3;
       semanticColors?: boolean;
     };
+
+function validateOpenLoopAtGain(
+  openLoopGH: RationalFunction,
+  characteristicPoly: ParametricPolynomial,
+  gainK: number
+): void {
+  const k = cleanFloat(gainK, 0);
+  if (openLoopGH.hasSymbolicK) {
+    for (const coeff of openLoopGH.num) {
+      cleanFloat(coeff * openLoopGH.kMultiplier * k, 0);
+    }
+  }
+  evaluateParametricPolynomial(characteristicPoly, k);
+}
 
 function validateSystemOrder(poly: ParametricPolynomial, label: string): void {
   const degree = parametricDegree(poly);
@@ -194,6 +210,7 @@ export function computeSystemRadiography(input: RadiographyInput): SystemRadiogr
       const ghParam = rationalToParametric(openLoopGH);
       const characteristicPoly = addParametricPolynomials(ghParam.den, ghParam.num);
       validateSystemOrder(characteristicPoly, 'El polinomio característico q(s)');
+      validateOpenLoopAtGain(openLoopGH, characteristicPoly, input.gainK);
 
       const closedLoopPEvaluated = evaluateParametricRational(closedLoopP, input.gainK);
       const characteristicEqLatex = formatCharacteristicEqLatex(
@@ -219,6 +236,7 @@ export function computeSystemRadiography(input: RadiographyInput): SystemRadiogr
       const ghParam = rationalToParametric(openLoopGH);
       const characteristicPoly = addParametricPolynomials(ghParam.den, ghParam.num);
       validateSystemOrder(characteristicPoly, 'El polinomio característico q(s)');
+      validateOpenLoopAtGain(openLoopGH, characteristicPoly, input.gainK);
 
       const characteristicEqLatex = formatCharacteristicEqLatex(
         openLoopGH,
@@ -265,6 +283,9 @@ export function computeSystemRadiography(input: RadiographyInput): SystemRadiogr
     case 'q_characteristic': {
       const characteristicPoly = normalizeParametricPolynomial(input.q);
       validateSystemOrder(characteristicPoly, 'El polinomio característico q(s)');
+      if (input.gainK !== undefined) {
+        evaluateParametricPolynomial(characteristicPoly, input.gainK);
+      }
       const characteristicEqLatex = formatCharacteristicEqLatex(
         undefined,
         characteristicPoly,

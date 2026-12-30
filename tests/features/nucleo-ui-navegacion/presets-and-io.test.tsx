@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../../src/App';
 import { PRESETS_CATALOG, type PresetId } from '../../../src/data/presetsCatalog';
 import { evaluatePolynomial } from '../../../src/core/math/polynomial/operations';
+import { MAX_CTRLPROJ_BYTES } from '../../../src/core/persistence/ctrlprojSchema';
 import { clearPersistedState, loadPersistedState } from '../../../src/core/persistence/storage';
 import { useControlStore } from '../../../src/store/useControlStore';
 
@@ -186,5 +187,30 @@ describe('Catálogo de 12 presets, persistencia y controles de proyecto en Heade
     await user.clear(nameInput);
     fireEvent.blur(nameInput);
     expect(useControlStore.getState().activeSystem.projectName).toBe('Proyecto sin título');
+  });
+
+  it('AUD-F1-01 (regresión SEC-04, RF-02): rechaza archivos .ctrlproj > 256 KB antes de invocar file.text()', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /Modo Académico \/ Aprendizaje/i }));
+
+    act(() => {
+      useControlStore.getState().loadPreset('TP8-Ej2');
+      useControlStore.getState().setProjectName('Proyecto Intacto');
+    });
+
+    const fileInput = screen.getByLabelText(/Importar archivo \.ctrlproj/i) as HTMLInputElement;
+    const oversizedFile = new File(['{}'], 'gigante.ctrlproj', { type: 'application/json' });
+    const textSpy = vi.fn(async () => '{}');
+    Object.defineProperty(oversizedFile, 'size', { value: MAX_CTRLPROJ_BYTES + 1024 });
+    Object.defineProperty(oversizedFile, 'text', { value: textSpy });
+
+    fireEvent.change(fileInput, { target: { files: [oversizedFile] } });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/256 KB/i);
+    expect(textSpy).not.toHaveBeenCalled();
+    expect(useControlStore.getState().activeSystem.projectName).toBe('Proyecto Intacto');
   });
 });

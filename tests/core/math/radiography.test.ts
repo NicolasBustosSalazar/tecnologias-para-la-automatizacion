@@ -276,4 +276,50 @@ describe('Radiografía del Sistema (TC-02-06, RF-04, SUP-03, RNF-01)', () => {
     expect(result.closedLoopPEvaluated?.den).toEqual([1, 1, 3, 2, 3, 1, 3]);
     expect(elapsedMs).toBeLessThan(5);
   });
+
+  it('AUD-F1-02 (regresión SEC-03, RF-04): valida finitud al evaluar openLoopGH y q(s) en gainK extremo', () => {
+    // Caso nominal sin K simbólica en GH_open_loop (cubre rama hasSymbolicK === false)
+    const ghNoK = computeSystemRadiography({
+      mode: 'GH_open_loop',
+      GH: parseOpenLoopRational('1/(s+2)'),
+      gainK: 1,
+    });
+    expect(ghNoK.openLoopGH?.hasSymbolicK).toBe(false);
+    expect(ghNoK.characteristicPoly).toEqual([linear(1, 0), linear(3, 0)]);
+
+    // Desbordamiento c * kMultiplier * gainK -> Infinity en modo GH_open_loop
+    expect(() =>
+      computeSystemRadiography({
+        mode: 'GH_open_loop',
+        GH: { num: [1], den: [1, 1], hasSymbolicK: true, kMultiplier: 3 },
+        gainK: 1e308,
+      })
+    ).toThrowError(MathParserError);
+
+    // Desbordamiento en coeficiente no principal de num con kMultiplier = 1
+    expect(() =>
+      computeSystemRadiography({
+        mode: 'GH_open_loop',
+        GH: { num: [1, 10], den: [1, 4, 0], hasSymbolicK: true, kMultiplier: 1 },
+        gainK: 1e308,
+      })
+    ).toThrowError(MathParserError);
+
+    // Modo q_characteristic con gainK válido y con gainK que desborda q(s)|_K
+    const qParam = parseCharacteristicPolynomial('s^3+6s^2+12s+15K=0');
+    const qValid = computeSystemRadiography({
+      mode: 'q_characteristic',
+      q: qParam,
+      gainK: 10,
+    });
+    expect(qValid.characteristicPoly).toEqual(qParam);
+
+    expect(() =>
+      computeSystemRadiography({
+        mode: 'q_characteristic',
+        q: qParam,
+        gainK: 1e308,
+      })
+    ).toThrowError(MathParserError);
+  });
 });
