@@ -6,7 +6,7 @@
 - **Planes registrados:**
   - `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` (`v1.0.0` — Aprobado y liberado en `v0.1.0`; `RF-01`..`RF-05`, `RF-31`)
   - `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0` — Aprobado `APROBADO: plan modo-academico`; `RF-06`..`RF-25`, casos `TC-MA01-01`..`TC-MA12-03`)
-- **Estado de cobertura actual:** **16/31 RF completos (`RF-01`..`RF-15`, `RF-31`)** — `nucleo-ui-navegacion` (`v0.1.0`) + Módulos 1–6 de `modo-academico` integrados en `main` + **Módulo 7 (`estabilidad-routh-ui`: `TC-MA07-01`..`TC-MA07-03`, UI completa `RF-12`..`RF-15`, `CU-08`, QA visual `1280×720`/`768×1024` PASS, en pausa de aprobación)** pasando (`132/132` tests en `26` suites; **100%** de cobertura `perFile` en los **23/23** archivos de `src/core/math/**/*.ts`).
+- **Estado de cobertura actual:** **16/31 RF completos (`RF-01`..`RF-15`, `RF-31`)** — `nucleo-ui-navegacion` (`v0.1.0`) + Módulos 1–7 de `modo-academico` aprobados e integrados en `main` (`TC-MA01-01`..`TC-MA07-03`, `CT-01`..`CT-07`, `CT-11`..`CT-13`, `CU-01`..`CU-08`; `132/132` tests en `26` suites; **100%** de cobertura `perFile` en los **23/23** archivos de `src/core/math/**/*.ts`).
 
 ---
 
@@ -72,8 +72,8 @@
 
 ---
 
-## 4. Resumen de Cobertura (Estado al `2026-12-30`, Módulo 7 de `modo-academico` en pausa de aprobación)
+## 4. Resumen de Cobertura (Estado al `2026-12-30`, Módulos 1–7 de `modo-academico` integrados en `main`)
 
-- **Implementados y pasando:** **16/31 RF completos (`RF-01`..`RF-15`, `RF-31`)** — `nucleo-ui-navegacion` (`v0.1.0`) + Módulos 1–6 de `modo-academico` integrados en `main` + **Módulo 7 (`estabilidad-routh-ui`: `TC-MA07-01`..`TC-MA07-03`, `CT-04`..`CT-07`, `CU-08`, QA visual `1280×720`/`768×1024` PASS, en pausa de aprobación en `feature/modo-academico-estabilidad-routh-ui`)**, **23/23** archivos de `src/core/math/**/*.ts` al **100%** `perFile` (`RNF-06`), `132/132` tests pasando en `26` suites.
+- **Implementados y pasando:** **16/31 RF completos (`RF-01`..`RF-15`, `RF-31`)** — `nucleo-ui-navegacion` (`v0.1.0`) + Módulos 1–7 de `modo-academico` aprobados e integrados en `main` (último integrado: **Módulo 7 `estabilidad-routh-ui`**: `TC-MA07-01`..`TC-MA07-03`, `CT-04`..`CT-07`, `CU-08`, QA visual `1280×720`/`768×1024` PASS), **23/23** archivos de `src/core/math/**/*.ts` al **100%** `perFile` (`RNF-06`), `132/132` tests pasando en `26` suites.
 - **Planificados restantes en `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0`):** Módulos 8 a 12 de `modo-academico` (`RF-16`..`RF-25`, casos `TC-MA08-01`..`TC-MA12-03`).
 - **Pendientes de planificar (feature futura):** **5/31 RF** (`RF-26`..`RF-30` — `modo-simulacion-control`).
