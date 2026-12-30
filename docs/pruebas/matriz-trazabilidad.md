@@ -72,7 +72,7 @@
 
 ---
 
-## 4. Resumen de Cobertura (Estado al `2026-12-30`, Módulo 3 `algebra-bloques-ui` de `modo-academico` en pausa para aprobación)
+## 4. Resumen de Cobertura (Estado al `2026-12-30`, Módulo 3 `algebra-bloques-ui` de `modo-academico` aprobado e integrado en `main`)
 
 - **Implementados y pasando:** **9/31 RF completos (`RF-01`..`RF-08`, `RF-31`)** — `nucleo-ui-navegacion` (`v0.1.0`) + **Módulo 1 (`raices-y-graficos-base`: `TC-MA01-01`..`TC-MA01-04`)** + **Módulo 2 (`algebra-bloques-motor`: `TC-MA02-01`..`TC-MA02-05`)** + **Módulo 3 (`algebra-bloques-ui`: `TC-MA03-01`..`TC-MA03-04`, editor `@xyflow/react@13.1.0` lazy con `xyflow-vendor`, reducción paso a paso, superposición $N(s)$, `CT-12` orden 0 y pestaña EDO bajo `SUP-03`)**, **14/14** archivos de `src/core/math/**/*.ts` al **100%** `perFile` (`RNF-06`), `104/104` tests pasando en `20` suites.
 - **Planificados restantes en `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0`):** Módulos 4 a 12 de `modo-academico` (`RF-09`..`RF-25`, casos `TC-MA04-01`..`TC-MA12-03`).

@@ -34,7 +34,8 @@
     - `1280×720` (Desktop): `0` peticiones externas, `0` violaciones CSP, `0` errores de consola, `0` `.katex-error`, `0` desbordamiento horizontal (`body` `1264.8 px <= 1280 px`); nodos KaTeX sin scrollbars internas y `ΣN` + `N(s)` encuadrados tras `fitView` sin solapamiento.
     - `768×1024` (Tablet): `0` peticiones externas, `0` violaciones CSP, `0` errores de consola, `0` `.katex-error`, `0` desbordamiento horizontal (`main` `752.8 px <= 768 px`) tanto en Diagrama de Bloques como en EDO.
   - Autorrevisión de seguridad en `src/`: `0` ocurrencias de `console.*`, `eval(`, `new Function`, `dangerouslySetInnerHTML`, `TODO` o secretos; `src/core/math/radiography.ts` sin modificaciones.
-  - CI GitHub Actions en rama `feature/modo-academico-algebra-bloques-ui`: Run `#52676135909` (`success` — `Escaneo de secretos (SEC-05)` con Gitleaks `v8.30.1` en `7s` + `Lint, Typecheck, Tests, Build y Audit` en `35s`, `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52676135909`).
+  - CI GitHub Actions en rama `feature/modo-academico-algebra-bloques-ui`: Runs `#52676135909` y `#52676285189` (`success` — `Escaneo de secretos (SEC-05)` con Gitleaks `v8.30.1` en `5s` + `Lint, Typecheck, Tests, Build y Audit` en `42s`, `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion/actions/runs/52676285189`).
+  - Puerta de aprobación: **`APROBADO: algebra-bloques-ui`** (`2026-12-30`) — integrado en `main` mediante `--ff-only`.
 - **No verificado:**
   - Arrastrado libre de puertos con puntero táctil en tablet físico (cubierto en escritorio/navegador Chromium mediante `vite preview` y mediante gestor accesible de conexiones y suite jsdom).
 - **Riesgos o deuda técnica:**
