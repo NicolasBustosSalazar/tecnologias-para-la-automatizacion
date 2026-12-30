@@ -39,7 +39,7 @@ describe('Ayuda contextual (RF-05, CU-04, SRS Sec. 7) — TC-05-01, TC-05-02, TC
     expect(fab).toHaveAttribute('aria-expanded', 'false');
     await user.click(fab);
 
-    const drawer = screen.getByRole('dialog', { name: /Panel de ayuda contextual/i });
+    const drawer = await screen.findByRole('dialog', { name: /Panel de ayuda contextual/i });
     expect(drawer).toBeInTheDocument();
     expect(useControlStore.getState().ui.helpDrawerOpen).toBe(true);
 
@@ -116,14 +116,14 @@ describe('Ayuda contextual (RF-05, CU-04, SRS Sec. 7) — TC-05-01, TC-05-02, TC
 
     // En Landing Page
     await user.click(screen.getByRole('button', { name: /Abrir ayuda contextual/i }));
-    let drawer = screen.getByRole('dialog', { name: /Panel de ayuda contextual/i });
+    let drawer = await screen.findByRole('dialog', { name: /Panel de ayuda contextual/i });
     expect(within(drawer).getByRole('tabpanel')).toHaveTextContent(/Pantalla de inicio/i);
     await user.click(within(drawer).getByRole('button', { name: /Cerrar panel de ayuda/i }));
 
     // En Modo Simulación
     await user.click(screen.getByRole('button', { name: /Modo Aplicación \/ Simulación/i }));
     await user.click(screen.getByRole('button', { name: /Abrir ayuda contextual/i }));
-    drawer = screen.getByRole('dialog', { name: /Panel de ayuda contextual/i });
+    drawer = await screen.findByRole('dialog', { name: /Panel de ayuda contextual/i });
     expect(within(drawer).getByRole('tabpanel')).toHaveTextContent(/Escenarios Físicos/i);
   });
 
@@ -146,7 +146,7 @@ describe('Ayuda contextual (RF-05, CU-04, SRS Sec. 7) — TC-05-01, TC-05-02, TC
     // Verificación renderizada en UI
     render(<App />);
     await user.click(screen.getByRole('button', { name: /Abrir ayuda contextual/i }));
-    const drawer = screen.getByRole('dialog', { name: /Panel de ayuda contextual/i });
+    const drawer = await screen.findByRole('dialog', { name: /Panel de ayuda contextual/i });
     await user.click(within(drawer).getByRole('tab', { name: /Formulario oficial/i }));
 
     const panel = within(drawer).getByRole('tabpanel');
@@ -192,7 +192,7 @@ describe('Ayuda contextual (RF-05, CU-04, SRS Sec. 7) — TC-05-01, TC-05-02, TC
     const openDrawerBtn = within(popover).getByRole('button', { name: /Ver en panel de ayuda/i });
     await user.click(openDrawerBtn);
 
-    const drawer = screen.getByRole('dialog', { name: /Panel de ayuda contextual/i });
+    const drawer = await screen.findByRole('dialog', { name: /Panel de ayuda contextual/i });
     expect(drawer).toBeInTheDocument();
     expect(useControlStore.getState().activeSystem).toEqual(snapshotBefore);
   });

@@ -12,6 +12,7 @@ import {
   type RealPolynomial,
   type SystemRadiography,
 } from '../math/types';
+import { parseOpenLoopRational } from '../math/parser/toRational';
 import { computeSystemRadiography } from '../math/radiography';
 
 export const CTRLPROJ_SCHEMA_VERSION = '1.0.0' as const;
@@ -426,7 +427,10 @@ function validateParametricRational(value: unknown, label: string): ParametricRa
   };
 }
 
-function validateBlockDiagram(value: unknown): BlockDiagramState {
+function validateBlockDiagram(
+  value: unknown,
+  extraParams?: Partial<Record<ExtraParamName, number>>
+): BlockDiagramState {
   if (!isPlainRecord(value)) {
     throw new CtrlProjValidationError(
       'INVALID_BLOCK_DIAGRAM',
@@ -490,12 +494,29 @@ function validateBlockDiagram(value: unknown): BlockDiagramState {
       label: assertBoundedString(rawData['label'], `${ctx}.data.label`, 120),
     };
     if (rawData['expression'] !== undefined) {
-      data.expression = assertBoundedString(
+      const expression = assertBoundedString(
         rawData['expression'],
         `${ctx}.data.expression`,
         256,
         true
       );
+      if (expression.trim().length > 0) {
+        try {
+          parseOpenLoopRational(expression, {
+            minOrder: 0,
+            allowExtraParams: Boolean(extraParams && Object.keys(extraParams).length > 0),
+            extraParams,
+          });
+        } catch (err) {
+          throw new CtrlProjValidationError(
+            'INVALID_BLOCK_EXPRESSION',
+            `${ctx}.data.expression inválida (SEC-01): ${
+              err instanceof Error ? err.message : 'expresión algebraica no permitida.'
+            }`
+          );
+        }
+      }
+      data.expression = expression;
     }
     if (rawData['portSigns'] !== undefined) {
       if (!isPlainRecord(rawData['portSigns'])) {
@@ -724,6 +745,7 @@ export function buildRadiographyForProject(
     return computeSystemRadiography({
       mode: 'q_characteristic',
       q: project.q,
+      gainK: project.gainK,
       decimals: options.decimals,
       semanticColors: options.semanticColors,
     });
@@ -856,7 +878,7 @@ export function validateCtrlProjObject(raw: unknown): CtrlProjFileV1 {
     project.extraParams = cleanParams;
   }
   if (rawProject['blockDiagram'] !== undefined) {
-    project.blockDiagram = validateBlockDiagram(rawProject['blockDiagram']);
+    project.blockDiagram = validateBlockDiagram(rawProject['blockDiagram'], project.extraParams);
   }
 
   // Validación cruzada matemática (orden 1..8, denominador no nulo, linealidad en K)

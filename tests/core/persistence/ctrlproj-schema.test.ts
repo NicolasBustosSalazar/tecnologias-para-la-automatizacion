@@ -266,4 +266,76 @@ describe('Esquema .ctrlproj y almacenamiento seguro (TC-03-02, TC-03-03, TC-03-0
     expect(reloaded.recoveredFromCorruption).toBe(false);
     expect(reloaded.data?.project.projectName).toBe('TP8 - Ejercicio 2');
   });
+
+  it('AUD-F1-02 (regresión SEC-03, RF-04): rechaza .ctrlproj en modo GH_open_loop cuando kMultiplier * gainK desborda a Infinity', () => {
+    useControlStore.getState().loadPreset('TP8-Ej2');
+    const beforeSnapshot = structuredClone(useControlStore.getState().activeSystem);
+
+    const overflowFixture = buildValidCtrlProjFixture();
+    overflowFixture.project = {
+      projectId: 'overflow-gh',
+      projectName: 'Overflow GH',
+      inputOrigin: 'direct',
+      directInputMode: 'GH_open_loop',
+      G: { num: [1], den: [1, 1], hasSymbolicK: true, kMultiplier: 3 },
+      gainK: 1e308,
+      inputSignal: 'step',
+    };
+
+    expect(() => validateCtrlProjObject(overflowFixture)).toThrowError(CtrlProjValidationError);
+    const result = useControlStore.getState().importProjectJson(JSON.stringify(overflowFixture));
+    expect(result.ok).toBe(false);
+    expect(result.error).toMatch(/finito/i);
+    expect(useControlStore.getState().activeSystem).toEqual(beforeSnapshot);
+  });
+
+  it('AUD-F1-04 (regresión OWASP A08, SEC-01): valida blockDiagram.nodes[].data.expression con el parser seguro manteniendo compatibilidad con TP3-Ej8', () => {
+    // TP3-Ej8 con expresiones 'K/(s+1)', 's' y '0,1' debe pasar ida y vuelta .ctrlproj
+    useControlStore.getState().loadPreset('TP3-Ej8');
+    const tp3Json = useControlStore.getState().exportProjectJson();
+    const parsedTp3 = parseCtrlProjJson(tp3Json);
+    expect(parsedTp3.project.sourcePresetId).toBe('TP3-Ej8');
+    expect(parsedTp3.project.blockDiagram?.nodes.length).toBeGreaterThanOrEqual(7);
+
+    // Expresión vacía permitida y expresión con extraParams válido permitida
+    const validDiagramFixture = buildValidCtrlProjFixture();
+    validDiagramFixture.project.extraParams = { a: 5 };
+    validDiagramFixture.project.blockDiagram = {
+      nodes: [
+        {
+          id: 'blk-1',
+          type: 'transfer-block',
+          position: { x: 0, y: 0 },
+          data: { kind: 'transfer-block', label: 'G1', expression: 'a/(s+4)' },
+        },
+        {
+          id: 'blk-empty',
+          type: 'transfer-block',
+          position: { x: 100, y: 0 },
+          data: { kind: 'transfer-block', label: 'Pendiente', expression: '' },
+        },
+      ],
+      edges: [],
+      hasDisturbanceN: false,
+    };
+    expect(validateCtrlProjObject(validDiagramFixture).project.blockDiagram?.nodes).toHaveLength(2);
+
+    // Expresiones maliciosas o inválidas deben rechazarse con INVALID_BLOCK_EXPRESSION
+    for (const badExpr of ['alert(1)', '<script>x</script>', 's^9+1', '1/0', 's^^2']) {
+      const badFixture = buildValidCtrlProjFixture();
+      badFixture.project.blockDiagram = {
+        nodes: [
+          {
+            id: 'blk-bad',
+            type: 'transfer-block',
+            position: { x: 0, y: 0 },
+            data: { kind: 'transfer-block', label: 'Malicioso', expression: badExpr },
+          },
+        ],
+        edges: [],
+        hasDisturbanceN: false,
+      };
+      expect(() => validateCtrlProjObject(badFixture)).toThrowError(CtrlProjValidationError);
+    }
+  });
 });

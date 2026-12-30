@@ -1,14 +1,67 @@
 import { defineConfig } from 'vitest/config';
-import { loadEnv } from 'vite';
+import { loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+
+/**
+ * Política CSP inyectada exclusivamente en compilación de producción (AUD-F1-03, OWASP A05).
+ * Compatible con KaTeX (estilos inline de maquetación y colores semánticos SRS Sec. 2.2),
+ * fuentes locales (@fontsource/inter + katex), carga lazy de chunks y exportaciones SVG/PNG blob:.
+ * No se aplica en vite dev para no interferir con HMR ni en vitest.
+ */
+const PRODUCTION_CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
+  "img-src 'self' data: blob:",
+  "connect-src 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
+function productionCspPlugin(): Plugin {
+  return {
+    name: 'inject-production-csp',
+    apply: 'build',
+    transformIndexHtml(html) {
+      const cspTag = `    <meta http-equiv="Content-Security-Policy" content="${PRODUCTION_CSP}" />`;
+      const referrerMeta = '<meta name="referrer" content="no-referrer" />';
+      if (html.includes(referrerMeta)) {
+        return html.replace(referrerMeta, `${referrerMeta}\n${cspTag}`);
+      }
+      return html.replace('</head>', `${cspTag}\n  </head>`);
+    },
+  };
+}
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
 
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), productionCspPlugin()],
     base: env['VITE_BASE_PATH'] || '/',
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'katex-vendor',
+                test: /node_modules[\\/]katex[\\/]/,
+                priority: 20,
+              },
+              {
+                name: 'react-vendor',
+                test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                priority: 15,
+              },
+            ],
+          },
+        },
+      },
+    },
     test: {
       environment: 'jsdom',
       globals: true,

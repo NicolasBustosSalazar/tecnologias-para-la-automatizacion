@@ -3,7 +3,7 @@ import {
   dispatchHelpOpenRequest,
   getHelpTopic,
   type HelpTabId,
-} from '../../data/helpContent';
+} from '../../data/helpTopics';
 import { useControlStore } from '../../store/useControlStore';
 import { KatexFormula } from '../math/KatexFormula';
 
@@ -76,7 +76,7 @@ export function HelpTrigger({
   };
 
   return (
-    <div ref={containerRef} className={`relative inline-flex items-center ${className ?? ''}`}>
+    <div ref={containerRef} className={`relative inline-flex items-center print:hidden ${className ?? ''}`}>
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
