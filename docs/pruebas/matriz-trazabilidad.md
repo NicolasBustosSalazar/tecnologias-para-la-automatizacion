@@ -6,7 +6,7 @@
 - **Planes registrados:**
   - `docs/planes/2026-12-28-plan-nucleo-ui-navegacion.md` (`v1.0.0` — Aprobado y liberado en `v0.1.0`; `RF-01`..`RF-05`, `RF-31`)
   - `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0` — Aprobado `APROBADO: plan modo-academico`; `RF-06`..`RF-25`, casos `TC-MA01-01`..`TC-MA12-03`)
-- **Estado de cobertura actual:** **26/31 RF completos (`RF-01`..`RF-25`, `RF-31`)** — `nucleo-ui-navegacion` (`v0.1.0`) + Módulos 1–11 de `modo-academico` aprobados e integrados en `main` + Módulo 12 (`modo-integrador`, `RF-25`, `TC-MA12-01`..`TC-MA12-03`) en pausa de aprobación en `feature/modo-academico-modo-integrador` (`CT-01`..`CT-13` completos dentro de `RNF-02`; `158/158` tests en `33` suites; **100%** de cobertura `perFile` en los **32/32** archivos de `src/core/math/**/*.ts`).
+- **Estado de cobertura actual:** **26/31 RF completos (`RF-01`..`RF-25`, `RF-31`)** — `nucleo-ui-navegacion` (`v0.1.0`) + los **12/12 módulos de `modo-academico`** aprobados e integrados en `main` (`TC-MA01-01`..`TC-MA12-03`, `CT-01`..`CT-13` completos dentro de `RNF-02`; `158/158` tests en `33` suites; **100%** de cobertura `perFile` en los **32/32** archivos de `src/core/math/**/*.ts`).
 
 ---
 
@@ -72,8 +72,8 @@
 
 ---
 
-## 4. Resumen de Cobertura (Estado al `2026-12-30`, Módulos 1–11 integrados en `main` y Módulo 12 en pausa de aprobación)
+## 4. Resumen de Cobertura (Estado al `2026-12-30`, Módulos 1–12 de `modo-academico` aprobados e integrados en `main`)
 
-- **Implementados y pasando:** **26/31 RF completos (`RF-01`..`RF-25`, `RF-31`)** — `nucleo-ui-navegacion` (`v0.1.0`) + los **12/12 módulos de `modo-academico`** implementados y en verde (`TC-MA01-01`..`TC-MA12-03`, `CT-01`..`CT-13` verificados dentro de `RNF-02`; Módulo 12 en pausa de aprobación en `feature/modo-academico-modo-integrador`), **32/32** archivos de `src/core/math/**/*.ts` al **100%** `perFile` (`RNF-06`), `158/158` tests pasando en `33` suites.
-- **Planificados restantes en `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0`):** `0` (Módulo 12 `modo-integrador` implementado y pendiente de aprobación `APROBADO: modo-integrador` + auditoría integral Etapa 5 `/auditar-feature`).
+- **Implementados y pasando:** **26/31 RF completos (`RF-01`..`RF-25`, `RF-31`)** — `nucleo-ui-navegacion` (`v0.1.0`) + los **12/12 módulos de `modo-academico`** aprobados e integrados en `main` (`TC-MA01-01`..`TC-MA12-03`, `CT-01`..`CT-13` verificados dentro de `RNF-02`), **32/32** archivos de `src/core/math/**/*.ts` al **100%** `perFile` (`RNF-06`), `158/158` tests pasando en `33` suites.
+- **Planificados restantes en `docs/planes/2026-12-29-plan-modo-academico.md` (`v1.0.0`):** `0` (todos los módulos 1–12 integrados en `main`; siguiente puerta: Etapa 5 `/auditar-feature` integral de `modo-academico`).
 - **Pendientes de planificar (feature futura):** **5/31 RF** (`RF-26`..`RF-30` — `modo-simulacion-control`).

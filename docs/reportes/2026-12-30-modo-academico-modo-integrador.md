@@ -94,9 +94,16 @@
 - **Correcciones visuales aplicadas post-QA:** Se ajustó el umbral `@container` de la Etapa 4 de `@[46rem]` a `@[40rem]` (garantizando 2 columnas estables en `1280×720` incluso con el sidebar abierto, conservando 1 columna en tablet `768×1024`) y se removió `uppercase` sobre `s₁ = ...` en `TestPointControls.tsx` (`SRS Sec. 2.1`).
 
 ### 3. Validación CI en GitHub Actions
-- **Workflow `CI` — Run `#52834304985` (`c7f419c`)** sobre `feature/modo-academico-modo-integrador`: **`completed / success`**:
-  - `Escaneo de secretos (SEC-05)` (Gitleaks `v8.30.1`): `success` (`6 s`).
-  - `Lint, Typecheck, Tests, Build y Audit`: `success` (`55 s`).
+- **Workflow `CI` — Runs `#52834304985` (`c7f419c`) y `#52834608756` (`cb40afd`)** sobre `feature/modo-academico-modo-integrador`: **`completed / success`**:
+  - `Escaneo de secretos (SEC-05)` (Gitleaks `v8.30.1`): `success`.
+  - `Lint, Typecheck, Tests, Build y Audit`: `success`.
+
+---
+
+## Cierre de puerta de aprobación
+
+- **Decisión del usuario (`2026-12-30`):** `APROBADO: modo-integrador` (puerta cerrada).
+- **Integración:** Merge `--ff-only` a `main`, verificación de `CI` y `Deploy GitHub Pages` en `main` y limpieza de rama `feature/modo-academico-modo-integrador` (local y remota).
 
 ---
 
