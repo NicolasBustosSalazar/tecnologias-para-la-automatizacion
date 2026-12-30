@@ -8,6 +8,8 @@
 export const MAX_EXPRESSION_LENGTH = 256;
 export const MAX_PAREN_DEPTH = 16;
 export const MAX_POLYNOMIAL_DEGREE = 8;
+export const MAX_BLOCK_NODES = 50;
+export const MAX_BLOCK_EDGES = 100;
 export const DEFAULT_TOLERANCE = 1e-12;
 
 export interface Complex {
@@ -216,6 +218,44 @@ export interface PolynomialFactorization {
   factoredLatex: string;
 }
 
+export type BlockNodeKind =
+  | 'input-r'
+  | 'output-y'
+  | 'disturbance-n'
+  | 'gain-k'
+  | 'transfer-block'
+  | 'sum-point'
+  | 'branch-point';
+
+export interface BlockNodeData {
+  kind: BlockNodeKind;
+  label: string;
+  expression?: string;
+  portSigns?: Record<string, '+' | '-'>;
+}
+
+export interface BlockDiagramNode {
+  id: string;
+  type: BlockNodeKind;
+  position: { x: number; y: number };
+  data: BlockNodeData;
+}
+
+export interface BlockDiagramEdge {
+  id: string;
+  source: string;
+  target: string;
+  sourceHandle?: string;
+  targetHandle?: string;
+  sign?: '+' | '-';
+}
+
+export interface BlockDiagramState {
+  nodes: BlockDiagramNode[];
+  edges: BlockDiagramEdge[];
+  hasDisturbanceN: boolean;
+}
+
 export interface TopologyValidationIssue {
   code:
     | 'disconnected-node'
@@ -228,15 +268,17 @@ export interface TopologyValidationIssue {
   message: string;
 }
 
-export interface BlockReductionStepData<TBlockDiagram = unknown> {
+export interface BlockReductionStepData<TBlockDiagram = BlockDiagramState> {
   ruleApplied: 'series' | 'parallel' | 'feedback-canonical' | 'sum-transpose' | 'superposition-n';
   snapshot: TBlockDiagram;
   reducedExprLatex: string;
 }
 
-export interface BlockReductionResult<TBlockDiagram = unknown> {
+export interface BlockReductionResult<TBlockDiagram = BlockDiagramState> {
   valid: boolean;
   issues: TopologyValidationIssue[];
+  equivalentG?: RationalFunction;
+  equivalentH?: RationalFunction;
   openLoopGH?: RationalFunction;
   pr?: ParametricRationalFunction;
   pn?: ParametricRationalFunction;

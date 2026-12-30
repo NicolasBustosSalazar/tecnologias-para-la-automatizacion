@@ -1,7 +1,14 @@
 import {
+  MAX_BLOCK_EDGES,
+  MAX_BLOCK_NODES,
   MAX_POLYNOMIAL_DEGREE,
   type AcademicModuleId,
   type AppMode,
+  type BlockDiagramEdge,
+  type BlockDiagramNode,
+  type BlockDiagramState,
+  type BlockNodeData,
+  type BlockNodeKind,
   type DirectInputMode,
   type ExtraParamName,
   type InputSignalType,
@@ -17,8 +24,15 @@ import { computeSystemRadiography } from '../math/radiography';
 
 export const CTRLPROJ_SCHEMA_VERSION = '1.0.0' as const;
 export const MAX_CTRLPROJ_BYTES = 256 * 1024; // 256 KB (SEC-03, SEC-04)
-export const MAX_BLOCK_NODES = 50; // SEC-04
-export const MAX_BLOCK_EDGES = 100; // SEC-04
+export {
+  MAX_BLOCK_NODES,
+  MAX_BLOCK_EDGES,
+  type BlockNodeKind,
+  type BlockNodeData,
+  type BlockDiagramNode,
+  type BlockDiagramEdge,
+  type BlockDiagramState,
+};
 export const MAX_RK4_STEPS = 50_000; // SEC-04
 
 export type PhysicalScenarioId =
@@ -29,44 +43,6 @@ export type PhysicalScenarioId =
   | 'heat-exchanger'
   | 'conveyor-belt'
   | 'damping-analogies';
-
-export type BlockNodeKind =
-  | 'input-r'
-  | 'output-y'
-  | 'disturbance-n'
-  | 'gain-k'
-  | 'transfer-block'
-  | 'sum-point'
-  | 'branch-point';
-
-export interface BlockNodeData {
-  kind: BlockNodeKind;
-  label: string;
-  expression?: string;
-  portSigns?: Record<string, '+' | '-'>;
-}
-
-export interface BlockDiagramNode {
-  id: string;
-  type: BlockNodeKind;
-  position: { x: number; y: number };
-  data: BlockNodeData;
-}
-
-export interface BlockDiagramEdge {
-  id: string;
-  source: string;
-  target: string;
-  sourceHandle?: string;
-  targetHandle?: string;
-  sign?: '+' | '-';
-}
-
-export interface BlockDiagramState {
-  nodes: BlockDiagramNode[];
-  edges: BlockDiagramEdge[];
-  hasDisturbanceN: boolean;
-}
 
 export type ControlStrategyType = 'on-off' | 'p' | 'pi' | 'pd' | 'pid';
 
