@@ -86,7 +86,7 @@
 - **`npm.cmd audit --audit-level=moderate`:** `exit 0` — `found 0 vulnerabilities`.
 
 ### Verificación en GitHub Actions CI
-- *(Se registrará el número de run tras el push de `feature/modo-academico-raices-y-graficos-base`.)*
+- **Run `#52666453087`** sobre `feature/modo-academico-raices-y-graficos-base` (`ecf7f58`): **PASS** (`Lint, Typecheck, Tests, Build y Audit` en 35s + `Escaneo de secretos (SEC-05)` Gitleaks `v8.30.1` en 6s).
 
 ---
 
