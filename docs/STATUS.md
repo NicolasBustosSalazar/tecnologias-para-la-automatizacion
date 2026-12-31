@@ -3,8 +3,8 @@
 - **Proyecto:** Plataforma Web Interactiva — Tecnologías para la Automatización (ex Teoría de Control)
 - **Última actualización:** 2026-12-30
 - **Clasificación del trabajo:** Nivel 3 (Sistema completo)
-- **Etapa actual del ciclo de vida:** **Etapa 6 (`/release v0.2.0`) en preparación sobre rama `chore/release-v0.2.0`** — Checklist pre-release, versión SemVer `0.2.0`, build staging bajo `/tecnologias-para-la-automatizacion/` y prueba de humo staging `8/8` PASS completados; esperando CI en verde sobre `chore/release-v0.2.0` y aprobación explícita `APROBADO: release v0.2.0` antes de desplegar en producción y publicar tag `v0.2.0`
-- **Repositorio Git:** Rama de preparación `chore/release-v0.2.0` sobre `main` (`d2d70ef`) | `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion` | Tag vigente: `v0.1.0` (`655e025`) | Producción: `https://nicolasbustossalazar.github.io/tecnologias-para-la-automatizacion/`
+- **Etapa actual del ciclo de vida:** **Etapa 6 (`/release v0.2.0`) CERRADA — `v0.2.0` desplegado en producción, prueba de humo `8/8` PASS y tag `v0.2.0` publicado** — Esperando instrucción del usuario para planificar la feature `modo-simulacion-control` (`RF-26`..`RF-30`)
+- **Repositorio Git:** Rama `main` (`c5517eb`) | `https://github.com/NicolasBustosSalazar/tecnologias-para-la-automatizacion` | Tag vigente: `v0.2.0` (`c5517eb`) | Producción: `https://nicolasbustossalazar.github.io/tecnologias-para-la-automatizacion/`
 - **Código de producto:** `nucleo-ui-navegacion` (`v0.1.0`) + los **12/12 módulos de `modo-academico`** + remediación Opción A (`AUD-MA-01`..`AUD-MA-06`) integrados en `main`: `regionHalfLines` y `firstColLimitSign` en Routh, memoización estructural en `EstabilidadRouthModule` y `ModoIntegradorModule` + `precomputedTil` en `GainSliderSyncPanel`, limpieza de diagrama previo en `handleApplyFeedbackH`, multiplicidades `×r`/`k_mónico` en LGR Reglas 6–7, persistencia de `AxisShiftPanel` al variar `K`, y actualización de `README.md` + `manual-de-usuario.md`; **`163/163` tests** en `33` suites; **100%** de cobertura `perFile` en los **32/32** archivos de `src/core/math/**/*.ts`; `lint`, `typecheck`, `test:coverage`, `build` (`426 ms`, `0` chunks `> 500 kB`), `npm audit` (`0` vulnerabilidades), QA E2E en `vite preview` PASS y CI `#52844923865` en verde
 
 ---
@@ -46,7 +46,7 @@
 | Auditoría Etapa 5 | `docs/reportes/2026-12-29-auditoria-nucleo-ui-navegacion.md` | — | **Aprobada e integrada en `main`** (`AUD-F1-01`..`AUD-F1-08` cerrados; `78/78` tests, `100%` en `src/core/math/**`, `build` sin advertencia `> 500 kB`, E2E `vite preview` PASS, CI `#52643649442` en verde) | `APROBADO: feature nucleo-ui-navegacion` (Cerrada) |
 | Operación y Runbook | `docs/operacion/runbook-despliegue-y-rollback.md`, `docs/operacion/manual-de-usuario.md` | `1.1.0` | **Actualizada (`v0.2.0`)** (entornos, checklist, prueba de humo `8` flujos cubriendo `modo-academico`, rollback `git revert`, hotfix y manual operativo `RF-01`..`RF-25`, `RF-31`) | En preparación `chore/release-v0.2.0` |
 | Release `v0.1.0` (Etapa 6) | `docs/reportes/2026-12-29-release-v0.1.0.md` | `0.1.0` | **Cerrado y desplegado** (tag anotado `v0.1.0` en `655e025`, `CI` `#52647901803` y `Deploy GitHub Pages` `#52647901813` en `success`, prueba de humo producción `7/7` PASS en `https://nicolasbustossalazar.github.io/tecnologias-para-la-automatizacion/`) | `APROBADO: release v0.1.0` + humo PASS (Cerrada) |
-| Release `v0.2.0` (Etapa 6) | `docs/reportes/2026-12-30-release-v0.2.0.md` | `0.2.0` | **Preparado en `chore/release-v0.2.0`** (SemVer `0.2.0`, `CHANGELOG.md`, build staging `698 ms`, prueba de humo staging `8/8` PASS, `163/163` tests, `100%` en `32/32` archivos `src/core/math/**`) | Pendiente `APROBADO: release v0.2.0` |
+| Release `v0.2.0` (Etapa 6) | `docs/reportes/2026-12-30-release-v0.2.0.md` | `0.2.0` | **Cerrado y desplegado** (tag anotado `v0.2.0` en `c5517eb`, `CI` `#53048797425` y `Deploy GitHub Pages` `#53048797238` en `success`, prueba de humo producción `8/8` PASS) | `APROBADO: release v0.2.0` + humo PASS (Cerrada) |
 
 ---
 
@@ -88,5 +88,4 @@
 
 ## 4. Próximo Paso Exacto
 
-1. Revisar el reporte de pre-release (`docs/reportes/2026-12-30-release-v0.2.0.md`) y confirmar el pipeline de CI en verde sobre `chore/release-v0.2.0`.
-2. Emitir confirmación explícita (`APROBADO: release v0.2.0`) para integrar en `main`, desplegar en GitHub Pages, ejecutar la prueba de humo en producción (`8/8`) y publicar el tag anotado `v0.2.0`.
+1. Esperar instrucción explícita del usuario para iniciar la planificación (Etapa 3, `/planificar-feature`) de la feature `modo-simulacion-control` (`RF-26`..`RF-30`).
